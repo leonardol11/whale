@@ -257,6 +257,11 @@
     trades: new Map(),
     order: [],
     events: null,
+    // "backend" streams from server.js; "polling" is the static-host fallback
+    // (e.g. Vercel), which reads Polymarket's public APIs straight from the browser.
+    mode: "backend",
+    everConnected: false,
+    pollTimer: null,
     connection: "connecting",
     lastReceived: 0,
     health: null,
@@ -486,21 +491,63 @@
     el.hidden = !message;
     el.textContent = message;
   }
+  // ---- polling fallback (no backend) --------------------------------------
+  const POLL_MS = 10000;
+  const POLL_LIMIT = 500;
+  function startPolling(){
+    state.events?.close();
+    state.events = null;
+    state.mode = "polling";
+    backendNotice("");
+    clearInterval(state.pollTimer);
+    state.pollTimer = setInterval(poll,POLL_MS);
+    void poll();
+  }
+  async function poll(){
+    if (state.paused || document.hidden || state.polling) return;
+    state.polling = true;
+    const url = new URL(API);
+    url.searchParams.set("limit",POLL_LIMIT);
+    url.searchParams.set("takerOnly","true");
+    url.searchParams.set("filterType","CASH");
+    url.searchParams.set("filterAmount",state.threshold);
+    try {
+      const response = await fetch(url,{cache:"no-store"});
+      if (!response.ok) throw new Error("HTTP "+response.status);
+      const rows = await response.json();
+      if (!Array.isArray(rows)) throw new Error("unexpected response");
+      const now = Date.now();
+      ingest(rows.filter(t => t && t.transactionHash).map(t => ({
+        ...t,
+        id: t.transactionHash+":"+t.asset+":"+t.side,
+        size: Number(t.size), price: Number(t.price), timestamp: Number(t.timestamp),
+        source: "api", settlement: "confirmed", detectedAt: now,
+      })));
+      state.connection = "polling";
+      state.pollError = "";
+      state.lastReceived = now;
+    } catch (error) {
+      state.connection = "disconnected";
+      state.pollError = error.message;
+    } finally {
+      state.polling = false;
+      updateHealth();
+    }
+  }
+  document.addEventListener("visibilitychange",() => { if (!document.hidden && state.mode === "polling") void poll(); });
+
   function connect(){
     if (state.paused) return;
+    if (state.mode === "polling") { void poll(); return; }
     state.events?.close();
     state.connection = "connecting";
     updateHealth();
-    if (location.protocol === "file:" || typeof EventSource === "undefined") {
-      state.connection = "disconnected";
-      backendNotice("Backend unavailable. In this project directory run bun run start, then open the localhost URL printed by the server (not index.html directly).");
-      updateHealth();
-      return;
-    }
+    if (location.protocol === "file:" || typeof EventSource === "undefined") { startPolling(); return; }
     const events = new EventSource("/api/events");
     state.events = events;
     events.onopen = () => {
       if (state.events !== events) return;
+      state.everConnected = true;
       state.connection = "connected";
       backendNotice("");
       updateHealth();
@@ -532,6 +579,9 @@
     });
     events.onerror = () => {
       if (state.events !== events || state.paused) return;
+      // Never reached a backend: this is a static deploy, so poll instead.
+      // A backend that was up and dropped keeps reconnecting as before.
+      if (!state.everConnected) { startPolling(); return; }
       state.connection = "disconnected";
       backendNotice("Backend event connection unavailable; reconnecting automatically. Run bun run start in this project directory and open its localhost URL. Retained rows are not proof of live delivery.");
       updateHealth();
@@ -540,6 +590,7 @@
   }
 
   async function syncConfig(){
+    if (state.mode === "polling") { void poll(); return; }
     if (state.configSending) return;
     state.configSending = true;
     try {
@@ -625,7 +676,7 @@
     const sideCls = side === "BUY" ? "buy" : side === "SELL" ? "sell" : "";
     const status = marketStatus(t);
     const settlement = ["pending","mined","confirmed"].includes(t.settlement) ? t.settlement : "unknown";
-    const origin = t.source === "stream" ? "Market stream" : t.source === "settlement" ? "Settlement log" : "Source unknown";
+    const origin = t.source === "stream" ? "Market stream" : t.source === "settlement" ? "Settlement log" : t.source === "api" ? "Data API" : "Source unknown";
     const detected = Number.isFinite(t.detectedAt) ? t.detectedAt/1000 : 0;
     const shares = Number.isFinite(t.size) && t.size > 0 ? t.size.toLocaleString(undefined,{maximumFractionDigits:4})+" shares" : "shares unknown";
     // Provenance is kept in full, on hover, instead of two permanent meta rows.
@@ -658,7 +709,8 @@
     const value = side === "BUY" ? quote.ask : quote.bid;
     const label = side === "BUY" ? "ask" : "bid";
     if (!validPrice(value)) return "no "+label+" · "+age(quote.timestamp);
-    const stale = !Number.isFinite(quote.timestamp) || Date.now()-quote.timestamp > 15000 || quote.timestamp > Date.now()+1000 || state.connection !== "connected" || state.health?.market?.status !== "live";
+    const stale = !Number.isFinite(quote.timestamp) || Date.now()-quote.timestamp > 15000 || quote.timestamp > Date.now()+1000
+      || (state.mode === "backend" && (state.connection !== "connected" || state.health?.market?.status !== "live"));
     return (stale ? "stale " : "")+label+" "+priceText(value)+" · "+age(quote.timestamp);
   }
   function updateQuotes(){
@@ -675,6 +727,7 @@
     state.quoteErrors.delete(asset);
     updateQuotes();
     try {
+      if (state.mode === "polling") { state.quotes.set(asset,await clobQuote(asset)); return; }
       const response = await fetch("/api/quote?"+new URLSearchParams({asset}),{cache:"no-store"});
       if (!response.ok) {
         const reason = await response.json().catch(() => null);
@@ -688,6 +741,15 @@
       state.quotes.set(asset,quote);
     } catch (error) { state.quoteErrors.set(asset, error.retryable === false ? "no live book (below volume floor)" : "book unavailable"); state.quoteDetail.set(asset, error.message); }
     finally { state.quotePending.delete(asset); updateQuotes(); }
+  }
+  // Without the backend's book stream, read top of book once from the CLOB.
+  async function clobQuote(asset){
+    const response = await fetch("https://clob.polymarket.com/book?"+new URLSearchParams({token_id:asset}),{cache:"no-store"});
+    if (!response.ok) throw new Error("CLOB HTTP "+response.status);
+    const book = await response.json();
+    const prices = side => (Array.isArray(book?.[side]) ? book[side] : []).map(l => Number(l.price)).filter(validPrice);
+    const bids = prices("bids"), asks = prices("asks");
+    return { asset, bid: bids.length ? Math.max(...bids) : null, ask: asks.length ? Math.min(...asks) : null, timestamp: Date.now() };
   }
   document.getElementById("feed").addEventListener("click", event => {
     const button = event.target.closest("[data-quote-asset]");
@@ -708,6 +770,7 @@
   }
 
   function updateHealth(){
+    if (state.mode === "polling") return updatePollingHealth();
     const h = state.health, m = h?.market || {}, s = h?.settlement || {}, d = h?.discovery || {};
     const stale = h && (!Number.isFinite(h.now) || Date.now()-h.now > 30000);
     const fullyLive = state.connection === "connected" && !stale && m.status === "live" && s.status === "live" && !h?.gap?.active;
@@ -739,6 +802,22 @@
     const notice = document.getElementById("configNotice");
     notice.hidden = !state.configError;
     notice.textContent = state.configError;
+  }
+  function updatePollingHealth(){
+    const live = document.getElementById("liveBtn");
+    const ok = !state.paused && state.connection === "polling" && Date.now()-state.lastReceived < 3*POLL_MS;
+    live.classList.toggle("paused",state.paused || !ok);
+    live.classList.toggle("degraded",!state.paused && !ok);
+    document.getElementById("liveTxt").textContent = state.paused ? "PAUSED" : ok ? "POLLING" : state.lastReceived ? "STALE" : "CONNECTING";
+    const lastEvent = state.order.reduce((last,k) => Math.max(last,Number.isFinite(state.trades.get(k).timestamp) ? state.trades.get(k).timestamp : 0),0);
+    document.getElementById("updated").textContent = (state.pollError ? "⚠ "+state.pollError+" · retrying · " : "")+"Polled "+age(state.lastReceived)+" · latest trade "+ago(lastEvent);
+    document.getElementById("health").innerHTML = [
+      "Hosted mode: no backend found, so this page polls Polymarket's public trades API every "+POLL_MS/1000+"s from your browser.",
+      "Polling returns the latest "+POLL_LIMIT+" trades at or above "+fmtFull(state.threshold)+" each time, so a burst larger than that between polls can be missed.",
+      "Order books are read once from the CLOB when you press Book. The WebSocket feed, settlement confirmation and copy trader need the Bun backend (bun run start).",
+      state.pollError ? "Last poll failed: "+state.pollError : "",
+    ].filter(Boolean).map(line => '<div>'+esc(line)+'</div>').join("");
+    document.getElementById("configNotice").hidden = true;
   }
   // This clock changes labels only; it never fetches trades or quotes.
   setInterval(() => {

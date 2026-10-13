@@ -1,0 +1,8 @@
+# The long-running Bun backend cannot run on Vercel; only the static pages,
+# api/trader.js and the one lib file it imports are deployed.
+server.js
+scripts/
+lib/*
+!lib/trader-stats.js
+*.test.js
+README.md

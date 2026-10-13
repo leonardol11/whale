@@ -120,6 +120,15 @@ Implementation notes (`lib/trader-stats.js`):
 - `public-search` returns at most five fuzzy matches and can miss an exact username. When it does, the wallet is read from the polymarket.com profile page (best effort). If neither finds one user, the page lists the matches to pick from.
 - Reports are cached for 2 minutes. Very large accounts take 10–30 seconds to page.
 
+## Deploying to Vercel
+
+Vercel cannot run `server.js`: it is a long-running process holding market WebSockets and an SSE stream. A Vercel deploy serves the static pages instead:
+
+- **Feed:** when `/api/events` does not answer on first load, the page switches to hosted mode. It polls `data-api.polymarket.com/trades` from the browser every 10s, and the status button reads **POLLING**. **Book** reads top of book from the CLOB. Settlement confirmation, the server-side detection floor and the copy trader need `bun run start`.
+- **Trader lookup:** `api/trader.js` is a Vercel function that wraps `lib/trader-stats.js`. Responses are edge-cached for 2 minutes.
+
+`vercel.json` disables the build and install steps, since the function has no dependencies. `.vercelignore` keeps the Bun backend out of the deploy. For the full live feed in the cloud, host `server.js` on a platform that runs persistent processes (Railway, Fly.io, Render).
+
 ## Coverage — what this does and does not see
 
 - Subscriptions go out in paced batches (`SUBSCRIBE_CHUNK` assets every `SUBSCRIBE_INTERVAL_MS`).
