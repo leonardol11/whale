@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Trader Lookup · Whale Watch</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐋</text></svg>" />
+<style>
+  :root{
+    --bg:#f4f5f7; --panel:#ffffff; --panel2:#f7f8fa; --line:#e4e7ec; --line2:#eef0f3;
+    --txt:#1a1f29; --dim:#5b6675; --dimmer:#98a2b3;
+    --buy:#0f8a4f; --buy-bg:#e9f6ef; --sell:#d13c3c; --sell-bg:#fdecec;
+    --accent:#2f6fed; --accent-bg:#eef3fe; --amber:#9a6a00; --amber-bg:#fdf3d8;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --num:"SF Mono",ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;
+    color-scheme:light;
+  }
+  html[data-theme="dark"]{
+    --bg:#0e1116; --panel:#161b22; --panel2:#1b2029; --line:#2a313c; --line2:#20262f;
+    --txt:#e6e9ef; --dim:#9aa4b2; --dimmer:#5f6b7a;
+    --buy:#3fb950; --buy-bg:rgba(63,185,80,.14); --sell:#e5534b; --sell-bg:rgba(229,83,75,.14);
+    --accent:#4c8dff; --accent-bg:rgba(76,141,255,.16); --amber:#e3b341; --amber-bg:rgba(227,179,65,.16);
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--txt);font-family:var(--sans);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .num{font-variant-numeric:tabular-nums}
+  .wrap{max-width:1040px;margin:0 auto;padding:20px 22px 64px}
+
+  header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--line)}
+  .brand{font-size:17px;font-weight:650;letter-spacing:-.2px;display:flex;align-items:center;gap:8px}
+  .brand .whale{font-size:20px}
+  .back{font-size:13px;color:var(--dim)}
+  .back:hover{color:var(--txt)}
+  .spacer{flex:1}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
+  .seg button{background:transparent;color:var(--dim);border:0;border-right:1px solid var(--line);padding:7px 12px;font-size:13px;cursor:pointer;font-family:var(--sans)}
+  .seg button:last-child{border-right:0}
+  .seg button.on{background:var(--accent);color:#fff;font-weight:600}
+
+  .search{display:flex;margin:22px 0 6px;border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden}
+  .search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--txt);font-size:15px;font-family:var(--sans);padding:12px 14px}
+  .search input::placeholder{color:var(--dimmer)}
+  .search button{border:0;background:var(--accent);color:#fff;font-weight:600;font-size:14px;padding:0 20px;cursor:pointer;font-family:var(--sans)}
+  .search button:disabled{opacity:.6;cursor:default}
+  .hint{font-size:12px;color:var(--dimmer);margin:0 2px 22px}
+
+  .state{padding:28px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--dim);text-align:center}
+  .state.err{color:var(--sell);border-color:var(--sell)}
+  .spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;vertical-align:-2px;margin-right:8px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .cands{display:flex;flex-direction:column;gap:1px;background:var(--line2);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:12px;text-align:left}
+  .cand{display:flex;justify-content:space-between;gap:12px;align-items:center;background:var(--panel);padding:10px 14px;cursor:pointer}
+  .cand:hover{background:var(--panel2)}
+  .cand b{color:var(--txt)}
+  .mono{font-family:var(--num);font-size:12px;color:var(--dimmer);overflow-wrap:anywhere}
+
+  .who{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+  .who h1{font-size:22px;margin:0;letter-spacing:-.3px}
+  .who .sub{font-size:12px;color:var(--dim);display:flex;gap:10px;flex-wrap:wrap}
+  .who .sub a{color:var(--accent)}
+  .who .sub a:hover{text-decoration:underline}
+  .exports{display:flex;gap:6px;margin-left:auto}
+  .btn{font-size:12px;font-weight:600;padding:6px 11px;border-radius:7px;background:var(--panel);border:1px solid var(--line);color:var(--accent);cursor:pointer;font-family:var(--sans)}
+  .btn:hover{background:var(--accent-bg);border-color:var(--accent)}
+
+  .hero{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .hero > div{background:var(--panel);padding:18px 20px}
+  .hero .lbl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.7px;color:var(--dim)}
+  .hero .big{font-size:40px;font-weight:700;letter-spacing:-1px;font-variant-numeric:tabular-nums;line-height:1.15;margin:4px 0}
+  .hero .true .big{color:var(--accent)}
+  .hero .naive .big{color:var(--dimmer)}
+  .hero .note{font-size:12px;color:var(--dim)}
+  .delta{display:inline-block;font-size:12px;font-weight:700;padding:2px 7px;border-radius:5px;margin-left:6px;vertical-align:middle}
+  .delta.down{color:var(--sell);background:var(--sell-bg)}
+  .delta.up{color:var(--buy);background:var(--buy-bg)}
+
+  .warns{display:flex;flex-direction:column;gap:6px;margin:14px 0 0}
+  .warn{padding:9px 13px;border-radius:8px;background:var(--amber-bg);color:var(--amber);font-size:13px}
+  .warn::before{content:"⚠ ";font-weight:700}
+
+  h2{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.7px;color:var(--dim);margin:26px 0 10px;display:flex;gap:8px;align-items:baseline}
+  h2 .count{color:var(--dimmer);font-weight:500}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  @media(max-width:820px){.grid{grid-template-columns:repeat(2,1fr)}.hero{grid-template-columns:1fr}}
+  .cell{background:var(--panel);padding:12px 14px;min-width:0}
+  .cell .lbl{font-size:11px;color:var(--dim)}
+  .cell .val{font-size:18px;font-weight:650;font-variant-numeric:tabular-nums;margin-top:2px;overflow-wrap:anywhere}
+  .cell .sm{font-size:11px;color:var(--dimmer);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pos{color:var(--buy)} .neg{color:var(--sell)} .amb{color:var(--amber)}
+
+  table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:13px}
+  th{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--dim);text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);background:var(--panel2)}
+  td{padding:9px 12px;border-bottom:1px solid var(--line2);vertical-align:top}
+  tr:last-child td{border-bottom:0}
+  td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  td a:hover{text-decoration:underline}
+  .out{font-size:11px;color:var(--dim)}
+  .tablewrap{overflow-x:auto}
+  .method{margin-top:28px;font-size:12px;color:var(--dimmer);line-height:1.7}
+  .method b{color:var(--dim)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="/">← Feed</a>
+    <div class="brand"><span class="whale">🐋</span> Trader Lookup</div>
+    <div class="spacer"></div>
+    <div class="seg" id="themeSeg" title="Theme"><button data-theme="light">Light</button><button data-theme="dark">Dark</button></div>
+  </header>
+
+  <form class="search" id="form" role="search">
+    <input id="q" name="q" type="search" placeholder="Username, wallet address (0x…) or polymarket.com profile URL" aria-label="Trader" autocomplete="off" required />
+    <button id="go" type="submit">Search</button>
+  </form>
+  <p class="hint">Profiles look like near-100% win rates because losing shares are never redeemed. They stay in open positions at $0. This page counts them as losses.</p>
+
+  <div id="out"></div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const out = $("out");
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+  const pct = v => v == null ? "—" : (v * 100).toFixed(1) + "%";
+  const usd = v => {
+    if (v == null || !Number.isFinite(v)) return "—";
+    const a = Math.abs(v);
+    const s = a >= 1e6 ? "$" + (a / 1e6).toFixed(2) + "M" : a >= 1e4 ? "$" + Math.round(a).toLocaleString() : "$" + a.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return (v < 0 ? "−" : "") + s;
+  };
+  const signed = v => (v > 0 ? "+" : "") + usd(v);
+  const cls = v => v > 0 ? "pos" : v < 0 ? "neg" : "";
+  const cents = v => v == null ? "—" : (v * 100).toFixed(1) + "¢";
+  const date = iso => iso ? new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "—";
+  const marketUrl = r => r.eventSlug ? "https://polymarket.com/event/" + encodeURIComponent(r.eventSlug) : "#";
+
+  let report = null;
+  let controller = null;
+
+  function setTheme(mode) {
+    mode = mode === "light" ? "light" : "dark";
+    document.documentElement.dataset.theme = mode;
+    try { localStorage.setItem("ww_theme", mode); } catch (_) {}
+    for (const b of document.querySelectorAll("#themeSeg button")) b.classList.toggle("on", b.dataset.theme === mode);
+  }
+  $("themeSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setTheme(b.dataset.theme); });
+  try { setTheme(localStorage.getItem("ww_theme")); } catch (_) { setTheme("dark"); }
+
+  async function lookup(q, push = true) {
+    q = q.trim();
+    if (!q) return;
+    $("q").value = q;
+    if (push) history.pushState(null, "", "/trader?q=" + encodeURIComponent(q));
+    controller?.abort();
+    controller = new AbortController();
+    report = null;
+    $("go").disabled = true;
+    out.innerHTML = '<div class="state"><span class="spin"></span>Paging every position for this wallet. Large accounts can take 10–30 seconds.</div>';
+    try {
+      const res = await fetch("/api/trader?q=" + encodeURIComponent(q), { signal: controller.signal });
+      const body = await res.json().catch(() => ({ error: "The server returned an unreadable response." }));
+      if (res.status === 409 && body.candidates) return renderCandidates(body);
+      if (!res.ok) throw new Error(body.error || "Lookup failed (HTTP " + res.status + ")");
+      report = body;
+      render(body);
+    } catch (error) {
+      if (error.name === "AbortError") return;
+      out.innerHTML = '<div class="state err">' + esc(error.message) + "</div>";
+    } finally {
+      $("go").disabled = false;
+    }
+  }
+
+  function renderCandidates(body) {
+    out.innerHTML = '<div class="state">' + esc(body.error) + '<div class="cands">' +
+      body.candidates.map(c => '<div class="cand" data-wallet="' + esc(c.wallet) + '"><span><b>' + esc(c.name || c.pseudonym || "Unnamed") + "</b>" +
+        (c.pseudonym && c.name ? ' <span class="out">' + esc(c.pseudonym) + "</span>" : "") + '</span><span class="mono">' + esc(c.wallet) + "</span></div>").join("") +
+      "</div></div>";
+  }
+  out.addEventListener("click", e => { const c = e.target.closest(".cand"); if (c) lookup(c.dataset.wallet); });
+
+  function cell(label, value, sub, klass = "") {
+    return '<div class="cell"><div class="lbl">' + esc(label) + '</div><div class="val ' + klass + '">' + value + "</div>" + (sub ? '<div class="sm" title="' + esc(sub) + '">' + esc(sub) + "</div>" : "") + "</div>";
+  }
+
+  function render(r) {
+    const name = r.profile.name || r.profile.pseudonym || r.wallet.slice(0, 6) + "…" + r.wallet.slice(-4);
+    const gap = r.trueWinRate != null && r.naiveWinRate != null ? r.trueWinRate - r.naiveWinRate : null;
+    const pf = r.profitFactor != null ? r.profitFactor.toFixed(2) : r.grossWin > 0 && r.grossLoss === 0 ? "∞" : "—";
+    const pfClass = r.profitFactor == null ? "" : r.profitFactor >= 1 ? "pos" : "neg";
+
+    out.innerHTML =
+      '<div class="who"><div><h1>' + esc(name) + (r.profile.verified ? " ✓" : "") + '</h1><div class="sub">' +
+        '<span class="mono">' + esc(r.wallet) + "</span>" +
+        '<a href="https://polymarket.com/profile/' + esc(r.wallet) + '" target="_blank" rel="noopener noreferrer">Polymarket profile ↗</a></div></div>' +
+        '<div class="exports"><button class="btn" id="dlJson">JSON</button><button class="btn" id="dlCsv">CSV</button></div></div>' +
+
+      '<div class="hero">' +
+        '<div class="true"><div class="lbl">True win rate</div><div class="big">' + pct(r.trueWinRate) +
+          (gap != null && Math.abs(gap) >= 0.001 ? '<span class="delta ' + (gap < 0 ? "down" : "up") + '">' + (gap > 0 ? "+" : "") + (gap * 100).toFixed(1) + " pts</span>" : "") + "</div>" +
+          '<div class="note num">' + r.wins.toLocaleString() + " W · " + r.losses.toLocaleString() + " L, including " + r.hiddenLosses.toLocaleString() + " unredeemed losers" +
+          (r.hiddenWins ? " and " + r.hiddenWins.toLocaleString() + " unredeemed winners" : "") + "</div></div>" +
+        '<div class="naive"><div class="lbl">Naive win rate (closed tab only)</div><div class="big">' + pct(r.naiveWinRate) + "</div>" +
+          '<div class="note num">' + r.naiveWins.toLocaleString() + " W · " + r.naiveLosses.toLocaleString() + " L. This is what the profile shows.</div></div>" +
+      "</div>" +
+
+      (r.warnings.length ? '<div class="warns">' + r.warnings.map(w => '<div class="warn">' + esc(w) + "</div>").join("") + "</div>" : "") +
+
+      "<h2>P&amp;L</h2><div class=\"grid\">" +
+        cell("Realized PnL", signed(r.realizedPnl), "Closed positions", cls(r.realizedPnl)) +
+        cell("Resolved, unredeemed", signed(r.unredeemedPnl), r.counts.redeemable.toLocaleString() + " redeemable positions", cls(r.unredeemedPnl)) +
+        cell("Unrealized PnL", signed(r.unrealizedPnl), r.counts.open.toLocaleString() + " open · " + usd(r.openValue) + " marked", cls(r.unrealizedPnl)) +
+        cell("Portfolio value", usd(r.portfolioValue), "Per Polymarket /value") +
+        cell("Profit factor", pf, usd(r.grossWin) + " won / " + usd(r.grossLoss) + " lost", pfClass) +
+        cell("Biggest win", signed(r.biggestWin?.pnl), r.biggestWin ? r.biggestWin.title + " · " + r.biggestWin.outcome : "", "pos") +
+        cell("Biggest loss", signed(r.biggestLoss?.pnl), r.biggestLoss ? r.biggestLoss.title + " · " + r.biggestLoss.outcome : "", "neg") +
+        cell("Avg entry on wins", cents(r.avgEntryWins), r.avgEntryWins >= 0.9 ? "Buys near-certain outcomes" : "Simple mean of entry prices", r.avgEntryWins >= 0.9 ? "amb" : "") +
+      "</div>" +
+
+      "<h2>Activity</h2><div class=\"grid\">" +
+        cell("Resolved positions", r.sample.toLocaleString(), r.sample < 20 ? "Too few to judge" : "Wins + losses", r.sample < 20 ? "amb" : "") +
+        cell("Markets traded", r.marketsTraded.toLocaleString(), r.counts.pending ? r.counts.pending + " resolved at a non-binary price" : "") +
+        cell("First trade", date(r.firstTrade), r.profile.createdAt ? "Joined " + date(r.profile.createdAt) : "") +
+        cell("Last trade", date(r.lastTrade), "") +
+      "</div>" +
+
+      '<h2>Top hidden losers <span class="count">' + (r.hiddenLosses > r.hiddenLosers.length ? "worst " + r.hiddenLosers.length + " of " : "") + r.hiddenLosses.toLocaleString() + " · never redeemed, missing from the closed tab</span></h2>" +
+      (r.hiddenLosers.length
+        ? '<div class="tablewrap"><table><thead><tr><th>Market</th><th class="r">Entry</th><th class="r">Cost</th><th class="r">Loss</th></tr></thead><tbody>' +
+          r.hiddenLosers.map(h => '<tr><td><a href="' + esc(marketUrl(h)) + '" target="_blank" rel="noopener noreferrer">' + esc(h.title) + '</a><div class="out">' + esc(h.outcome) + '</div></td><td class="r">' + cents(h.avgPrice) + '</td><td class="r">' + usd(h.cost) + '</td><td class="r neg">' + signed(h.pnl) + "</td></tr>").join("") +
+          "</tbody></table></div>"
+        : '<div class="state">None. Every losing position for this trader shows up in the closed tab.</div>') +
+
+      '<div class="method"><b>Method.</b> Wins are closed positions with realized PnL above zero, plus redeemable positions priced at 99¢ or more. ' +
+      "Losses are closed positions with realized PnL below zero, plus redeemable positions priced at 1¢ or less. " +
+      "For an unredeemed position, PnL is the API's total PnL, because its realized PnL holds only fees. Positions are deduped by market and outcome. Shares acquired at zero cost are ignored.</div>";
+
+    $("dlJson").onclick = () => download(name + ".json", "application/json", JSON.stringify(r, null, 2));
+    $("dlCsv").onclick = () => download(name + ".csv", "text/csv", toCsv(r));
+  }
+
+  function toCsv(r) {
+    const q = v => { const s = String(v ?? ""); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    const rows = [["metric", "value"],
+      ["wallet", r.wallet], ["name", r.profile.name], ["true_win_rate", r.trueWinRate], ["naive_win_rate", r.naiveWinRate],
+      ["wins", r.wins], ["losses", r.losses], ["hidden_losses", r.hiddenLosses], ["hidden_wins", r.hiddenWins], ["naive_wins", r.naiveWins], ["naive_losses", r.naiveLosses],
+      ["resolved_positions", r.sample], ["realized_pnl", r.realizedPnl], ["unredeemed_pnl", r.unredeemedPnl], ["unrealized_pnl", r.unrealizedPnl],
+      ["portfolio_value", r.portfolioValue], ["profit_factor", r.profitFactor], ["gross_win", r.grossWin], ["gross_loss", r.grossLoss],
+      ["avg_entry_on_wins", r.avgEntryWins], ["biggest_win", r.biggestWin?.pnl], ["biggest_loss", r.biggestLoss?.pnl],
+      ["markets_traded", r.marketsTraded], ["first_trade", r.firstTrade], ["last_trade", r.lastTrade],
+      [], ["hidden_loser_market", "outcome", "avg_price", "cost", "pnl"],
+      ...r.hiddenLosers.map(h => [h.title, h.outcome, h.avgPrice, h.cost, h.pnl])];
+    return rows.map(row => row.map(q).join(",")).join("\n") + "\n";
+  }
+
+  function download(filename, type, text) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type }));
+    a.download = filename.replace(/[^\w.-]+/g, "_");
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  $("form").addEventListener("submit", e => { e.preventDefault(); lookup($("q").value); });
+  window.addEventListener("popstate", () => { const q = new URLSearchParams(location.search).get("q"); if (q) lookup(q, false); });
+  const initial = new URLSearchParams(location.search).get("q");
+  if (initial) lookup(initial, false); else $("q").focus();
+})();
+</script>
+</body>
+</html>

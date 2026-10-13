@@ -80,18 +80,18 @@
 
   /* Feed table */
   #feed{display:flex;flex-direction:column;gap:1px;background:var(--line2);border:1px solid var(--line);border-radius:10px;overflow:hidden}
-  .row{display:grid;grid-template-columns:76px 1fr 150px;gap:16px;align-items:center;background:var(--panel);padding:12px 16px;position:relative}
+  .row{display:grid;grid-template-columns:66px 1fr 168px;gap:14px;align-items:center;background:var(--panel);padding:8px 14px;position:relative}
   .row.whopper{background:var(--whopper-bg)}
   @keyframes flash{0%{background:var(--flash)}100%{}}
   .row.fresh{animation:flash 2.4s ease-out}
-  .sidebox{display:flex;flex-direction:column;gap:5px;align-items:flex-start}
+  .sidebox{display:flex;flex-direction:column;gap:3px;align-items:flex-start}
   .side{font-size:11px;font-weight:700;letter-spacing:.5px;padding:2px 8px;border-radius:5px}
   .side.buy{color:var(--buy);background:var(--buy-bg)}
   .side.sell{color:var(--sell);background:var(--sell-bg)}
   .ago{font-size:11px;color:var(--dimmer);font-variant-numeric:tabular-nums;padding-left:2px}
   .mid{min-width:0}
   .mkt{font-weight:600;font-size:14px;color:var(--txt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .meta{display:flex;align-items:center;gap:7px;margin-top:5px;flex-wrap:wrap;font-size:12px;color:var(--dim)}
+  .meta{display:flex;align-items:center;gap:7px;margin-top:3px;flex-wrap:wrap;font-size:12px;color:var(--dim);line-height:1.35}
   .pill{font-size:11px;padding:2px 7px;border-radius:5px;background:var(--panel2);border:1px solid var(--line);color:var(--dim)}
   .pill.out{color:var(--txt);font-weight:500}
   .pill.resolved{color:var(--amber);background:var(--amber-bg);border-color:transparent}
@@ -101,13 +101,24 @@
   .tag{font-size:10px;font-weight:700;letter-spacing:.4px;padding:2px 6px;border-radius:4px}
   .tag.longshot{color:var(--amber);background:var(--amber-bg)}
   .tag.fav{color:var(--dim);background:var(--panel2);border:1px solid var(--line)}
-  .right{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
-  .usd{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+  .right{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+  .actions{display:flex;align-items:center;gap:6px;margin-top:3px}
+  .usd{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
   .usd.buy{color:var(--buy)} .usd.sell{color:var(--sell)}
-  .price{font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums}
-  .trade-btn{margin-top:5px;font-size:11px;font-weight:600;padding:5px 11px;border-radius:6px;background:var(--panel);border:1px solid var(--line);color:var(--accent)}
+  .price{font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums;font-weight:500}
+  .trade-btn{font-size:11px;font-weight:600;padding:3px 9px;border-radius:6px;background:var(--panel);border:1px solid var(--line);color:var(--accent);white-space:nowrap}
   .trade-btn:hover{background:var(--accent-bg);border-color:var(--accent)}
 
+  .live.degraded{color:var(--amber)}
+  .live.degraded .dot{background:var(--amber);animation:none}
+  .health{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-size:12px;color:var(--dim);line-height:1.8;overflow-wrap:anywhere}
+  .health strong{color:var(--txt)}
+  .notice{margin-top:10px;padding:10px 14px;border:1px solid var(--amber);border-radius:8px;color:var(--amber);font-size:12px}
+  .quote{max-width:180px;font-size:11px;color:var(--dim)}
+  .quote:empty{display:none}
+  button.trade-btn{cursor:pointer;font-family:inherit}
+  .pending{color:var(--amber)}
+  @media(max-width:560px){.wrap{padding:14px 12px 40px}.row{grid-template-columns:58px 1fr;gap:10px;padding:12px}.right{grid-column:2;align-items:flex-start;text-align:left}.quote{max-width:none}}
   /* Leaderboard */
   aside{position:sticky;top:16px;align-self:start}
   .board{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
@@ -120,6 +131,18 @@
   .lusd{font-weight:700;text-align:right;font-size:13px;font-variant-numeric:tabular-nums;color:var(--txt)}
   .netbuy{color:var(--buy)} .netsell{color:var(--sell)}
   .empty{color:var(--dimmer);text-align:center;padding:44px 12px;font-size:13px}
+  .ghost{background:transparent;border:1px solid var(--line);color:var(--dim);border-radius:999px;padding:5px 11px;font:inherit;font-size:12px;cursor:pointer}
+  .ghost:hover{color:var(--fg);border-color:var(--dim)}
+  .ghost.on{color:var(--fg);border-color:var(--dim)}
+  .mark{font-size:11px;color:var(--dimmer);cursor:help;letter-spacing:.5px}
+  .mark.confirmed{color:var(--green)}
+  .mark.pending{color:var(--amber)}
+  .search{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--panel);overflow:hidden}
+  .search input{border:0;outline:0;background:transparent;color:var(--txt);font-size:13px;font-family:var(--sans);width:220px;padding:7px 10px}
+  .search input::placeholder{color:var(--dimmer)}
+  .search button{border:0;border-left:1px solid var(--line);background:var(--accent);color:#fff;font-weight:600;font-size:13px;padding:7px 12px;cursor:pointer;font-family:var(--sans)}
+  .search button:hover{filter:brightness(1.08)}
+  @media(max-width:600px){.search{flex:1 1 100%}.search input{width:auto;flex:1;min-width:0}}
   footer{margin-top:28px;color:var(--dimmer);font-size:12px;text-align:center;line-height:1.7}
   footer a{color:var(--dim);text-decoration:underline}
 </style>
@@ -128,15 +151,23 @@
 <div class="wrap">
   <header>
     <div class="brand"><span class="whale">🐋</span> Polymarket Whale Watch</div>
-    <div id="liveBtn" class="live" title="Click to pause / resume"><span class="dot"></span><span id="liveTxt">LIVE</span></div>
+    <button id="liveBtn" class="live paused" title="Pause closes the dashboard connection; resume loads the retained snapshot"><span class="dot"></span><span id="liveTxt">CONNECTING</span></button>
     <div class="seg theme" id="themeSeg" title="Theme"><button data-theme="light">Light</button><button data-theme="dark">Dark</button></div>
+    <form class="search" action="/trader" method="get" role="search" title="True win rate, including losing positions that were never redeemed">
+      <input name="q" type="search" placeholder="Trader: username, 0x… or profile URL" aria-label="Look up a trader" required autocomplete="off" />
+      <button type="submit">Search</button>
+    </form>
     <div class="spacer"></div>
     <div class="stats">
       <div class="stat">Whales in view<b id="statCount" class="num">0</b></div>
       <div class="stat">Notional<b id="statVol" class="num">$0</b></div>
     </div>
+    <button id="healthToggle" class="ghost" title="Show source health, coverage and gap detail">Status</button>
     <div class="updated" id="updated">connecting…</div>
   </header>
+  <div id="backendNotice" class="notice" role="alert" hidden></div>
+  <div id="configNotice" class="notice" role="status" hidden></div>
+  <div id="health" class="health" aria-live="polite" hidden>Connecting to the local backend. Source coverage has not been verified.</div>
 
   <div class="controls">
     <div class="ctl">
@@ -144,7 +175,7 @@
       <div class="row-ctl">
         <div class="seg" id="sizePresets"></div>
         <div class="field" title="Type any custom minimum">
-          <span class="cur">$</span><input type="number" id="minInput" min="0" step="1000" placeholder="custom" />
+          <span class="cur">$</span><input type="number" id="minInput" min="1" step="1000" placeholder="custom" />
         </div>
       </div>
     </div>
@@ -166,8 +197,8 @@
     <div class="ctl">
       <label>Implied odds</label>
       <div class="seg" id="oddsSeg">
-        <button data-mode="any">Any</button>
-        <button data-mode="below" class="on">Under 50%</button>
+        <button data-mode="any" class="on">Any</button>
+        <button data-mode="below">Under 50%</button>
         <button data-mode="above">Over 50%</button>
       </div>
     </div>
@@ -175,23 +206,15 @@
       <label>Market</label>
       <div class="chips" id="statusChips">
         <span class="chip check on" data-status="active">Active</span>
-        <span class="chip check" data-status="resolved">Resolved</span>
+        <span class="chip check" data-status="closed">Closed</span>
       </div>
     </div>
     <div class="ctl">
       <label>Trader</label>
       <div class="chips">
-        <span class="chip check on" id="nearHighChip" title="Only trades at or within 25% of this trader's recent high — i.e. their biggest bets">Near their high</span>
+        <span class="chip check" id="nearHighChip" title="At least 75% of this wallet's recent high. Pending attribution or history stays visible with a pending verdict.">Near their high</span>
+        <span class="chip check" id="winRateChip" title="Over 75% of this wallet's settled markets were profitable, over its recent activity window. Needs at least 5 settled markets to qualify.">Win rate &gt;75%</span>
       </div>
-    </div>
-    <div class="ctl">
-      <label>Refresh</label>
-      <select id="interval">
-        <option value="8">Every 8s</option>
-        <option value="15" selected>Every 15s</option>
-        <option value="30">Every 30s</option>
-        <option value="60">Every 60s</option>
-      </select>
     </div>
   </div>
 
@@ -201,14 +224,13 @@
       <div id="feed"></div>
     </main>
     <aside>
-      <h2 class="col-title">Most active wallets <span class="count">recent</span></h2>
+      <h2 class="col-title">Identified wallets <span class="count">retained feed</span></h2>
       <div class="board" id="board"></div>
     </aside>
   </div>
 
   <footer>
-    Source: <a href="https://docs.polymarket.com/api-reference/core/get-trades-for-a-user-or-markets" target="_blank">Polymarket public Data API</a> — live, no account required.
-    Notional = size × price. Not financial advice.
+    Market WebSocket + Polygon settlement · notional = shares × trade price · read-only · not financial advice. Press <b>Status</b> for coverage and gaps.
   </footer>
 </div>
 
@@ -216,33 +238,61 @@
 (() => {
   "use strict";
   const API = "https://data-api.polymarket.com/trades";
-  const MAX_BUFFER = 500;
-  const FETCH_LIMIT = 250;
+  const MAX_BUFFER = 1000;
   const PRESETS = [10000, 25000, 50000, 100000, 250000, 500000];
+  const WIN_RATE_MIN = 75;
+  // A wallet with two settled markets and two wins is not a 100% trader.
+  const MIN_SETTLED = 5;
 
   const state = {
-    threshold: 100000,
+    threshold: 10000,
     maxSize: null,
     side: "ALL",
     statuses: new Set(["active"]),
-    oddsMode: "below",
+    oddsMode: "any",
     oddsPivot: 50,
-    nearHigh: true,
-    intervalSec: 15,
+    nearHigh: false,
+    winRate: false,
     paused: false,
     trades: new Map(),
     order: [],
-    timer: null,
-    lastFetch: 0,
+    events: null,
+    connection: "connecting",
+    lastReceived: 0,
+    health: null,
+    quotes: new Map(),
+    quoteErrors: new Map(),
+    quoteDetail: new Map(),
+    quotePending: new Set(),
+    watchedAssets: new Set(),
+    configError: "",
+    configSending: false,
+    configDirty: true,
+    reverted: 0,
   };
+  try {
+    const saved = JSON.parse(localStorage.getItem("ww_filters") || "null");
+    if (saved && typeof saved === "object") {
+      if (Number.isFinite(saved.threshold) && saved.threshold >= 1) state.threshold = saved.threshold;
+      if (saved.maxSize === null || (Number.isFinite(saved.maxSize) && saved.maxSize >= 0)) state.maxSize = saved.maxSize;
+      if (["ALL", "BUY", "SELL"].includes(saved.side)) state.side = saved.side;
+      if (["any", "below", "above"].includes(saved.oddsMode)) state.oddsMode = saved.oddsMode;
+      if (typeof saved.nearHigh === "boolean") state.nearHigh = saved.nearHigh;
+      if (typeof saved.winRate === "boolean") state.winRate = saved.winRate;
+      if (Array.isArray(saved.statuses)) state.statuses = new Set(saved.statuses.map(s => s === "resolved" ? "closed" : s).filter(s => ["active", "closed"].includes(s)));
+    }
+  } catch (_) {}
+  function saveFilters(){
+    try { localStorage.setItem("ww_filters", JSON.stringify({threshold:state.threshold,maxSize:state.maxSize,side:state.side,oddsMode:state.oddsMode,nearHigh:state.nearHigh,winRate:state.winRate,statuses:[...state.statuses]})); } catch (_) {}
+  }
 
-  // ---- market status (active vs resolved) via Gamma API ----
+  // Market metadata is independent of trade detection; closed does not mean resolved.
   const GAMMA = "https://gamma-api.polymarket.com/markets";
-  const statusMap = new Map();    // conditionId -> "active" | "resolved"
-  const statusTime = new Map();   // conditionId -> last lookup ms (to re-check "active")
-  const STATUS_TTL = 10 * 60 * 1000;   // active markets re-checked every 10 min ("resolved" is final)
+  const statusMap = new Map();
+  const statusTime = new Map();
+  const STATUS_TTL = 10 * 60 * 1000;
   let enriching = false;
-  const marketStatus = t => statusMap.get(t.conditionId) === "resolved" ? "resolved" : "active";
+  const marketStatus = t => typeof t.closed === "boolean" ? (t.closed ? "closed" : "active") : statusMap.get(t.conditionId) || "unknown";
 
   async function gammaLookup(cids, closed){
     const p = new URLSearchParams();
@@ -257,7 +307,7 @@
 
   async function enrichStatuses(){
     if (enriching) return;
-    // expire stale "active" entries so resolved markets eventually show as Resolved
+    // Recheck mutable metadata without delaying detected rows.
     const now = Date.now();
     for (const [cid, s] of statusMap){
       if (s === "active" && now - (statusTime.get(cid) || 0) > STATUS_TTL){
@@ -280,14 +330,14 @@
         chunk.forEach(c => { if (activeSet.has(c)){ statusMap.set(c, "active"); statusTime.set(c, Date.now()); } });
         const rest = chunk.filter(c => !statusMap.has(c));
         if (rest.length){
-          const closed = await gammaLookup(rest, true);          // resolved markets
+          const closed = await gammaLookup(rest, true);
           const closedSet = new Set(closed.map(m => m.conditionId));
-          rest.forEach(c => { statusMap.set(c, closedSet.has(c) ? "resolved" : "active"); statusTime.set(c, Date.now()); });
+          rest.forEach(c => { if (closedSet.has(c)) { statusMap.set(c, "closed"); statusTime.set(c, Date.now()); } });
         }
       }
       render();
     } catch(e) {
-      /* leave unknown — treated as active */
+      // Leave metadata unknown; never claim an unverified market is active.
     } finally {
       enriching = false;
     }
@@ -315,387 +365,464 @@
       fetchWalletStats(w).finally(() => { statsActive--; pumpStats(); });
     }
   }
-  // conditionId -> winning outcomeIndex, or null if market not resolved yet
-  const winnerMap = new Map();
-  async function lookupWinners(cids){
-    const need = cids.filter(c => c && !winnerMap.has(c));
-    for (let i = 0; i < need.length; i += 40){
-      const chunk = need.slice(i, i + 40);
-      const ms = await gammaLookup(chunk, true);   // resolved markets only
-      for (const m of ms){
-        let prices;
-        try { prices = JSON.parse(m.outcomePrices).map(Number); } catch(e){ continue; }
-        const hi = Math.max(...prices);
-        if (hi >= 0.99) winnerMap.set(m.conditionId, prices.indexOf(hi));
-      }
-      chunk.forEach(c => { if (!winnerMap.has(c)) winnerMap.set(c, null); });
-    }
+  async function fetchJson(url){
+    const res = await fetch(url, {cache:"no-store"});
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const body = await res.json();
+    if (!Array.isArray(body)) throw new Error("Unexpected response");
+    return body;
   }
-
+  // Win rate is computed from ONE ledger over ONE window: the wallet's recent
+  // activity. Buys are cost, sells and redemptions are proceeds, and a market
+  // counts only once the wallet no longer holds an open position in it.
+  //
+  // The obvious sources are both wrong on their own. /positions keeps only
+  // losing settled rows (winners are redeemed and disappear), so it reads ~0%
+  // for everyone. Redemptions alone are all-time while /positions is a current
+  // snapshot, so that ratio reads ~90% for everyone, including wallets deep in
+  // the red. Pairing costs and proceeds inside one window is what makes the
+  // number track realised P&L.
+  function settledRecord(acts, pos){
+    // Any position still carrying value is unrealised, curPrice === 1 (an
+    // unredeemed winner) included. Booking those as settled would count them as
+    // total losses, since no redemption proceeds have landed yet.
+    const open = new Set(pos.filter(p => Number.isFinite(p.curPrice) && p.curPrice > 0).map(p => p.conditionId));
+    const book = new Map();
+    for (const a of acts){
+      if (!a || !a.conditionId || !Number.isFinite(a.usdcSize) || a.usdcSize <= 0) continue;
+      let b = book.get(a.conditionId);
+      if (!b) book.set(a.conditionId, b = {spent:0, got:0});
+      if (a.type === "TRADE" && a.side === "BUY") b.spent += a.usdcSize;
+      else if (a.type === "TRADE" && a.side === "SELL") b.got += a.usdcSize;
+      else if (a.type === "REDEEM") b.got += a.usdcSize;
+    }
+    let wins = 0, decided = 0, net = 0;
+    for (const [cid, b] of book){
+      if (open.has(cid) || b.spent <= 0) continue;   // still running, or no cost basis in window
+      decided++;
+      net += b.got - b.spent;
+      if (b.got > b.spent) wins++;
+    }
+    // Win rate alone rewards buying favourites, so realised P&L travels with it.
+    return {wins, decided, net};
+  }
   async function fetchWalletStats(w){
+    if (!w) return;
     try {
-      const u = new URL(API);
-      u.searchParams.set("user", w);
-      u.searchParams.set("limit", "100");
-      u.searchParams.set("takerOnly", "true");
-      u.searchParams.set("_t", Date.now());
-      const res = await fetch(u, {cache:"no-store"});
-      if (!res.ok) throw new Error();
-      const d = await res.json();
-      const trades = Array.isArray(d) ? d : [];
-      const vals = trades.map(t => t.size * t.price);
-      // win rate: of these trades whose market has resolved, how many were on the winning side
-      let wins = 0, resolved = 0;
-      try {
-        await lookupWinners([...new Set(trades.map(t => t.conditionId))]);
-        for (const t of trades){
-          const wi = winnerMap.get(t.conditionId);
-          if (wi == null) continue;
-          resolved++;
-          if (t.side === "BUY" ? t.outcomeIndex === wi : t.outcomeIndex !== wi) wins++;
-        }
-      } catch(e) { /* win rate unavailable this round */ }
+      const activity = new URL("https://data-api.polymarket.com/activity");
+      activity.searchParams.set("user", w);
+      activity.searchParams.set("limit", "500");
+      activity.searchParams.set("_t", Date.now());
+      const positions = new URL("https://data-api.polymarket.com/positions");
+      positions.searchParams.set("user", w);
+      positions.searchParams.set("limit", "500");
+      positions.searchParams.set("_t", Date.now());
+      const [acts, pos] = await Promise.all([fetchJson(activity), fetchJson(positions)]);
+      const vals = acts.filter(a => a.type === "TRADE" && Number.isFinite(a.usdcSize) && a.usdcSize > 0).map(a => a.usdcSize);
+      const {wins, decided, net} = settledRecord(acts, pos);
       walletStats.set(w, vals.length
-        ? { avg: vals.reduce((a,b)=>a+b,0)/vals.length, n: vals.length, min: Math.min(...vals), max: Math.max(...vals), wins, resolved }
-        : { avg:0, n:0, wins, resolved });
+        ? {avg:vals.reduce((a,b)=>a+b,0)/vals.length, n:vals.length, min:Math.min(...vals), max:Math.max(...vals),
+           wins, decided, net, rate: decided >= MIN_SETTLED ? Math.round(100*wins/decided) : null}
+        : {n:0, wins, decided, net, rate:null});
     } catch(e) {
-      walletStats.set(w, { avg:0, n:0, wins:0, resolved:0 });   // don't retry on failure
+      walletStats.set(w, {error:true,n:0,decided:0,rate:null});
     }
     if (!statsRenderTimer) statsRenderTimer = setTimeout(() => { statsRenderTimer = null; render(); }, 400);
   }
 
-  // ---- category classifier ----
-  const RE = {
-    crypto: /(\bbtc\b|\beth\b|\bsol\b|\bxrp\b|\bdoge\b|bitcoin|ethereum|solana|crypto|updown|-up-or-down|coinbase|binance|\bath\b|price-of)/,
-    politics: /(trump|biden|harris|election|president|senate|congress|\bgop\b|democrat|republican|governor|parliament|putin|zelensky|ukraine|israel|gaza|nato|fomc|federal-reserve|rate-cut|rate-hike|interest-rate|nyc-mayor|mamdani|supreme-court|impeach|shutdown|tariff|\bpm\b|prime-minister|geopolit)/,
-    sports: /(\bmlb\b|\bnba\b|\bnfl\b|\bnhl\b|\bncaa\b|\bepl\b|\bucl\b|uefa|laliga|la-liga|seriea|serie-a|bundesliga|ligue|fifa|fifwc|world-cup|\batp\b|\bwta\b|tennis|wimbledon|\bufc\b|\bmma\b|boxing|formula|\bf1\b|nascar|\bgolf\b|\bpga\b|soccer|football|baseball|basketball|hockey|cricket|rugby|\blol\b|cs2|csgo|dota|valorant|esports|premier-league|champions-league|vs\.| vs )/,
-  };
-  function classify(t){
-    const s = (t.slug + " " + (t.eventSlug||"") + " " + (t.title||"")).toLowerCase();
-    if (RE.crypto.test(s)) return "Crypto";
-    if (RE.politics.test(s)) return "Politics";
-    if (RE.sports.test(s)) return "Sports";
-    return "Other";
-  }
 
-  // ---- real category from Polymarket event tags (Gamma /events) ----
-  const catMap = new Map();   // eventSlug -> category string | null (looked up, no tag match)
-  let catEnriching = false;
-  const CAT_RULES = [
-    ["Sports",   /\b(sports?|games?|mlb|nba|nfl|nhl|ncaa|soccer|football|baseball|basketball|hockey|tennis|golf|pga|ufc|mma|boxing|formula|f1|nascar|cricket|rugby|olympic|epl|ucl|uefa|la ?liga|serie ?a|bundesliga|esports|lol|cs2|csgo|dota|valorant|wimbledon|atp|wta)\b/],
-    ["Crypto",   /\b(crypto|bitcoin|ethereum|altcoins?|solana|defi|nft|stablecoin|memecoin)\b/],
-    ["Politics", /\b(politics|elections?|trump|biden|harris|congress|senate|president|potus|government|governor|supreme court|house races|impeach|democrat|republican)\b/],
-    ["Tech",     /\b(tech|ai|artificial intelligence|openai|chatgpt|gpt|claude|llm|semiconductor|chips?|software|nvidia)\b/],
-    ["Business", /\b(business|finance|earnings|ipos?|stocks?|economy|economic|fed|inflation|gdp|recession|mergers?|acquisition|nasdaq|interest rate)\b/],
-    ["Culture",  /\b(pop culture|culture|movies?|music|tv|television|awards?|oscars?|grammys?|celebrit|entertainment|mentions|box office|netflix|spotify|album)\b/],
-    ["Science",  /\b(science|space|nasa|spacex|health|medicine|disease|covid|climate|weather|temperature|hurricane|earthquake)\b/],
-    ["World",    /\b(world|geopolitics|war|israel|gaza|ukraine|russia|china|middle east|international|nato|foreign|europe)\b/],
-  ];
-  function tagsToCat(labels){
-    for (const [cat, re] of CAT_RULES) if (re.test(labels)) return cat;
-    return "Other";
-  }
-  function catOf(t){
-    const es = t.eventSlug;
-    if (es && catMap.has(es)){ const c = catMap.get(es); if (c) return c; }
-    return t._catH;   // heuristic fallback (no event, not looked up yet, or no tag match)
-  }
-  async function enrichCategories(){
-    if (catEnriching) return;
-    const need = [], seen = new Set();
-    for (const k of state.order){
-      const es = state.trades.get(k).eventSlug;
-      if (!es || catMap.has(es) || seen.has(es)) continue;
-      seen.add(es); need.push(es);
-    }
-    if (!need.length) return;
-    catEnriching = true;
-    try {
-      for (let i = 0; i < need.length; i += 20){
-        const chunk = need.slice(i, i + 20);
-        try {
-          const p = new URLSearchParams();
-          p.set("limit", "100");
-          chunk.forEach(s => p.append("slug", s));
-          p.set("_t", Date.now());
-          const res = await fetch("https://gamma-api.polymarket.com/events?" + p.toString(), {cache:"no-store"});
-          if (!res.ok) throw new Error();
-          const evs = await res.json();
-          const found = new Map();
-          for (const e of (Array.isArray(evs) ? evs : [])){
-            const labels = (e.tags || []).map(x => (x.label||"").toLowerCase()).join(" | ");
-            found.set(e.slug, tagsToCat(labels));
-          }
-          chunk.forEach(s => catMap.set(s, found.has(s) ? found.get(s) : null));
-        } catch(e) { /* chunk failed — retry next poll */ }
-      }
-      render();
-    } finally {
-      catEnriching = false;
-    }
-  }
-
-  // ---- helpers ----
-  const fmtUSD = n => {
-    if (n >= 1e6) return "$" + (n/1e6).toFixed(n>=1e7?1:2) + "M";
-    if (n >= 1e3) return "$" + Math.round(n/1e3) + "k";
-    return "$" + Math.round(n);
-  };
-  const fmtFull = n => "$" + Math.round(n).toLocaleString();
-  const shortAddr = a => a ? a.slice(0,6)+"…"+a.slice(-4) : "";
+  // Values from every source cross a text/attribute escaping boundary.
+  const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const fmtUSD = n => !Number.isFinite(n) ? "Unknown amount" : n >= 1e6 ? "$"+(n/1e6).toFixed(2)+"M" : n >= 1e3 ? "$"+(n/1e3).toFixed(n < 10000 ? 1 : 0)+"k" : "$"+n.toFixed(2);
+  const fmtFull = n => Number.isFinite(n) ? "$"+n.toLocaleString(undefined,{maximumFractionDigits:2}) : "Unknown amount";
+  const shortAddr = a => a ? String(a).slice(0,6)+"…"+String(a).slice(-4) : "";
   const ago = ts => {
-    const s = Math.max(0, Math.floor(Date.now()/1000 - ts));
-    if (s < 60) return s + "s ago";
-    if (s < 3600) return Math.floor(s/60) + "m ago";
-    if (s < 86400) return Math.floor(s/3600) + "h ago";
-    return Math.floor(s/86400) + "d ago";
+    if (!Number.isFinite(ts) || ts <= 0) return "unknown";
+    const s = Math.max(0, Math.floor(Date.now()/1000-ts));
+    return s < 60 ? s+"s ago" : s < 3600 ? Math.floor(s/60)+"m ago" : s < 86400 ? Math.floor(s/3600)+"h ago" : Math.floor(s/86400)+"d ago";
   };
-  const marketUrl = t => "https://polymarket.com/event/" + (t.eventSlug || t.slug);
-  const profileUrl = a => "https://polymarket.com/profile/" + a;
+  const age = ms => ago(Number.isFinite(ms) ? ms/1000 : null);
+  const marketUrl = t => "https://polymarket.com/event/"+encodeURIComponent(t.eventSlug || t.slug);
+  const profileUrl = wallet => "https://polymarket.com/profile/"+encodeURIComponent(wallet);
   const traderName = t => t.pseudonym || t.name || shortAddr(t.proxyWallet);
-  const esc = s => (s||"").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const validPrice = price => Number.isFinite(price) && price >= 0 && price <= 1;
+  const priceText = price => validPrice(price) ? (price*100).toLocaleString(undefined,{maximumFractionDigits:3})+"¢" : "unknown";
+  let renderTimer = null;
+  function scheduleRender(){
+    if (renderTimer === null) renderTimer = setTimeout(() => { renderTimer = null; render(); }, 80);
+  }
 
-  // ---- fetch loop ----
-  async function poll(){
-    if (state.paused || document.hidden) return;   // no wasted API calls in background tabs
-    const url = new URL(API);
-    url.searchParams.set("limit", FETCH_LIMIT);
-    url.searchParams.set("takerOnly", "true");
-    url.searchParams.set("filterType", "CASH");
-    url.searchParams.set("filterAmount", state.threshold);
-    url.searchParams.set("_t", Date.now());
+  function ingest(rows, snapshot = false){
+    if (!Array.isArray(rows)) return;
+    // A reconnect snapshot is authoritative: rows removed/reorged while disconnected must disappear.
+    const previous = snapshot ? new Map(state.trades) : state.trades;
+    if (snapshot) state.trades.clear();
+    for (const incoming of rows){
+      if (!incoming || typeof incoming.id !== "string" || !incoming.id) continue;
+      if (incoming.settlement === "reverted") {
+        if (state.trades.delete(incoming.id) || previous.has(incoming.id)) state.reverted++;
+        continue;
+      }
+      const old = previous.get(incoming.id);
+      const t = {...old,...incoming};
+      t.proxyWallet = typeof t.proxyWallet === "string" && /^0x[0-9a-f]{40}$/i.test(t.proxyWallet) ? t.proxyWallet.toLowerCase() : null;
+      t._usd = Number.isFinite(t.size) && t.size > 0 && validPrice(t.price) && Number.isFinite(t.size*t.price) ? t.size*t.price : null;
+      t._fresh = !snapshot && !old;
+      state.trades.set(t.id,t);
+    }
+    state.order = [...state.trades.keys()].sort((a,b) => {
+      const x = state.trades.get(a), y = state.trades.get(b);
+      return (Number.isFinite(y.timestamp) ? y.timestamp : (y.detectedAt || 0)/1000) - (Number.isFinite(x.timestamp) ? x.timestamp : (x.detectedAt || 0)/1000);
+    });
+    while (state.order.length > MAX_BUFFER) state.trades.delete(state.order.pop());
+    scheduleRender();
+    // Rows are scheduled before any wallet or metadata I/O finishes.
+    queueWalletStats();
+    void enrichStatuses();
+  }
+
+  function backendNotice(message){
+    const el = document.getElementById("backendNotice");
+    el.hidden = !message;
+    el.textContent = message;
+  }
+  function connect(){
+    if (state.paused) return;
+    state.events?.close();
+    state.connection = "connecting";
+    updateHealth();
+    if (location.protocol === "file:" || typeof EventSource === "undefined") {
+      state.connection = "disconnected";
+      backendNotice("Backend unavailable. In this project directory run bun run start, then open the localhost URL printed by the server (not index.html directly).");
+      updateHealth();
+      return;
+    }
+    const events = new EventSource("/api/events");
+    state.events = events;
+    events.onopen = () => {
+      if (state.events !== events) return;
+      state.connection = "connected";
+      backendNotice("");
+      updateHealth();
+      if (state.configDirty) void syncConfig();
+    };
+    function receive(type, handler){
+      events.addEventListener(type, event => {
+        if (state.events !== events || state.paused) return;
+        try {
+          const value = JSON.parse(event.data);
+          handler(value);
+          state.lastReceived = Date.now();
+          updateHealth();
+        } catch (_) {
+          state.connection = "degraded";
+          backendNotice("Invalid backend event received. Delivery is degraded; restart with bun run start if this persists.");
+          updateHealth();
+        }
+      });
+    }
+    receive("snapshot", value => {
+      state.health = value.health || null;
+      ingest(value.trades,true);
+    });
+    receive("trade", value => ingest([value]));
+    receive("health", value => { state.health = value; });
+    receive("quote", value => {
+      if (value && state.watchedAssets.has(value.asset)) { state.quotes.set(value.asset,value); state.quoteErrors.delete(value.asset); updateQuotes(); }
+    });
+    events.onerror = () => {
+      if (state.events !== events || state.paused) return;
+      state.connection = "disconnected";
+      backendNotice("Backend event connection unavailable; reconnecting automatically. Run bun run start in this project directory and open its localhost URL. Retained rows are not proof of live delivery.");
+      updateHealth();
+      updateQuotes();
+    };
+  }
+
+  async function syncConfig(){
+    if (state.configSending) return;
+    state.configSending = true;
     try {
-      const res = await fetch(url, {cache:"no-store"});
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      ingest(await res.json());
-      enrichStatuses();
-      queueWalletStats();
-      enrichCategories();
-      state.lastFetch = Date.now();
-      setUpdated();
-    } catch (e) {
-      document.getElementById("updated").textContent = "⚠ " + e.message + " — retrying";
+      while (state.configDirty){
+        const minAmount = state.threshold;
+        state.configDirty = false;
+        try {
+          const response = await fetch("/api/config", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({minAmount})});
+          if (!response.ok) throw new Error("HTTP "+response.status);
+          state.configError = "";
+        } catch (error) {
+          state.configDirty = true;
+          state.configError = "Detection minimum could not be applied ("+error.message+"). Local filtering is active, but the server may still use its previous floor. Check bun run start; reconnect or change the minimum to retry.";
+          break;
+        }
+      }
+    } finally {
+      state.configSending = false;
+      updateHealth();
     }
   }
 
-  function ingest(rows){
-    let added = 0;
-    for (let i = rows.length - 1; i >= 0; i--){
-      const t = rows[i];
-      const key = t.transactionHash + ":" + t.asset + ":" + t.side;
-      if (state.trades.has(key)) continue;
-      t._usd = t.size * t.price;
-      t._catH = classify(t);
-      t._fresh = state.trades.size > 0;
-      state.trades.set(key, t);
-      state.order.unshift(key);
-      added++;
-    }
-    while (state.order.length > MAX_BUFFER){ state.trades.delete(state.order.pop()); }
-    if (added) render();
+  function nearHighPending(t){
+    const s = t.proxyWallet && walletStats.get(t.proxyWallet);
+    return state.nearHigh && (!s || !s.n || !Number.isFinite(s.max) || s.max <= 0 || t._usd === null);
   }
-
-  // ---- render ----
+  function winRatePending(t){
+    const s = t.proxyWallet && walletStats.get(t.proxyWallet);
+    return state.winRate && (!s || s === "pending");
+  }
   function passesFilter(t){
+    if (t.settlement === "reverted") return false;
+    if (state.winRate && !winRatePending(t)){
+      // A wallet with no readable history, or too small a settled sample, has
+      // not met the bar rather than passing it by default.
+      const s = t.proxyWallet && walletStats.get(t.proxyWallet);
+      if (!s || s.rate === null || s.rate <= WIN_RATE_MIN) return false;
+    }
     if (state.side !== "ALL" && t.side !== state.side) return false;
-    if (t._usd < state.threshold) return false;
-    if (state.maxSize != null && t._usd > state.maxSize) return false;
-    if (!state.statuses.has(marketStatus(t))) return false;
-    if (state.oddsMode !== "any"){
-      const prob = t.price * 100;
-      if (state.oddsMode === "below" && !(prob < state.oddsPivot)) return false;
-      if (state.oddsMode === "above" && !(prob >= state.oddsPivot)) return false;
+    if (t._usd !== null && (t._usd < state.threshold || (state.maxSize !== null && t._usd > state.maxSize))) return false;
+    const status = marketStatus(t);
+    if (!state.statuses.size || (status !== "unknown" && !state.statuses.has(status))) return false;
+    if (validPrice(t.price) && state.oddsMode !== "any") {
+      if (state.oddsMode === "below" && t.price*100 >= state.oddsPivot) return false;
+      if (state.oddsMode === "above" && t.price*100 < state.oddsPivot) return false;
     }
-    if (state.nearHigh){
-      const s = walletStats.get(t.proxyWallet);
-      if (!s || !s.n || !s.max || t._usd < 0.75 * s.max) return false;
-    }
+    if (state.nearHigh && !nearHighPending(t) && t._usd < .75*walletStats.get(t.proxyWallet).max) return false;
     return true;
   }
-
   function render(){
-    const feed = document.getElementById("feed");
     const visible = state.order.map(k => state.trades.get(k)).filter(passesFilter);
-    const vol = visible.reduce((a,t)=>a+t._usd,0);
+    const unknown = visible.filter(t => t._usd === null).length;
     document.getElementById("statCount").textContent = visible.length;
-    document.getElementById("statVol").textContent = fmtUSD(vol);
-    document.getElementById("feedCount").textContent = visible.length ? visible.length + " shown" : "";
-
-    if (!visible.length){
-      feed.innerHTML = '<div class="empty">No trades match these filters yet.<br>Lower the minimum size — big-size windows can be quiet.</div>';
-    } else {
-      feed.innerHTML = visible.slice(0,150).map(rowHtml).join("");
-    }
-    visible.forEach(t => t._fresh = false);
+    document.getElementById("statVol").textContent = fmtUSD(visible.reduce((sum,t) => sum+(t._usd ?? 0),0))+(unknown ? " + unknown" : "");
+    // When a filter empties the feed, say so: a blank list otherwise reads as a
+    // dead feed rather than an active filter.
+    document.getElementById("feedCount").textContent = visible.length
+      ? Math.min(150,visible.length)+" shown / "+visible.length+" matching"
+      : state.order.length ? "0 of "+state.order.length+" detected match these filters" : "";
+    document.getElementById("feed").innerHTML = visible.length ? visible.slice(0,150).map(rowHtml).join("") : '<div class="empty">No trades match these filters yet.<br>'+(state.winRate ? "Few wallets sustain over "+WIN_RATE_MIN+"% across "+MIN_SETTLED+"+ settled markets." : "Lower the minimum for more activity.")+'</div>';
+    visible.forEach(t => { t._fresh = false; });
     renderBoard();
   }
-
+  function walletHtml(t){
+    if (!t.proxyWallet) return '<span class="pending">'+(t.attribution === "unavailable" ? "wallet unavailable" : "wallet pending")+'</span>';
+    const link = '<a class="trader" href="'+esc(profileUrl(t.proxyWallet))+'" target="_blank" rel="noopener noreferrer" title="'+esc(t.proxyWallet)+'">'+esc(traderName(t))+'</a>';
+    const s = walletStats.get(t.proxyWallet);
+    if (!s || s === "pending") return link+'<span class="avg pending">history…</span>';
+    if (s.error) return link+'<span class="avg">history unavailable</span>';
+    if (!s.n) return link;
+    // Full basis stays on hover: the row shows the two figures worth scanning.
+    const win = s.rate === null
+      ? ""
+      : " · "+s.rate+"% win "+'<span class="'+(s.net >= 0 ? "netbuy" : "netsell")+'">'+(s.net >= 0 ? "+" : "-")+fmtUSD(Math.abs(s.net))+"</span>";
+    const detail = s.n+" recent trades · avg "+fmtUSD(s.avg)+" · low "+fmtUSD(s.min)+" · high "+fmtUSD(s.max)
+      +" · "+(s.decided ? s.wins+"/"+s.decided+" settled markets profitable"+(s.rate === null ? " (too few to rate)" : "")
+        +" · realised "+(s.net >= 0 ? "+" : "-")+fmtUSD(Math.abs(s.net)) : "no settled markets in window")
+      +". Recent public activity, not a lifetime record. Win rate alone favours buying favourites; read it with the realised figure.";
+    return link+'<span class="avg" title="'+esc(detail)+'">avg '+esc(fmtUSD(s.avg))+' · high '+esc(fmtUSD(s.max))+win+'</span>';
+  }
   function rowHtml(t){
-    const sideCls = t.side === "BUY" ? "buy" : "sell";
-    const whopper = t._usd >= 250000 ? " whopper" : "";
-    const fresh = t._fresh ? " fresh" : "";
-    const cents = Math.round(t.price*100);
-    let tag = "";
-    if (t.side === "BUY" && t.price <= 0.20) tag = '<span class="tag longshot" title="Large buy at long odds — high conviction">LONGSHOT</span>';
-    else if (t.side === "BUY" && t.price >= 0.90) tag = '<span class="tag fav" title="Buying a near-certain outcome">FAVORITE</span>';
-    return `<div class="row ${sideCls}${whopper}${fresh}">
-      <div class="sidebox">
-        <span class="side ${sideCls}">${t.side}</span>
-        <span class="ago" data-ts="${t.timestamp}">${ago(t.timestamp)}</span>
-      </div>
+    const side = ["BUY","SELL"].includes(t.side) ? t.side : "UNKNOWN";
+    const sideCls = side === "BUY" ? "buy" : side === "SELL" ? "sell" : "";
+    const status = marketStatus(t);
+    const settlement = ["pending","mined","confirmed"].includes(t.settlement) ? t.settlement : "unknown";
+    const origin = t.source === "stream" ? "Market stream" : t.source === "settlement" ? "Settlement log" : "Source unknown";
+    const detected = Number.isFinite(t.detectedAt) ? t.detectedAt/1000 : 0;
+    const shares = Number.isFinite(t.size) && t.size > 0 ? t.size.toLocaleString(undefined,{maximumFractionDigits:4})+" shares" : "shares unknown";
+    // Provenance is kept in full, on hover, instead of two permanent meta rows.
+    const detail = origin+" · settlement "+settlement+(Number.isSafeInteger(t.blockNumber) ? " · block "+t.blockNumber : "")
+      +" · detected "+ago(detected)+" · "+shares+" · "+fmtFull(t._usd);
+    const pend = [
+      nearHighPending(t) ? "near-their-high pending" : "",
+      winRatePending(t) ? "win rate pending" : "",
+      t._usd === null ? "amount unknown, excluded from notional" : "",
+      !validPrice(t.price) && state.oddsMode !== "any" ? "price unknown" : "",
+    ].filter(Boolean);
+    return `<div class="row ${sideCls}${t._usd >= 250000 ? " whopper" : ""}${t._fresh ? " fresh" : ""}" data-trade-id="${esc(t.id)}">
+      <div class="sidebox"><span class="side ${sideCls}">${side}</span><span class="ago" title="Trade event time" data-ts="${Number.isFinite(t.timestamp) ? t.timestamp : 0}">${ago(t.timestamp)}</span></div>
       <div class="mid">
-        <div class="mkt" title="${esc(t.title)}">${esc(t.title) || "Untitled market"}</div>
-        <div class="meta">
-          <span class="pill out">${esc(t.outcome)}</span>
-          <span class="pill">${catOf(t)}</span>
-          ${marketStatus(t) === "resolved" ? '<span class="pill resolved">Resolved</span>' : ""}
-          ${tag}
-          <a class="trader" href="${profileUrl(t.proxyWallet)}" target="_blank" title="${t.proxyWallet}">${esc(traderName(t))}</a>
-          ${(() => {
-            const s = walletStats.get(t.proxyWallet);
-            if (!s || !s.n) return "";
-            const win = s.resolved ? Math.round(100 * s.wins / s.resolved) + "% win" : "win —";
-            const tip = "From this trader's last " + s.n + " trades" + (s.resolved ? "; win rate over the " + s.resolved + " of those already resolved" : "");
-            return '<span class="avg" title="' + tip + '">(' + win + ', avg ' + fmtUSD(s.avg) + ', low ' + fmtUSD(s.min) + ', high ' + fmtUSD(s.max) + ')</span>';
-          })()}
-        </div>
+        <div class="mkt" title="${esc(t.title)}">${esc(t.title) || "Market metadata pending"}</div>
+        <div class="meta"><span class="pill out">${esc(t.outcome) || "Outcome pending"}</span>${status === "active" ? "" : '<span class="pill '+(status === "closed" ? "resolved" : "")+'">'+(status === "closed" ? "Closed" : "Status pending")+'</span>'}<span class="mark ${settlement}" title="${esc(detail)}">${settlement === "confirmed" ? "✓ confirmed" : "⋯ "+settlement}</span>${walletHtml(t)}</div>
+        ${pend.length ? '<div class="meta pending">'+esc(pend.join(" · "))+'</div>' : ""}
       </div>
       <div class="right">
-        <div class="usd ${sideCls}" title="${fmtFull(t._usd)} · ${Math.round(t.size).toLocaleString()} shares @ ${cents}¢">${fmtUSD(t._usd)}</div>
-        <div class="price">${cents}¢ · ${cents}% implied</div>
-        <a class="trade-btn" href="${marketUrl(t)}" target="_blank">View market →</a>
-      </div>
-    </div>`;
+        <div class="usd ${sideCls}" title="${esc(fmtFull(t._usd))}">${fmtUSD(t._usd)} <span class="price">@ ${priceText(t.price)}</span></div>
+        ${t.asset && side !== "UNKNOWN" ? '<div class="quote" data-quote="'+esc(t.asset)+'" data-side="'+side+'">'+esc(quoteText(t.asset,side))+'</div>' : ""}
+        <div class="actions">${t.asset && side !== "UNKNOWN" ? '<button class="trade-btn" data-quote-asset="'+esc(t.asset)+'">Book</button>' : ""}${t.eventSlug || t.slug ? '<a class="trade-btn" href="'+esc(marketUrl(t))+'" target="_blank" rel="noopener noreferrer">Market ↗</a>' : ""}</div>
+      </div></div>`;
   }
-
+  function quoteText(asset, side){
+    if (state.quotePending.has(asset)) return "book…";
+    if (state.quoteErrors.has(asset)) return state.quoteErrors.get(asset);
+    const quote = state.quotes.get(asset);
+    if (!quote) return "";
+    const value = side === "BUY" ? quote.ask : quote.bid;
+    const label = side === "BUY" ? "ask" : "bid";
+    if (!validPrice(value)) return "no "+label+" · "+age(quote.timestamp);
+    const stale = !Number.isFinite(quote.timestamp) || Date.now()-quote.timestamp > 15000 || quote.timestamp > Date.now()+1000 || state.connection !== "connected" || state.health?.market?.status !== "live";
+    return (stale ? "stale " : "")+label+" "+priceText(value)+" · "+age(quote.timestamp);
+  }
+  function updateQuotes(){
+    for (const el of document.querySelectorAll("[data-quote]")){
+      el.textContent = quoteText(el.dataset.quote,el.dataset.side);
+      const reason = state.quoteDetail.get(el.dataset.quote);
+      el.title = reason || "Top of book only, not a full-size fill guarantee.";
+    }
+  }
+  async function requestQuote(asset){
+    if (!asset || state.quotePending.has(asset)) return;
+    state.watchedAssets.add(asset);
+    state.quotePending.add(asset);
+    state.quoteErrors.delete(asset);
+    updateQuotes();
+    try {
+      const response = await fetch("/api/quote?"+new URLSearchParams({asset}),{cache:"no-store"});
+      if (!response.ok) {
+        const reason = await response.json().catch(() => null);
+        const failure = new Error(reason?.error || "HTTP "+response.status);
+        // Only invite a retry when the server says one could actually succeed.
+        failure.retryable = reason?.retryable !== false;
+        throw failure;
+      }
+      const quote = await response.json();
+      if (!quote || quote.asset !== asset) throw new Error("Invalid quote response");
+      state.quotes.set(asset,quote);
+    } catch (error) { state.quoteErrors.set(asset, error.retryable === false ? "no live book (below volume floor)" : "book unavailable"); state.quoteDetail.set(asset, error.message); }
+    finally { state.quotePending.delete(asset); updateQuotes(); }
+  }
+  document.getElementById("feed").addEventListener("click", event => {
+    const button = event.target.closest("[data-quote-asset]");
+    if (button) void requestQuote(button.dataset.quoteAsset);
+  });
   function renderBoard(){
-    const board = document.getElementById("board");
     const agg = new Map();
     for (const k of state.order){
       const t = state.trades.get(k);
+      if (!t.proxyWallet || t._usd === null || !["BUY","SELL"].includes(t.side)) continue;
       let a = agg.get(t.proxyWallet);
-      if (!a){ a = {wallet:t.proxyWallet, name:traderName(t), buy:0, sell:0, n:0}; agg.set(t.proxyWallet, a); }
+      if (!a) { a = {wallet:t.proxyWallet,name:traderName(t),buy:0,sell:0,n:0}; agg.set(t.proxyWallet,a); }
       a[t.side === "BUY" ? "buy" : "sell"] += t._usd;
       a.n++;
     }
-    const top = [...agg.values()]
-      .map(a => (a.total = a.buy + a.sell, a.net = a.buy - a.sell, a))
-      .sort((x,y)=>y.total-x.total).slice(0,12);
-    if (!top.length){ board.innerHTML = '<div class="empty">No wallets yet.</div>'; return; }
-    board.innerHTML = top.map((a,i) => {
-      const netCls = a.net >= 0 ? "netbuy" : "netsell";
-      const netTxt = (a.net>=0?"net buy ":"net sell ") + fmtUSD(Math.abs(a.net));
-      return `<a class="lrow" href="${profileUrl(a.wallet)}" target="_blank">
-        <div class="rank">${i+1}</div>
-        <div>
-          <div class="lname">${esc(a.name)}</div>
-          <div class="lsub">${a.n} trade${a.n>1?"s":""} · <span class="${netCls}">${netTxt}</span></div>
-        </div>
-        <div class="lusd" title="${fmtFull(a.total)}">${fmtUSD(a.total)}</div>
-      </a>`;
-    }).join("");
+    const top = [...agg.values()].sort((a,b) => b.buy+b.sell-a.buy-a.sell).slice(0,12);
+    document.getElementById("board").innerHTML = top.length ? top.map((a,i) => `<a class="lrow" href="${esc(profileUrl(a.wallet))}" target="_blank" rel="noopener noreferrer"><div class="rank">${i+1}</div><div><div class="lname">${esc(a.name)}</div><div class="lsub">${a.n} trades · <span class="${a.buy >= a.sell ? "netbuy" : "netsell"}">net ${a.buy >= a.sell ? "buy" : "sell"} ${fmtUSD(Math.abs(a.buy-a.sell))}</span></div></div><div class="lusd">${fmtUSD(a.buy+a.sell)}</div></a>`).join("") : '<div class="empty">No identified wallets yet.</div>';
   }
 
-  function setUpdated(){
-    document.getElementById("updated").textContent = state.lastFetch ? "updated " + ago(Math.floor(state.lastFetch/1000)) : "…";
+  function updateHealth(){
+    const h = state.health, m = h?.market || {}, s = h?.settlement || {}, d = h?.discovery || {};
+    const stale = h && (!Number.isFinite(h.now) || Date.now()-h.now > 30000);
+    const fullyLive = state.connection === "connected" && !stale && m.status === "live" && s.status === "live" && !h?.gap?.active;
+    const live = document.getElementById("liveBtn");
+    live.classList.toggle("paused",state.paused || state.connection !== "connected");
+    live.classList.toggle("degraded",!state.paused && !fullyLive);
+    document.getElementById("liveTxt").textContent = state.paused ? "PAUSED" : fullyLive ? "LIVE" : state.connection === "connected" ? "DEGRADED" : state.connection.toUpperCase();
+    const lastEvent = state.order.reduce((last,k) => Math.max(last,Number.isFinite(state.trades.get(k).timestamp) ? state.trades.get(k).timestamp : 0),0);
+    document.getElementById("updated").textContent = "Received "+age(state.lastReceived)+" · latest trade "+ago(lastEvent);
+    const count = value => Number.isFinite(value) ? value.toLocaleString() : "?";
+    const server = state.paused ? "paused (connection closed; resume replays retained events only)" : state.connection;
+    const lines = ["Dashboard SSE: "+server+(stale ? " · backend health stale" : "")];
+    if (!h) lines.push("Source health unknown; an open dashboard connection alone does not mean market sources are live.");
+    else {
+      lines.push("Market sockets: "+(m.status || "unknown")+" · "+count(m.connected)+"/"+count(m.totalConnections)+" connected · "+count(m.subscribedAssets)+"/"+count(m.discoveredAssets)+" assets subscribed · message "+age(m.lastMessageAt)+" · trade "+age(m.lastTradeAt));
+      lines.push("Discovery: "+(d.status || "unknown")+" · "+count(d.markets)+" markets · last success "+age(d.lastSuccessAt)+". Coverage is limited to discovered/subscribed assets; no all-market delivery guarantee.");
+      lines.push("Settlement: "+(s.status || "unknown")+" · block "+count(s.lastBlock)+" · message "+age(s.lastMessageAt)+". Wallet attribution and confirmation can lag detection.");
+      lines.push("Detection floor: "+fmtFull(h.minAmount)+" · local minimum: "+fmtFull(state.threshold)+". Lowering the floor captures future events, not missed history.");
+      if (h.gap?.active) lines.push("GAP: "+(h.gap.message || "Source delivery interrupted")+" · since "+age(h.gap.since));
+      else lines.push(h.gap?.message || "No active gap reported; bounded replay cannot guarantee recovery of every missed event.");
+      // A recovered source is live now, but what it missed is unrecoverable, so
+      // the session's interruptions stay on the record even once status is live.
+      if (h.outages?.total) lines.push("Session gaps: "+h.outages.total+" source interruption"+(h.outages.total === 1 ? "" : "s")+" since start ("+h.outages.market+" market, "+h.outages.settlement+" settlement) · last ended "+age(h.outages.lastEndedAt)+". Trades detected during a gap were not recorded and cannot be replayed.");
+      for (const [name,value] of [["Market",m],["Discovery",d],["Settlement",s]]) if (value.error) lines.push(name+": "+value.error);
+    }
+    const pending = state.order.filter(k => !state.trades.get(k).proxyWallet).length;
+    lines.push(pending+" retained trades await / lack wallet attribution · "+state.reverted+" reverted rows removed this session.");
+    document.getElementById("health").innerHTML = lines.map(line => '<div>'+esc(line)+'</div>').join("");
+    const notice = document.getElementById("configNotice");
+    notice.hidden = !state.configError;
+    notice.textContent = state.configError;
   }
-  // 1s tick: refresh only the "Xs ago" labels in place — no full DOM rebuild
+  // This clock changes labels only; it never fetches trades or quotes.
   setInterval(() => {
-    setUpdated();
-    for (const el of document.querySelectorAll("#feed .ago")) el.textContent = ago(+el.dataset.ts);
-  }, 1000);
+    updateHealth();
+    for (const el of document.querySelectorAll("#feed .ago")) el.textContent = ago(Number(el.dataset.ts));
+    updateQuotes();
+  },1000);
 
-  function restartTimer(){
-    if (state.timer) clearInterval(state.timer);
-    state.timer = setInterval(poll, state.intervalSec * 1000);
+  function syncControls(){
+    for (const b of document.querySelectorAll("#sizePresets button")) b.classList.toggle("on",Number(b.dataset.v) === state.threshold);
+    for (const b of document.querySelectorAll("#sideSeg button")) b.classList.toggle("on",b.dataset.side === state.side);
+    for (const b of document.querySelectorAll("#oddsSeg button")) b.classList.toggle("on",b.dataset.mode === state.oddsMode);
+    for (const b of document.querySelectorAll("#statusChips .chip")) b.classList.toggle("on",state.statuses.has(b.dataset.status));
+    document.getElementById("nearHighChip").classList.toggle("on",state.nearHigh);
+    document.getElementById("winRateChip").classList.toggle("on",state.winRate);
   }
-
-  function applyMin(v){
-    state.threshold = Math.max(0, v|0);
-    // highlight matching preset (if any)
-    [...document.querySelectorAll("#sizePresets button")].forEach(b => b.classList.toggle("on", +b.dataset.v === state.threshold));
-    // server-side filter changed -> reset buffer and refetch
-    state.trades.clear(); state.order = [];
-    render(); poll();
+  function changed(){ saveFilters(); syncControls(); render(); }
+  function applyMin(value){
+    if (!Number.isFinite(value) || value < 1) return;
+    state.threshold = value;
+    state.configDirty = true;
+    changed();
+    void syncConfig();
   }
-
-  // ---- controls wiring ----
-  const presetsEl = document.getElementById("sizePresets");
-  presetsEl.innerHTML = PRESETS.map(v => `<button data-v="${v}" class="${v===state.threshold?"on":""}">${fmtUSD(v)}</button>`).join("");
-  presetsEl.addEventListener("click", e => {
-    const b = e.target.closest("button"); if (!b) return;
-    document.getElementById("minInput").value = "";
-    applyMin(+b.dataset.v);
+  const presets = document.getElementById("sizePresets");
+  presets.innerHTML = PRESETS.map(v => '<button data-v="'+v+'">'+fmtUSD(v)+'</button>').join("");
+  presets.addEventListener("click",event => {
+    const b = event.target.closest("button");
+    if (b) { document.getElementById("minInput").value = ""; applyMin(Number(b.dataset.v)); }
   });
-
   const minInput = document.getElementById("minInput");
-  const commitMin = () => { if (minInput.value !== "") applyMin(+minInput.value); };
-  minInput.addEventListener("change", commitMin);
-  minInput.addEventListener("keydown", e => { if (e.key === "Enter") commitMin(); });
-
+  if (!PRESETS.includes(state.threshold)) minInput.value = state.threshold;
+  const commitMin = () => { if (minInput.value !== "" && minInput.checkValidity()) applyMin(Number(minInput.value)); };
+  minInput.addEventListener("change",commitMin);
+  minInput.addEventListener("keydown",event => { if (event.key === "Enter") commitMin(); });
   const maxInput = document.getElementById("maxInput");
-  const commitMax = () => { state.maxSize = maxInput.value === "" ? null : Math.max(0, +maxInput.value); render(); };
-  maxInput.addEventListener("change", commitMax);
-  maxInput.addEventListener("keydown", e => { if (e.key === "Enter") commitMax(); });
-
-  const statusEl = document.getElementById("statusChips");
-  statusEl.addEventListener("click", e => {
-    const chip = e.target.closest(".chip"); if (!chip) return;
-    const s = chip.dataset.status;
-    if (state.statuses.has(s)) state.statuses.delete(s); else state.statuses.add(s);
-    chip.classList.toggle("on");
-    render();
+  maxInput.value = state.maxSize ?? "";
+  const commitMax = () => {
+    const value = maxInput.value === "" ? null : Number(maxInput.value);
+    if (value !== null && (!Number.isFinite(value) || value < 0)) return;
+    state.maxSize = value; changed();
+  };
+  maxInput.addEventListener("change",commitMax);
+  maxInput.addEventListener("keydown",event => { if (event.key === "Enter") commitMax(); });
+  document.getElementById("statusChips").addEventListener("click",event => {
+    const chip = event.target.closest(".chip");
+    if (!chip) return;
+    if (state.statuses.has(chip.dataset.status)) state.statuses.delete(chip.dataset.status); else state.statuses.add(chip.dataset.status);
+    changed();
   });
-
-  document.getElementById("oddsSeg").addEventListener("click", e => {
-    const b = e.target.closest("button"); if (!b) return;
-    state.oddsMode = b.dataset.mode;
-    [...e.currentTarget.children].forEach(x => x.classList.toggle("on", x === b));
-    render();
+  document.getElementById("oddsSeg").addEventListener("click",event => {
+    const b = event.target.closest("button"); if (b) { state.oddsMode = b.dataset.mode; changed(); }
   });
-
-  const nearHighChip = document.getElementById("nearHighChip");
-  nearHighChip.addEventListener("click", () => {
-    state.nearHigh = !state.nearHigh;
-    nearHighChip.classList.toggle("on", state.nearHigh);
-    queueWalletStats();
-    render();
+  document.getElementById("sideSeg").addEventListener("click",event => {
+    const b = event.target.closest("button"); if (b) { state.side = b.dataset.side; changed(); }
   });
-
-  document.getElementById("sideSeg").addEventListener("click", e => {
-    const b = e.target.closest("button"); if (!b) return;
-    state.side = b.dataset.side;
-    [...e.currentTarget.children].forEach(x => x.classList.toggle("on", x === b));
-    render();
-  });
-
-  document.getElementById("interval").addEventListener("change", e => {
-    state.intervalSec = +e.target.value; restartTimer();
-  });
-
-  const liveBtn = document.getElementById("liveBtn");
-  liveBtn.addEventListener("click", () => {
+  document.getElementById("nearHighChip").addEventListener("click",() => { state.nearHigh = !state.nearHigh; changed(); queueWalletStats(); });
+  document.getElementById("winRateChip").addEventListener("click",() => { state.winRate = !state.winRate; changed(); queueWalletStats(); });
+  document.getElementById("liveBtn").addEventListener("click",() => {
     state.paused = !state.paused;
-    liveBtn.classList.toggle("paused", state.paused);
-    document.getElementById("liveTxt").textContent = state.paused ? "PAUSED" : "LIVE";
-    if (!state.paused) poll();
+    if (state.paused) { state.events?.close(); state.events = null; state.connection = "paused"; backendNotice(""); }
+    else connect();
+    updateHealth(); updateQuotes();
   });
-
   function setTheme(mode){
+    mode = mode === "light" ? "light" : "dark";
     document.documentElement.dataset.theme = mode;
-    try { localStorage.setItem("ww_theme", mode); } catch(e){}
-    [...document.querySelectorAll("#themeSeg button")].forEach(b => b.classList.toggle("on", b.dataset.theme === mode));
+    try { localStorage.setItem("ww_theme",mode); } catch (_) {}
+    for (const b of document.querySelectorAll("#themeSeg button")) b.classList.toggle("on",b.dataset.theme === mode);
   }
-  document.getElementById("themeSeg").addEventListener("click", e => {
-    const b = e.target.closest("button"); if (!b) return; setTheme(b.dataset.theme);
-  });
-  setTheme((() => { try { return localStorage.getItem("ww_theme") || "dark"; } catch(e){ return "dark"; } })());
-
-  // refresh immediately when the tab becomes visible again
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) poll(); });
-
-  poll();
-  restartTimer();
+  const healthPanel = document.getElementById("health");
+  const healthToggle = document.getElementById("healthToggle");
+  function setHealthOpen(open){
+    healthPanel.hidden = !open;
+    healthToggle.classList.toggle("on",open);
+    try { localStorage.setItem("ww_health",open ? "1" : "0"); } catch (_) {}
+  }
+  healthToggle.addEventListener("click",() => setHealthOpen(healthPanel.hidden));
+  try { setHealthOpen(localStorage.getItem("ww_health") === "1"); } catch (_) { setHealthOpen(false); }
+  document.getElementById("themeSeg").addEventListener("click",event => { const b = event.target.closest("button"); if (b) setTheme(b.dataset.theme); });
+  try { setTheme(localStorage.getItem("ww_theme")); } catch (_) { setTheme("dark"); }
+  syncControls();
+  render();
+  connect();
 })();
 </script>
 </body>
