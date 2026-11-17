@@ -79,7 +79,20 @@
   .col-title .count{color:var(--dimmer);font-weight:500;font-variant-numeric:tabular-nums}
 
   /* Feed table */
-  #feed{display:flex;flex-direction:column;gap:1px;background:var(--line2);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  #feed{display:flex;flex-direction:column;gap:1px;background:var(--line2);border:1px solid var(--line);border-radius:10px;overflow:hidden;overflow:clip}
+  /* Day headers: one per calendar day, with that day's totals, pinned while its rows scroll. */
+  .day{display:flex;align-items:baseline;gap:6px 12px;flex-wrap:wrap;background:var(--panel2);padding:8px 14px;position:sticky;top:0;z-index:2;font-size:12px;color:var(--dim);border-bottom:1px solid var(--line)}
+  .day b{color:var(--txt);font-size:13px;font-weight:650}
+  .day .daysum{margin-left:auto;font-variant-numeric:tabular-nums;display:flex;gap:12px;flex-wrap:wrap}
+  .day .daysum strong{color:var(--txt);font-weight:600}
+  .history{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-4px 0 10px;font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+  .history .bar{flex:0 0 140px;height:4px;border-radius:2px;background:var(--line);overflow:hidden}
+  .history .bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+  .history.idle .bar{display:none}
+  .history.warn{color:var(--amber)}
+  .history button{font:inherit;font-size:12px;font-weight:600;color:var(--accent);background:transparent;border:1px solid var(--line);border-radius:6px;padding:2px 9px;cursor:pointer}
+  .more{display:block;width:100%;margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--accent);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+  .more:hover{background:var(--accent-bg);border-color:var(--accent)}
   .row{display:grid;grid-template-columns:66px 1fr 168px;gap:14px;align-items:center;background:var(--panel);padding:8px 14px;position:relative}
   .row.whopper{background:var(--whopper-bg)}
   @keyframes flash{0%{background:var(--flash)}100%{}}
@@ -124,6 +137,7 @@
   .board{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
   .lrow{display:grid;grid-template-columns:20px 1fr auto;gap:11px;align-items:center;padding:11px 14px;border-bottom:1px solid var(--line2)}
   .lrow:last-child{border-bottom:0}
+  .lrow>div:nth-child(2){min-width:0}
   .lrow:hover{background:var(--panel2)}
   .rank{font-size:12px;color:var(--dimmer);text-align:right;font-variant-numeric:tabular-nums}
   .lname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:600;color:var(--txt)}
@@ -159,8 +173,9 @@
     </form>
     <div class="spacer"></div>
     <div class="stats">
-      <div class="stat">Whales in view<b id="statCount" class="num">0</b></div>
+      <div class="stat"><span id="statCountLabel">Trades · 30 days</span><b id="statCount" class="num">0</b></div>
       <div class="stat">Notional<b id="statVol" class="num">$0</b></div>
+      <div class="stat" title="Buy notional minus sell notional across the trades in view">Net flow<b id="statNet" class="num">$0</b></div>
     </div>
     <button id="healthToggle" class="ghost" title="Show source health, coverage and gap detail">Status</button>
     <div class="updated" id="updated">connecting…</div>
@@ -193,6 +208,14 @@
         <button data-side="SELL">Sells</button>
       </div>
     </div>
+    <div class="ctl">
+      <label>Period</label>
+      <div class="seg" id="periodSeg" title="How far back to show trades. History is loaded from Polymarket in the background.">
+        <button data-period="24h">24 hours</button>
+        <button data-period="7d">7 days</button>
+        <button data-period="30d" class="on">30 days</button>
+      </div>
+    </div>
     <div class="break"></div>
     <div class="ctl">
       <label>Implied odds</label>
@@ -220,11 +243,13 @@
 
   <div class="grid">
     <main>
-      <h2 class="col-title">Live trades <span class="count" id="feedCount"></span></h2>
+      <h2 class="col-title"><span id="feedTitle">Trades · last 30 days</span> <span class="count" id="feedCount"></span></h2>
+      <div id="historyBar" class="history idle" role="status"><div class="bar"><i id="historyFill" style="width:0"></i></div><span id="historyText"></span><button id="historyRetry" hidden>Retry</button></div>
       <div id="feed"></div>
+      <button id="moreBtn" class="more" hidden></button>
     </main>
     <aside>
-      <h2 class="col-title">Identified wallets <span class="count">retained feed</span></h2>
+      <h2 class="col-title">Top wallets <span class="count" id="boardPeriod">last 30 days</span></h2>
       <div class="board" id="board"></div>
     </aside>
   </div>
@@ -237,8 +262,11 @@
 <script>
 (() => {
   "use strict";
-  const API = "https://data-api.polymarket.com/trades";
-  const MAX_BUFFER = 1000;
+  const API = "https://data-api.polymarket.com/v2";
+  // Enough for 30 days at a $10k minimum (~25k trades). History stops at this cap.
+  const MAX_BUFFER = 50000;
+  const PERIODS = {"24h": {days: 1, label: "24 hours"}, "7d": {days: 7, label: "7 days"}, "30d": {days: 30, label: "30 days"}};
+  const FEED_ROWS = 150;
   const PRESETS = [10000, 25000, 50000, 100000, 250000, 500000];
   const WIN_RATE_MIN = 75;
   // A wallet with two settled markets and two wins is not a 100% trader.
@@ -253,6 +281,8 @@
     oddsPivot: 50,
     nearHigh: false,
     winRate: false,
+    period: "30d",
+    rowLimit: FEED_ROWS,
     paused: false,
     trades: new Map(),
     order: [],
@@ -284,11 +314,12 @@
       if (["any", "below", "above"].includes(saved.oddsMode)) state.oddsMode = saved.oddsMode;
       if (typeof saved.nearHigh === "boolean") state.nearHigh = saved.nearHigh;
       if (typeof saved.winRate === "boolean") state.winRate = saved.winRate;
+      if (Object.hasOwn(PERIODS, saved.period)) state.period = saved.period;
       if (Array.isArray(saved.statuses)) state.statuses = new Set(saved.statuses.map(s => s === "resolved" ? "closed" : s).filter(s => ["active", "closed"].includes(s)));
     }
   } catch (_) {}
   function saveFilters(){
-    try { localStorage.setItem("ww_filters", JSON.stringify({threshold:state.threshold,maxSize:state.maxSize,side:state.side,oddsMode:state.oddsMode,nearHigh:state.nearHigh,winRate:state.winRate,statuses:[...state.statuses]})); } catch (_) {}
+    try { localStorage.setItem("ww_filters", JSON.stringify({threshold:state.threshold,maxSize:state.maxSize,side:state.side,oddsMode:state.oddsMode,nearHigh:state.nearHigh,winRate:state.winRate,period:state.period,statuses:[...state.statuses]})); } catch (_) {}
   }
 
   // Market metadata is independent of trade detection; closed does not mean resolved.
@@ -296,7 +327,11 @@
   const statusMap = new Map();
   const statusTime = new Map();
   const STATUS_TTL = 10 * 60 * 1000;
-  let enriching = false;
+  // Markets Gamma did not return are asked about again only after this long.
+  const STATUS_RETRY = 60 * 1000;
+  const statusMiss = new Map();
+  const STATUS_CONCURRENCY = 4;
+  let enriching = false, enrichAgain = false;
   const marketStatus = t => typeof t.closed === "boolean" ? (t.closed ? "closed" : "active") : statusMap.get(t.conditionId) || "unknown";
 
   async function gammaLookup(cids, closed){
@@ -311,7 +346,8 @@
   }
 
   async function enrichStatuses(){
-    if (enriching) return;
+    // Rows that arrive mid-lookup are picked up as soon as it finishes.
+    if (enriching) { enrichAgain = true; return; }
     // Recheck mutable metadata without delaying detected rows.
     const now = Date.now();
     for (const [cid, s] of statusMap){
@@ -321,61 +357,127 @@
     }
     const need = [], seen = new Set();
     for (const k of state.order){
-      const cid = state.trades.get(k).conditionId;
-      if (!cid || statusMap.has(cid) || seen.has(cid)) continue;
+      const t = state.trades.get(k), cid = t.conditionId;
+      // A combo is several markets in one position; Gamma has no single market for it.
+      if (t.combo) continue;
+      if (!cid || statusMap.has(cid) || seen.has(cid) || now - (statusMiss.get(cid) || 0) < STATUS_RETRY) continue;
       seen.add(cid); need.push(cid);
     }
     if (!need.length) return;
     enriching = true;
+    for (const cid of need) statusMiss.set(cid, now);
     try {
-      for (let i = 0; i < need.length; i += 40){
-        const chunk = need.slice(i, i + 40);
-        const active = await gammaLookup(chunk, false);          // open markets
-        const activeSet = new Set(active.map(m => m.conditionId));
-        chunk.forEach(c => { if (activeSet.has(c)){ statusMap.set(c, "active"); statusTime.set(c, Date.now()); } });
-        const rest = chunk.filter(c => !statusMap.has(c));
-        if (rest.length){
-          const closed = await gammaLookup(rest, true);
-          const closedSet = new Set(closed.map(m => m.conditionId));
-          rest.forEach(c => { if (closedSet.has(c)) { statusMap.set(c, "closed"); statusTime.set(c, Date.now()); } });
+      const chunks = [];
+      for (let i = 0; i < need.length; i += 40) chunks.push(need.slice(i, i + 40));
+      // A month of history can hold thousands of markets, so chunks go out a few
+      // at a time, newest first, and the feed updates as each one lands. A failed
+      // chunk stays unknown and is retried on a later pass.
+      let next = 0;
+      await Promise.all(Array.from({length: Math.min(STATUS_CONCURRENCY, chunks.length)}, async () => {
+        while (next < chunks.length){
+          const chunk = chunks[next++];
+          try {
+            const [active, closed] = await Promise.all([gammaLookup(chunk, false), gammaLookup(chunk, true)]);
+            const activeSet = new Set(active.map(m => m.conditionId));
+            const closedSet = new Set(closed.map(m => m.conditionId));
+            const at = Date.now();
+            for (const c of chunk){
+              const status = activeSet.has(c) ? "active" : closedSet.has(c) ? "closed" : null;
+              if (status) { statusMap.set(c, status); statusTime.set(c, at); statusMiss.delete(c); }
+            }
+            scheduleRender();
+          } catch (_) {}
         }
-      }
+      }));
       render();
-    } catch(e) {
-      // Leave metadata unknown; never claim an unverified market is active.
+      // Rows that turned out closed drop out, which brings new rows into view.
+      queueWalletStats();
     } finally {
+      // Unresolved metadata stays unknown; never claim an unverified market is active.
       enriching = false;
+      if (enrichAgain) { enrichAgain = false; void enrichStatuses(); }
     }
   }
 
   // ---- historical average bet size per wallet (Data API ?user=) ----
-  const walletStats = new Map();   // wallet -> {avg,n} | "pending"
+  const walletStats = new Map();   // wallet -> {avg,n,at} | "pending"
   const statsQueue = [];
-  let statsActive = 0, statsRenderTimer = null;
-  const STATS_CONCURRENCY = 4;
+  const statsAttempts = new Map();
+  let statsActive = 0, statsRenderTimer = null, statsPauseUntil = 0, statsPauseTimer = null, statsErrorAt = 0;
+  // Activity and positions each allow 200 requests per 10s per IP; six wallets
+  // in flight stays under that with the feed poll running alongside.
+  const STATS_CONCURRENCY = 6;
+  // A wallet that trades again after this long gets its history re-read.
+  const STATS_TTL = 10 * 60 * 1000;
+  const STATS_RETRY = 60 * 1000;
+  const STATS_MAX_ATTEMPTS = 3;
+  // A reload in the same tab reuses history read in the last ten minutes.
+  try {
+    for (const [w, v] of Object.entries(JSON.parse(sessionStorage.getItem("ww_stats") || "{}")))
+      if (v && Number.isFinite(v.at) && Date.now() - v.at < STATS_TTL) walletStats.set(w, v);
+  } catch (_) {}
+  function saveWalletStats(){
+    try {
+      const out = {}, now = Date.now();
+      for (const [w, v] of walletStats) if (v !== "pending" && !v.error && now - v.at < STATS_TTL) out[w] = {...v, refreshing: undefined};
+      sessionStorage.setItem("ww_stats", JSON.stringify(out));
+    } catch (_) {}
+  }
 
+  // Two requests per wallet, so history is only read where it is used: walking
+  // newest first, for candidate rows until enough survive to fill the rows on
+  // screen. A trader filter drops rows as reads land, so the walk is repeated
+  // after each batch and reaches further back only as far as it needs to.
   function queueWalletStats(){
-    const seen = new Set();
+    const seen = new Set(), now = Date.now();
+    let visible = 0;
     for (const k of state.order){
-      const w = state.trades.get(k).proxyWallet;
-      if (!w || walletStats.has(w) || seen.has(w)) continue;
-      seen.add(w); walletStats.set(w, "pending"); statsQueue.push(w);
+      const t = state.trades.get(k), w = t.proxyWallet;
+      if (!passesBasic(t)) continue;
+      if (w && !seen.has(w)){
+        seen.add(w);
+        const s = walletStats.get(w);
+        const due = !s || (s !== "pending" && !s.refreshing
+          && (s.error ? now - s.at > STATS_RETRY : now - s.at > STATS_TTL && t.timestamp * 1000 > s.at));
+        if (due){
+          // A refresh keeps the previous figures on screen until the new ones land.
+          if (s && !s.error) s.refreshing = true; else walletStats.set(w, "pending");
+          statsQueue.push(w);
+        }
+      }
+      if (passesFilter(t) && ++visible >= state.rowLimit) break;
     }
     pumpStats();
   }
   function pumpStats(){
+    const wait = statsPauseUntil - Date.now();
+    if (wait > 0){
+      if (!statsPauseTimer) statsPauseTimer = setTimeout(() => { statsPauseTimer = null; pumpStats(); }, wait);
+      return;
+    }
     while (statsActive < STATS_CONCURRENCY && statsQueue.length){
       const w = statsQueue.shift();
       statsActive++;
       fetchWalletStats(w).finally(() => { statsActive--; pumpStats(); });
     }
   }
+  const retryAfterMs = res => {
+    const seconds = Number(res.headers.get("retry-after"));
+    return Number.isFinite(seconds) && seconds > 0 ? Math.min(seconds * 1000, 60000) : 5000;
+  };
+  function httpError(res){
+    const error = new Error(res.status === 410 ? "Polymarket retired this API route (HTTP 410); this page needs updating"
+      : res.status === 429 ? "rate limited by Polymarket (HTTP 429)" : "HTTP " + res.status);
+    error.status = res.status;
+    if (res.status === 429) error.retryAfter = retryAfterMs(res);
+    return error;
+  }
   async function fetchJson(url){
-    const res = await fetch(url, {cache:"no-store"});
-    if (!res.ok) throw new Error("HTTP " + res.status);
+    const res = await fetch(url);
+    if (!res.ok) throw httpError(res);
     const body = await res.json();
-    if (!Array.isArray(body)) throw new Error("Unexpected response");
-    return body;
+    if (!Array.isArray(body?.data)) throw new Error("Unexpected response");
+    return body.data;
   }
   // Win rate is computed from ONE ledger over ONE window: the wallet's recent
   // activity. Buys are cost, sells and redemptions are proceeds, and a market
@@ -391,15 +493,15 @@
     // Any position still carrying value is unrealised, curPrice === 1 (an
     // unredeemed winner) included. Booking those as settled would count them as
     // total losses, since no redemption proceeds have landed yet.
-    const open = new Set(pos.filter(p => Number.isFinite(p.curPrice) && p.curPrice > 0).map(p => p.conditionId));
+    const open = new Set(pos.filter(p => Number.isFinite(p.current_price) && p.current_price > 0).map(p => p.condition_id));
     const book = new Map();
     for (const a of acts){
-      if (!a || !a.conditionId || !Number.isFinite(a.usdcSize) || a.usdcSize <= 0) continue;
-      let b = book.get(a.conditionId);
-      if (!b) book.set(a.conditionId, b = {spent:0, got:0});
-      if (a.type === "TRADE" && a.side === "BUY") b.spent += a.usdcSize;
-      else if (a.type === "TRADE" && a.side === "SELL") b.got += a.usdcSize;
-      else if (a.type === "REDEEM") b.got += a.usdcSize;
+      if (!a || !a.condition_id || !Number.isFinite(a.usdc_size) || a.usdc_size <= 0) continue;
+      let b = book.get(a.condition_id);
+      if (!b) book.set(a.condition_id, b = {spent:0, got:0});
+      if (a.type === "TRADE" && a.side === "BUY") b.spent += a.usdc_size;
+      else if (a.type === "TRADE" && a.side === "SELL") b.got += a.usdc_size;
+      else if (a.type === "REDEEM") b.got += a.usdc_size;
     }
     let wins = 0, decided = 0, net = 0;
     for (const [cid, b] of book){
@@ -413,26 +515,42 @@
   }
   async function fetchWalletStats(w){
     if (!w) return;
+    const previous = walletStats.get(w);
     try {
-      const activity = new URL("https://data-api.polymarket.com/activity");
+      // Only trades and redemptions feed the figures, so the window is not spent
+      // on rebates, rewards and conversions. No cache-buster here: these routes
+      // are edge-cached for seconds, which is fresh enough for a history read.
+      const activity = new URL(API + "/activity");
       activity.searchParams.set("user", w);
+      activity.searchParams.set("type", "TRADE,REDEEM");
       activity.searchParams.set("limit", "500");
-      activity.searchParams.set("_t", Date.now());
-      const positions = new URL("https://data-api.polymarket.com/positions");
+      const positions = new URL(API + "/positions");
       positions.searchParams.set("user", w);
-      positions.searchParams.set("limit", "500");
-      positions.searchParams.set("_t", Date.now());
+      positions.searchParams.set("limit", "1000");
       const [acts, pos] = await Promise.all([fetchJson(activity), fetchJson(positions)]);
-      const vals = acts.filter(a => a.type === "TRADE" && Number.isFinite(a.usdcSize) && a.usdcSize > 0).map(a => a.usdcSize);
+      const vals = acts.filter(a => a.type === "TRADE" && Number.isFinite(a.usdc_size) && a.usdc_size > 0).map(a => a.usdc_size);
       const {wins, decided, net} = settledRecord(acts, pos);
+      const at = Date.now();
       walletStats.set(w, vals.length
-        ? {avg:vals.reduce((a,b)=>a+b,0)/vals.length, n:vals.length, min:Math.min(...vals), max:Math.max(...vals),
+        ? {at, avg:vals.reduce((a,b)=>a+b,0)/vals.length, n:vals.length, min:Math.min(...vals), max:Math.max(...vals),
            wins, decided, net, rate: decided >= MIN_SETTLED ? Math.round(100*wins/decided) : null}
-        : {n:0, wins, decided, net, rate:null});
+        : {at, n:0, wins, decided, net, rate:null});
+      statsAttempts.delete(w);
     } catch(e) {
-      walletStats.set(w, {error:true,n:0,decided:0,rate:null});
+      const attempt = (statsAttempts.get(w) || 0) + 1;
+      if (e.status === 429 && attempt < STATS_MAX_ATTEMPTS){
+        // Rate limited: hold the whole queue for the advised delay, then retry.
+        statsAttempts.set(w, attempt);
+        statsPauseUntil = Date.now() + e.retryAfter;
+        statsQueue.unshift(w);
+        return;
+      }
+      statsAttempts.delete(w);
+      // A failed refresh keeps the last good read instead of blanking it.
+      if (previous && previous !== "pending" && !previous.error) { previous.refreshing = false; previous.at = Date.now(); }
+      else { walletStats.set(w, {at:Date.now(), error:true,n:0,decided:0,rate:null}); statsErrorAt = Date.now(); }
     }
-    if (!statsRenderTimer) statsRenderTimer = setTimeout(() => { statsRenderTimer = null; render(); }, 400);
+    if (!statsRenderTimer) statsRenderTimer = setTimeout(() => { statsRenderTimer = null; saveWalletStats(); render(); queueWalletStats(); }, 400);
   }
 
 
@@ -447,6 +565,26 @@
     return s < 60 ? s+"s ago" : s < 3600 ? Math.floor(s/60)+"m ago" : s < 86400 ? Math.floor(s/3600)+"h ago" : Math.floor(s/86400)+"d ago";
   };
   const age = ms => ago(Number.isFinite(ms) ? ms/1000 : null);
+  const tsOf = t => Number.isFinite(t.timestamp) ? t.timestamp : (t.detectedAt || 0)/1000;
+  const periodStart = () => Date.now()/1000 - PERIODS[state.period].days*86400;
+  const clock = ts => new Date(ts*1000).toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit"});
+  const shortDate = ts => new Date(ts*1000).toLocaleDateString(undefined,{month:"short",day:"numeric"});
+  const fullTime = ts => Number.isFinite(ts) && ts > 0 ? new Date(ts*1000).toLocaleString(undefined,{weekday:"short",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"}) : "Time unknown";
+  // Within the hour a trade reads as "5m ago"; older ones show their clock time
+  // under the day header, which is easier to place than "3d ago".
+  const whenText = ts => !Number.isFinite(ts) || ts <= 0 ? "unknown" : Date.now()/1000-ts < 3600 ? ago(ts) : clock(ts);
+  const dayKey = ts => {
+    if (!Number.isFinite(ts) || ts <= 0) return "";
+    const d = new Date(ts*1000);
+    return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  };
+  function dayLabel(key){
+    if (!key) return ["Time unknown",""];
+    const [y,m,d] = key.split("-").map(Number), date = new Date(y,m-1,d), today = new Date();
+    const days = Math.round((new Date(today.getFullYear(),today.getMonth(),today.getDate())-date)/86400000);
+    const long = date.toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric"});
+    return days === 0 ? ["Today",long] : days === 1 ? ["Yesterday",long] : [long,""];
+  }
   const marketUrl = t => "https://polymarket.com/event/"+encodeURIComponent(t.eventSlug || t.slug);
   const profileUrl = wallet => "https://polymarket.com/profile/"+encodeURIComponent(wallet);
   const traderName = t => t.pseudonym || t.name || shortAddr(t.proxyWallet);
@@ -457,28 +595,52 @@
     if (renderTimer === null) renderTimer = setTimeout(() => { renderTimer = null; render(); }, 80);
   }
 
+  // Live rows (stream, settlement) keyed the way API rows are, so the same
+  // trade loaded from history is never shown twice.
+  const liveTx = new Set();
+  const byTime = (a,b) => tsOf(state.trades.get(b)) - tsOf(state.trades.get(a));
   function ingest(rows, snapshot = false){
     if (!Array.isArray(rows)) return;
-    // A reconnect snapshot is authoritative: rows removed/reorged while disconnected must disappear.
+    // A reconnect snapshot is authoritative for live rows: ones removed/reorged
+    // while disconnected must disappear. Rows loaded from history are kept.
     const previous = snapshot ? new Map(state.trades) : state.trades;
-    if (snapshot) state.trades.clear();
+    let resort = snapshot;
+    if (snapshot) {
+      for (const [id,t] of state.trades) if (!t.history) state.trades.delete(id);
+      liveTx.clear();
+    }
+    const added = [];
     for (const incoming of rows){
       if (!incoming || typeof incoming.id !== "string" || !incoming.id) continue;
       if (incoming.settlement === "reverted") {
-        if (state.trades.delete(incoming.id) || previous.has(incoming.id)) state.reverted++;
+        if (state.trades.delete(incoming.id) || previous.has(incoming.id)) { state.reverted++; resort = true; }
         continue;
       }
       const old = previous.get(incoming.id);
       const t = {...old,...incoming};
       t.proxyWallet = typeof t.proxyWallet === "string" && /^0x[0-9a-f]{40}$/i.test(t.proxyWallet) ? t.proxyWallet.toLowerCase() : null;
       t._usd = Number.isFinite(t.size) && t.size > 0 && validPrice(t.price) && Number.isFinite(t.size*t.price) ? t.size*t.price : null;
-      t._fresh = !snapshot && !old;
+      t._fresh = !snapshot && !old && !t.history;
+      if (t.source !== "api" && t.transactionHash){
+        const key = String(t.transactionHash).toLowerCase()+":"+t.asset+":"+t.side;
+        liveTx.add(key);
+        if (state.trades.get(key)?.history) { state.trades.delete(key); resort = true; }
+      }
+      if (!state.trades.has(t.id)) added.push(t.id);
+      else if (tsOf(state.trades.get(t.id)) !== tsOf(t)) resort = true;
       state.trades.set(t.id,t);
     }
-    state.order = [...state.trades.keys()].sort((a,b) => {
-      const x = state.trades.get(a), y = state.trades.get(b);
-      return (Number.isFinite(y.timestamp) ? y.timestamp : (y.detectedAt || 0)/1000) - (Number.isFinite(x.timestamp) ? x.timestamp : (x.detectedAt || 0)/1000);
-    });
+    // New rows almost always belong at one end (live at the top, history at the
+    // bottom), so the full sort is kept for the cases that need it.
+    if (!resort && added.length){
+      const times = added.map(id => tsOf(state.trades.get(id)));
+      const head = state.order.length ? tsOf(state.trades.get(state.order[0])) : -Infinity;
+      const tail = state.order.length ? tsOf(state.trades.get(state.order[state.order.length-1])) : Infinity;
+      if (times.every(v => v >= head)) state.order = added.sort(byTime).concat(state.order);
+      else if (times.every(v => v <= tail)) state.order = state.order.concat(added.sort(byTime));
+      else resort = true;
+    }
+    if (resort) state.order = [...state.trades.keys()].sort(byTime);
     while (state.order.length > MAX_BUFFER) state.trades.delete(state.order.pop());
     scheduleRender();
     // Rows are scheduled before any wallet or metadata I/O finishes.
@@ -492,8 +654,20 @@
     el.textContent = message;
   }
   // ---- polling fallback (no backend) --------------------------------------
-  const POLL_MS = 10000;
-  const POLL_LIMIT = 500;
+  // Measured: a trade reaches /v2/trades 2-5s after its block, and a tail read
+  // takes ~150ms, so 2s adds about a second on average. The route allows 300
+  // requests per 10s per IP; this uses 5.
+  const POLL_MS = 2000;
+  const POLL_TAIL = 50;        // steady state: only the newest rows are needed
+  const POLL_CATCHUP_PAGES = 5;
+  // After the tab was away this long, the gap is paged in 1000-row pages instead.
+  const POLL_ABSENT_MS = 2 * 60 * 1000;
+  const POLL_ABSENT_PAGES = 40;
+  const HISTORY_PAGE = 1000;   // the API maximum
+  let pollPauseUntil = 0;
+  // Anywhere but localhost is most likely a static deploy, so the first read
+  // starts alongside the backend probe instead of after it fails.
+  const HOSTED_GUESS = !/^(localhost|127\.|\[::1\]|0\.0\.0\.0)/.test(String(location.hostname || ""));
   function startPolling(){
     state.events?.close();
     state.events = null;
@@ -501,43 +675,151 @@
     backendNotice("");
     clearInterval(state.pollTimer);
     state.pollTimer = setInterval(poll,POLL_MS);
-    void poll();
+    // The read started alongside the backend probe may already have landed.
+    if (Date.now()-state.lastReceived >= POLL_MS) void poll();
   }
+  async function fetchTrades(threshold, limit, cursor){
+    const url = new URL(API + "/trades");
+    url.searchParams.set("limit",limit);
+    url.searchParams.set("filter_type","CASH");
+    url.searchParams.set("filter_amount",threshold);
+    if (cursor) url.searchParams.set("cursor",cursor);
+    // Polymarket's CDN caches this feed for up to five minutes per URL, and
+    // fetch's no-store only skips the browser cache. A unique URL is what
+    // actually reaches the origin.
+    url.searchParams.set("_t",Date.now());
+    const response = await fetch(url,{cache:"no-store"});
+    if (!response.ok) throw httpError(response);
+    const body = await response.json();
+    if (!Array.isArray(body?.data)) throw new Error("unexpected response");
+    return body;
+  }
+  const apiId = t => String(t.transaction_hash).toLowerCase()+":"+t.token_id+":"+t.side;
+  const fromApi = (t, now) => ({
+    id: apiId(t),
+    transactionHash: t.transaction_hash, asset: t.token_id, conditionId: t.condition_id,
+    proxyWallet: t.proxy_wallet, side: t.side,
+    size: Number(t.size), price: Number(t.price), timestamp: Number(t.timestamp),
+    title: t.title, slug: t.slug, eventSlug: t.event_slug, icon: t.icon, outcome: t.outcome,
+    name: t.name, pseudonym: t.pseudonym,
+    combo: t.outcome_index === 999 || (!t.slug && !t.event_slug),
+    source: "api", settlement: "confirmed", detectedAt: now,
+  });
+  const held = t => state.trades.has(apiId(t)) || liveTx.has(apiId(t));
   async function poll(){
-    if (state.paused || document.hidden || state.polling) return;
+    if (state.paused || document.hidden || state.polling || Date.now() < pollPauseUntil) return;
     state.polling = true;
-    const url = new URL(API);
-    url.searchParams.set("limit",POLL_LIMIT);
-    url.searchParams.set("takerOnly","true");
-    url.searchParams.set("filterType","CASH");
-    url.searchParams.set("filterAmount",state.threshold);
+    const threshold = state.threshold;
+    const now = Date.now();
+    // A read started while probing for a backend is dropped if one answered.
+    const wanted = () => state.mode === "polling" || !state.everConnected;
     try {
-      const response = await fetch(url,{cache:"no-store"});
-      if (!response.ok) throw new Error("HTTP "+response.status);
-      const rows = await response.json();
-      if (!Array.isArray(rows)) throw new Error("unexpected response");
-      const now = Date.now();
-      ingest(rows.filter(t => t && t.transactionHash).map(t => ({
-        ...t,
-        id: t.transactionHash+":"+t.asset+":"+t.side,
-        size: Number(t.size), price: Number(t.price), timestamp: Number(t.timestamp),
-        source: "api", settlement: "confirmed", detectedAt: now,
-      })));
+      // On first load history brings the older rows; this read is only the newest.
+      const hadRows = state.trades.size > 0;
+      const absent = hadRows && state.lastReceived > 0 && now-state.lastReceived > POLL_ABSENT_MS;
+      let page = await fetchTrades(threshold, absent ? HISTORY_PAGE : POLL_TAIL);
+      const rows = page.data;
+      // A page with no row already held means more arrived than one page holds,
+      // so walk back until the pages meet the buffer (or leave the period).
+      const maxPages = absent ? POLL_ABSENT_PAGES : POLL_CATCHUP_PAGES;
+      for (let i = 0; hadRows && i < maxPages && page.pagination?.has_more && page.pagination.next_cursor
+          && page.data.length && !page.data.some(held) && Number(page.data[page.data.length-1].timestamp) > periodStart(); i++){
+        page = await fetchTrades(threshold, POLL_TAIL, page.pagination.next_cursor);
+        rows.push(...page.data);
+      }
+      if (!wanted()) return;
+      // Rows already held are unchanged, so an idle poll costs no sort or render.
+      const fresh = rows.filter(t => t && t.transaction_hash && !held(t)).map(t => fromApi(t, now));
+      if (fresh.length) ingest(fresh);
+      else {
+        void enrichStatuses();
+        if (statsErrorAt && Date.now()-statsErrorAt > STATS_RETRY) { statsErrorAt = 0; queueWalletStats(); }
+      }
       state.connection = "polling";
       state.pollError = "";
       state.lastReceived = now;
     } catch (error) {
+      if (!wanted()) return;
+      if (error.retryAfter) pollPauseUntil = Date.now()+error.retryAfter;
       state.connection = "disconnected";
       state.pollError = error.message;
     } finally {
       state.polling = false;
       updateHealth();
+      // The minimum changed mid-request: read at the new one now, not next tick.
+      if (state.threshold !== threshold && state.mode === "polling") void poll();
     }
   }
-  document.addEventListener("visibilitychange",() => { if (!document.hidden && state.mode === "polling") void poll(); });
+
+  // ---- history backfill (both modes) --------------------------------------
+  // Pages the public trade feed backwards from now to the start of the selected
+  // period, at the current minimum. Coverage holds for any minimum at or above
+  // the floor it was read at, so raising the minimum costs nothing and only
+  // lowering it starts again. Polymarket serves the current and previous month.
+  const hist = {floor: null, cursor: null, reached: null, ended: false, capped: false, loading: false, error: "", run: 0, retryTimer: null};
+  const historyComplete = () => hist.ended || hist.capped || (hist.reached !== null && hist.reached <= periodStart());
+  function ensureHistory(){
+    if (state.paused) return;
+    if (hist.floor === null || state.threshold < hist.floor){
+      hist.run++;
+      Object.assign(hist, {floor: state.threshold, cursor: null, reached: null, ended: false, capped: false, loading: false, error: ""});
+    }
+    if (hist.loading || historyComplete()) { updateHistory(); return; }
+    void runHistory(hist.run);
+  }
+  async function runHistory(run){
+    hist.loading = true;
+    hist.error = "";
+    clearTimeout(hist.retryTimer);
+    updateHistory();
+    try {
+      while (run === hist.run && !state.paused && !historyComplete()){
+        if (state.trades.size >= MAX_BUFFER) { hist.capped = true; break; }
+        const page = await fetchTrades(hist.floor, HISTORY_PAGE, hist.cursor);
+        if (run !== hist.run) return;
+        const now = Date.now();
+        const rows = page.data.filter(t => t && t.transaction_hash && !held(t)).map(t => ({...fromApi(t, now), history: true, detectedAt: null}));
+        if (rows.length) ingest(rows);
+        if (page.data.length) hist.reached = Number(page.data[page.data.length-1].timestamp);
+        hist.cursor = page.pagination?.next_cursor || null;
+        if (!page.pagination?.has_more || !hist.cursor) hist.ended = true;
+        updateHistory();
+      }
+    } catch (error) {
+      if (run !== hist.run) return;
+      hist.error = error.message;
+      // Rate limited: carry on by itself after the advised delay.
+      if (error.retryAfter) hist.retryTimer = setTimeout(ensureHistory, error.retryAfter);
+    } finally {
+      if (run === hist.run) { hist.loading = false; updateHistory(); }
+    }
+  }
+  function updateHistory(){
+    const bar = document.getElementById("historyBar"), days = PERIODS[state.period].days;
+    const reachedDays = hist.reached === null ? 0 : Math.max(0, (Date.now()/1000-hist.reached)/86400);
+    const at = hist.reached === null ? "" : shortDate(hist.reached);
+    let text, warn = false;
+    if (hist.error) { text = "History stopped"+(at ? " at "+at : "")+": "+hist.error+"."; warn = true; }
+    else if (hist.loading && !historyComplete()) text = "Loading history… "+(at ? "back to "+at+" · " : "")+Math.min(days,Math.floor(reachedDays))+" of "+days+" days";
+    else if (hist.capped) { text = "History stops at "+at+": the "+MAX_BUFFER.toLocaleString()+"-trade limit was reached at this minimum. Raise the minimum to see further back."; warn = true; }
+    else if (hist.ended && hist.reached !== null && hist.reached > periodStart()) text = "History goes back to "+at+", as far as Polymarket's public feed reaches.";
+    else if (historyComplete()) text = "Full "+PERIODS[state.period].label+" loaded · new trades are added at the top.";
+    else text = "";
+    bar.className = "history"+(hist.loading && !historyComplete() && !hist.error ? "" : " idle")+(warn ? " warn" : "");
+    document.getElementById("historyFill").style.width = Math.min(100, 100*reachedDays/days).toFixed(0)+"%";
+    document.getElementById("historyText").textContent = text;
+    document.getElementById("historyRetry").hidden = !hist.error;
+  }
+  document.getElementById("historyRetry").addEventListener("click",ensureHistory);
+  document.addEventListener("visibilitychange",() => {
+    if (document.hidden) return;
+    if (state.mode === "polling") void poll();
+    ensureHistory();
+  });
 
   function connect(){
     if (state.paused) return;
+    ensureHistory();
     if (state.mode === "polling") { void poll(); return; }
     state.events?.close();
     state.connection = "connecting";
@@ -545,6 +827,7 @@
     if (location.protocol === "file:" || typeof EventSource === "undefined") { startPolling(); return; }
     const events = new EventSource("/api/events");
     state.events = events;
+    if (HOSTED_GUESS && !state.everConnected) void poll();
     events.onopen = () => {
       if (state.events !== events) return;
       state.everConnected = true;
@@ -621,14 +904,10 @@
     const s = t.proxyWallet && walletStats.get(t.proxyWallet);
     return state.winRate && (!s || s === "pending");
   }
-  function passesFilter(t){
+  // Every filter that does not depend on the wallet's history.
+  function passesBasic(t){
     if (t.settlement === "reverted") return false;
-    if (state.winRate && !winRatePending(t)){
-      // A wallet with no readable history, or too small a settled sample, has
-      // not met the bar rather than passing it by default.
-      const s = t.proxyWallet && walletStats.get(t.proxyWallet);
-      if (!s || s.rate === null || s.rate <= WIN_RATE_MIN) return false;
-    }
+    if (tsOf(t) < periodStart()) return false;
     if (state.side !== "ALL" && t.side !== state.side) return false;
     if (t._usd !== null && (t._usd < state.threshold || (state.maxSize !== null && t._usd > state.maxSize))) return false;
     const status = marketStatus(t);
@@ -637,20 +916,66 @@
       if (state.oddsMode === "below" && t.price*100 >= state.oddsPivot) return false;
       if (state.oddsMode === "above" && t.price*100 < state.oddsPivot) return false;
     }
+    return true;
+  }
+  function passesFilter(t){
+    if (!passesBasic(t)) return false;
+    if (state.winRate && !winRatePending(t)){
+      // A wallet with no readable history, or too small a settled sample, has
+      // not met the bar rather than passing it by default.
+      const s = t.proxyWallet && walletStats.get(t.proxyWallet);
+      if (!s || s.rate === null || s.rate <= WIN_RATE_MIN) return false;
+    }
     if (state.nearHigh && !nearHighPending(t) && t._usd < .75*walletStats.get(t.proxyWallet).max) return false;
     return true;
+  }
+  function dayHtml(key, sum){
+    const [name, sub] = dayLabel(key);
+    const part = (cls, n, usd, word) => n ? '<span class="'+cls+'">'+n+" "+word+(n === 1 ? "" : "s")+" "+esc(fmtUSD(usd))+'</span>' : "";
+    return '<div class="day"><b>'+esc(name)+'</b>'+(sub ? '<span>'+esc(sub)+'</span>' : "")
+      +'<span class="daysum"><span><strong>'+sum.n+'</strong> trade'+(sum.n === 1 ? "" : "s")+' · <strong>'+esc(fmtUSD(sum.usd))+'</strong></span>'
+      +part("netbuy",sum.buyN,sum.buy,"buy")+part("netsell",sum.sellN,sum.sell,"sell")+'</span></div>';
   }
   function render(){
     const visible = state.order.map(k => state.trades.get(k)).filter(passesFilter);
     const unknown = visible.filter(t => t._usd === null).length;
-    document.getElementById("statCount").textContent = visible.length;
-    document.getElementById("statVol").textContent = fmtUSD(visible.reduce((sum,t) => sum+(t._usd ?? 0),0))+(unknown ? " + unknown" : "");
+    // Totals cover every matching trade in the period, not just the rows drawn.
+    const days = new Map();
+    let buy = 0, sell = 0, checking = 0;
+    for (const t of visible){
+      const key = dayKey(tsOf(t));
+      let d = days.get(key);
+      if (!d) days.set(key, d = {n:0,usd:0,buyN:0,buy:0,sellN:0,sell:0});
+      d.n++; d.usd += t._usd ?? 0;
+      if (t.side === "BUY") { d.buyN++; d.buy += t._usd ?? 0; buy += t._usd ?? 0; }
+      else if (t.side === "SELL") { d.sellN++; d.sell += t._usd ?? 0; sell += t._usd ?? 0; }
+      if (nearHighPending(t) || winRatePending(t)) checking++;
+    }
+    const label = PERIODS[state.period].label;
+    document.getElementById("statCountLabel").textContent = "Trades · "+label;
+    document.getElementById("statCount").textContent = visible.length.toLocaleString();
+    document.getElementById("statVol").textContent = fmtUSD(buy+sell)+(unknown ? " + unknown" : "");
+    const net = document.getElementById("statNet");
+    net.textContent = (buy >= sell ? "+" : "-")+fmtUSD(Math.abs(buy-sell));
+    net.className = "num "+(buy >= sell ? "netbuy" : "netsell");
+    document.getElementById("feedTitle").textContent = "Trades · last "+label;
+    document.getElementById("boardPeriod").textContent = "last "+label;
+    const shown = visible.slice(0,state.rowLimit);
     // When a filter empties the feed, say so: a blank list otherwise reads as a
     // dead feed rather than an active filter.
     document.getElementById("feedCount").textContent = visible.length
-      ? Math.min(150,visible.length)+" shown / "+visible.length+" matching"
-      : state.order.length ? "0 of "+state.order.length+" detected match these filters" : "";
-    document.getElementById("feed").innerHTML = visible.length ? visible.slice(0,150).map(rowHtml).join("") : '<div class="empty">No trades match these filters yet.<br>'+(state.winRate ? "Few wallets sustain over "+WIN_RATE_MIN+"% across "+MIN_SETTLED+"+ settled markets." : "Lower the minimum for more activity.")+'</div>';
+      ? shown.length.toLocaleString()+" shown of "+visible.length.toLocaleString()+" matching"+(checking ? " · "+checking.toLocaleString()+" still checking trader history" : "")
+      : state.order.length ? "0 of "+state.order.length.toLocaleString()+" loaded match these filters" : "";
+    let html = "", last = null;
+    for (const t of shown){
+      const key = dayKey(tsOf(t));
+      if (key !== last) { html += dayHtml(key, days.get(key)); last = key; }
+      html += rowHtml(t);
+    }
+    document.getElementById("feed").innerHTML = visible.length ? html : '<div class="empty">No trades match these filters'+(hist.loading ? " yet. History is still loading." : " in the last "+esc(label)+".")+'<br>'+(state.winRate ? "Few wallets sustain over "+WIN_RATE_MIN+"% across "+MIN_SETTLED+"+ settled markets." : "Lower the minimum or widen the filters for more activity.")+'</div>';
+    const more = document.getElementById("moreBtn"), rest = visible.length-shown.length;
+    more.hidden = rest <= 0;
+    more.textContent = "Show "+Math.min(FEED_ROWS,rest).toLocaleString()+" more · "+rest.toLocaleString()+" older trade"+(rest === 1 ? "" : "s")+" not shown";
     visible.forEach(t => { t._fresh = false; });
     renderBoard();
   }
@@ -676,12 +1001,12 @@
     const sideCls = side === "BUY" ? "buy" : side === "SELL" ? "sell" : "";
     const status = marketStatus(t);
     const settlement = ["pending","mined","confirmed"].includes(t.settlement) ? t.settlement : "unknown";
-    const origin = t.source === "stream" ? "Market stream" : t.source === "settlement" ? "Settlement log" : t.source === "api" ? "Data API" : "Source unknown";
+    const origin = t.source === "stream" ? "Market stream" : t.source === "settlement" ? "Settlement log" : t.source === "api" ? (t.history ? "Data API history" : "Data API") : "Source unknown";
     const detected = Number.isFinite(t.detectedAt) ? t.detectedAt/1000 : 0;
     const shares = Number.isFinite(t.size) && t.size > 0 ? t.size.toLocaleString(undefined,{maximumFractionDigits:4})+" shares" : "shares unknown";
     // Provenance is kept in full, on hover, instead of two permanent meta rows.
     const detail = origin+" · settlement "+settlement+(Number.isSafeInteger(t.blockNumber) ? " · block "+t.blockNumber : "")
-      +" · detected "+ago(detected)+" · "+shares+" · "+fmtFull(t._usd);
+      +(detected ? " · detected "+ago(detected) : "")+" · "+fullTime(t.timestamp)+" · "+shares+" · "+fmtFull(t._usd);
     const pend = [
       nearHighPending(t) ? "near-their-high pending" : "",
       winRatePending(t) ? "win rate pending" : "",
@@ -689,10 +1014,10 @@
       !validPrice(t.price) && state.oddsMode !== "any" ? "price unknown" : "",
     ].filter(Boolean);
     return `<div class="row ${sideCls}${t._usd >= 250000 ? " whopper" : ""}${t._fresh ? " fresh" : ""}" data-trade-id="${esc(t.id)}">
-      <div class="sidebox"><span class="side ${sideCls}">${side}</span><span class="ago" title="Trade event time" data-ts="${Number.isFinite(t.timestamp) ? t.timestamp : 0}">${ago(t.timestamp)}</span></div>
+      <div class="sidebox"><span class="side ${sideCls}">${side}</span><span class="ago" title="${esc(fullTime(t.timestamp))}" data-ts="${Number.isFinite(t.timestamp) ? t.timestamp : 0}">${esc(whenText(t.timestamp))}</span></div>
       <div class="mid">
         <div class="mkt" title="${esc(t.title)}">${esc(t.title) || "Market metadata pending"}</div>
-        <div class="meta"><span class="pill out">${esc(t.outcome) || "Outcome pending"}</span>${status === "active" ? "" : '<span class="pill '+(status === "closed" ? "resolved" : "")+'">'+(status === "closed" ? "Closed" : "Status pending")+'</span>'}<span class="mark ${settlement}" title="${esc(detail)}">${settlement === "confirmed" ? "✓ confirmed" : "⋯ "+settlement}</span>${walletHtml(t)}</div>
+        <div class="meta"><span class="pill out">${esc(t.outcome) || (t.combo ? "Multi-leg" : "Outcome pending")}</span>${status === "active" ? "" : '<span class="pill '+(status === "closed" ? "resolved" : "")+'">'+(status === "closed" ? "Closed" : t.combo ? "Combo" : "Status pending")+'</span>'}<span class="mark ${settlement}" title="${esc(detail)}">${settlement === "confirmed" ? "✓ confirmed" : "⋯ "+settlement}</span>${walletHtml(t)}</div>
         ${pend.length ? '<div class="meta pending">'+esc(pend.join(" · "))+'</div>' : ""}
       </div>
       <div class="right">
@@ -756,17 +1081,18 @@
     if (button) void requestQuote(button.dataset.quoteAsset);
   });
   function renderBoard(){
-    const agg = new Map();
+    const agg = new Map(), start = periodStart();
     for (const k of state.order){
       const t = state.trades.get(k);
       if (!t.proxyWallet || t._usd === null || !["BUY","SELL"].includes(t.side)) continue;
+      if (tsOf(t) < start || t._usd < state.threshold) continue;
       let a = agg.get(t.proxyWallet);
       if (!a) { a = {wallet:t.proxyWallet,name:traderName(t),buy:0,sell:0,n:0}; agg.set(t.proxyWallet,a); }
       a[t.side === "BUY" ? "buy" : "sell"] += t._usd;
       a.n++;
     }
     const top = [...agg.values()].sort((a,b) => b.buy+b.sell-a.buy-a.sell).slice(0,12);
-    document.getElementById("board").innerHTML = top.length ? top.map((a,i) => `<a class="lrow" href="${esc(profileUrl(a.wallet))}" target="_blank" rel="noopener noreferrer"><div class="rank">${i+1}</div><div><div class="lname">${esc(a.name)}</div><div class="lsub">${a.n} trades · <span class="${a.buy >= a.sell ? "netbuy" : "netsell"}">net ${a.buy >= a.sell ? "buy" : "sell"} ${fmtUSD(Math.abs(a.buy-a.sell))}</span></div></div><div class="lusd">${fmtUSD(a.buy+a.sell)}</div></a>`).join("") : '<div class="empty">No identified wallets yet.</div>';
+    document.getElementById("board").innerHTML = top.length ? top.map((a,i) => `<a class="lrow" href="${esc(profileUrl(a.wallet))}" target="_blank" rel="noopener noreferrer"><div class="rank">${i+1}</div><div><div class="lname">${esc(a.name)}</div><div class="lsub">${a.n} trades · <span class="${a.buy >= a.sell ? "netbuy" : "netsell"}">net ${a.buy >= a.sell ? "buy" : "sell"} ${fmtUSD(Math.abs(a.buy-a.sell))}</span></div></div><div class="lusd">${fmtUSD(a.buy+a.sell)}</div></a>`).join("") : '<div class="empty">No identified wallets in this period yet.</div>';
   }
 
   function updateHealth(){
@@ -778,7 +1104,7 @@
     live.classList.toggle("paused",state.paused || state.connection !== "connected");
     live.classList.toggle("degraded",!state.paused && !fullyLive);
     document.getElementById("liveTxt").textContent = state.paused ? "PAUSED" : fullyLive ? "LIVE" : state.connection === "connected" ? "DEGRADED" : state.connection.toUpperCase();
-    const lastEvent = state.order.reduce((last,k) => Math.max(last,Number.isFinite(state.trades.get(k).timestamp) ? state.trades.get(k).timestamp : 0),0);
+    const lastEvent = state.order.length ? tsOf(state.trades.get(state.order[0])) : 0;
     document.getElementById("updated").textContent = "Received "+age(state.lastReceived)+" · latest trade "+ago(lastEvent);
     const count = value => Number.isFinite(value) ? value.toLocaleString() : "?";
     const server = state.paused ? "paused (connection closed; resume replays retained events only)" : state.connection;
@@ -805,15 +1131,16 @@
   }
   function updatePollingHealth(){
     const live = document.getElementById("liveBtn");
-    const ok = !state.paused && state.connection === "polling" && Date.now()-state.lastReceived < 3*POLL_MS;
+    const ok = !state.paused && state.connection === "polling" && Date.now()-state.lastReceived < Math.max(15000,3*POLL_MS);
     live.classList.toggle("paused",state.paused || !ok);
     live.classList.toggle("degraded",!state.paused && !ok);
     document.getElementById("liveTxt").textContent = state.paused ? "PAUSED" : ok ? "POLLING" : state.lastReceived ? "STALE" : "CONNECTING";
-    const lastEvent = state.order.reduce((last,k) => Math.max(last,Number.isFinite(state.trades.get(k).timestamp) ? state.trades.get(k).timestamp : 0),0);
+    const lastEvent = state.order.length ? tsOf(state.trades.get(state.order[0])) : 0;
     document.getElementById("updated").textContent = (state.pollError ? "⚠ "+state.pollError+" · retrying · " : "")+"Polled "+age(state.lastReceived)+" · latest trade "+ago(lastEvent);
     document.getElementById("health").innerHTML = [
-      "Hosted mode: no backend found, so this page polls Polymarket's public trades API every "+POLL_MS/1000+"s from your browser.",
-      "Polling returns the latest "+POLL_LIMIT+" trades at or above "+fmtFull(state.threshold)+" each time, so a burst larger than that between polls can be missed.",
+      "Hosted mode: no backend found, so this page polls Polymarket's public trades API every "+POLL_MS/1000+"s from your browser, bypassing its CDN cache.",
+      "Each poll reads the newest "+POLL_TAIL+" trades at or above "+fmtFull(state.threshold)+" and pages back up to "+POLL_TAIL*(POLL_CATCHUP_PAGES+1)+" to meet the rows already held, so a larger burst between polls can be missed.",
+      "History is paged from the same API back to the start of the selected period ("+state.trades.size.toLocaleString()+" trades loaded, limit "+MAX_BUFFER.toLocaleString()+"). Polymarket serves the current and previous month.",
       "Order books are read once from the CLOB when you press Book. The WebSocket feed, settlement confirmation and copy trader need the Bun backend (bun run start).",
       state.pollError ? "Last poll failed: "+state.pollError : "",
     ].filter(Boolean).map(line => '<div>'+esc(line)+'</div>').join("");
@@ -822,7 +1149,7 @@
   // This clock changes labels only; it never fetches trades or quotes.
   setInterval(() => {
     updateHealth();
-    for (const el of document.querySelectorAll("#feed .ago")) el.textContent = ago(Number(el.dataset.ts));
+    for (const el of document.querySelectorAll("#feed .ago")) el.textContent = whenText(Number(el.dataset.ts));
     updateQuotes();
   },1000);
 
@@ -833,13 +1160,15 @@
     for (const b of document.querySelectorAll("#statusChips .chip")) b.classList.toggle("on",state.statuses.has(b.dataset.status));
     document.getElementById("nearHighChip").classList.toggle("on",state.nearHigh);
     document.getElementById("winRateChip").classList.toggle("on",state.winRate);
+    for (const b of document.querySelectorAll("#periodSeg button")) b.classList.toggle("on",b.dataset.period === state.period);
   }
-  function changed(){ saveFilters(); syncControls(); render(); }
+  function changed(){ state.rowLimit = FEED_ROWS; saveFilters(); syncControls(); render(); queueWalletStats(); }
   function applyMin(value){
     if (!Number.isFinite(value) || value < 1) return;
     state.threshold = value;
     state.configDirty = true;
     changed();
+    ensureHistory();
     void syncConfig();
   }
   const presets = document.getElementById("sizePresets");
@@ -871,11 +1200,16 @@
   document.getElementById("oddsSeg").addEventListener("click",event => {
     const b = event.target.closest("button"); if (b) { state.oddsMode = b.dataset.mode; changed(); }
   });
+  document.getElementById("periodSeg").addEventListener("click",event => {
+    const b = event.target.closest("button");
+    if (b && Object.hasOwn(PERIODS,b.dataset.period)) { state.period = b.dataset.period; changed(); ensureHistory(); }
+  });
+  document.getElementById("moreBtn").addEventListener("click",() => { state.rowLimit += FEED_ROWS; render(); queueWalletStats(); });
   document.getElementById("sideSeg").addEventListener("click",event => {
     const b = event.target.closest("button"); if (b) { state.side = b.dataset.side; changed(); }
   });
-  document.getElementById("nearHighChip").addEventListener("click",() => { state.nearHigh = !state.nearHigh; changed(); queueWalletStats(); });
-  document.getElementById("winRateChip").addEventListener("click",() => { state.winRate = !state.winRate; changed(); queueWalletStats(); });
+  document.getElementById("nearHighChip").addEventListener("click",() => { state.nearHigh = !state.nearHigh; changed(); });
+  document.getElementById("winRateChip").addEventListener("click",() => { state.winRate = !state.winRate; changed(); });
   document.getElementById("liveBtn").addEventListener("click",() => {
     state.paused = !state.paused;
     if (state.paused) { state.events?.close(); state.events = null; state.connection = "paused"; backendNotice(""); }

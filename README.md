@@ -43,7 +43,8 @@ Environment variables (all optional):
 - Per trade: **BUY/SELL**, market + outcome, **entry price / implied odds**, USD size, the trader
   (links to their Polymarket profile), and a **Trade ↗** button straight to the market.
 - **(avg $X, low $Y, high $Z)** next to each trader — historical bet-size stats from that wallet's
-  recent trades (Data API `?user=`, fetched once per wallet and cached). A trade near a trader's
+  recent trades (Data API v2 `?user=`, cached per wallet and re-read when the wallet trades again
+  after 10 minutes). Only wallets with a row that passes the other filters are looked up. A trade near a trader's
   *high* — or far above their *average* — is a conviction outlier; hover to see the sample size.
 - **🎯 LONGSHOT** flags big buys at long odds (≤20¢). **🔒 FAVORITE** flags buys near certainty
   (≥90¢). Trades ≥ $250k get a gold glow.
@@ -52,10 +53,29 @@ Environment variables (all optional):
 - **Current executable quote** on demand — click a row's quote button to pull live top-of-book from
   the server's subscription. It is labelled stale whenever the book is old or the socket is not live.
 
+## History
+
+The feed is not limited to what arrives while the page is open. On load it pages Polymarket's public
+trade feed backwards, at your minimum, to the start of the selected **Period** (24 hours, 7 days or
+30 days; 30 by default), and a line above the feed shows how far it has reached. This works with the
+backend and on Vercel.
+
+- Trades are grouped under a header per calendar day with that day's count, notional and buy/sell
+  split. Within the last hour a row reads "5m ago"; older rows show their clock time.
+- The header totals (**Trades**, **Notional**, **Net flow**) and **Top wallets** cover the whole period
+  under the current filters, not only the rows drawn. **Show more** draws the next 150.
+- 30 days at $100k is one request (about 700 trades); at $10k it is about 25 requests and 25,000
+  trades. The page holds at most 50,000, and says so if a low minimum hits that before the period ends.
+- Raising the minimum reuses what is loaded; lowering it loads the difference.
+- Polymarket's feed covers the current and previous month, so 30 days is always available and nothing
+  older than that is.
+- Trader history is read lazily, newest first, only as far back as the rows on screen need.
+
 ## Controls
 
 - **Minimum trade size** — presets ($10k–$500k) plus a custom field. This is sent to the server and
   becomes the *detection* floor. Lowering it captures future trades, not missed history.
+- **Period** — 24 hours / 7 days / 30 days. See *History* above.
 - **Maximum (optional)** — cap the upper end to see a size band (e.g. only $40k–$100k).
 - **Implied odds** — Any / Under 50% / Over 50%. A trade's price *is* its implied probability, so
   **Under 50% + Buys** surfaces contrarian/longshot bets.
@@ -113,21 +133,23 @@ Profiles look like near-100% win rates because losing shares are never redeemed.
 
 Implementation notes (`lib/trader-stats.js`):
 
-- Positions come from `/v2/positions` with cursor paging, 500 per page. That API ignores `status=OPEN` and returns redeemable rows too, so open and redeemable positions are fetched together and classified locally.
+- Positions come from `/v2/positions` with cursor paging, 1000 per page (the API maximum). That API ignores `status=OPEN` and returns redeemable rows too, so open and redeemable positions are fetched together and classified locally.
 - On a redeemable row, `realized_pnl` holds only the entry fees. The loss is `total_pnl`.
 - Positions are deduped by `conditionId + outcome`. Shares acquired at zero cost (airdrops, transfers) are ignored.
-- Requests time out after 15s and retry on 429 and 5xx with backoff.
+- Requests time out after 15s and retry on 429 and 5xx with backoff. A 410 (retired route) fails at once with a message saying so.
 - `public-search` returns at most five fuzzy matches and can miss an exact username. When it does, the wallet is read from the polymarket.com profile page (best effort). If neither finds one user, the page lists the matches to pick from.
-- Reports are cached for 2 minutes. Very large accounts take 10–30 seconds to page.
+- Closed positions past the first page are split into last-activity time windows and read 12 at a time, since a cursor can only be walked in order. A 10k-position account reads in about 3 seconds.
+- The read stops after 40 seconds on Vercel, which kills a function at 60, and 45 locally. An account too large for that returns `partial: true` and a warning, with figures covering the positions read, weighted to the most recent.
+- Reports are cached for 1 minute.
 
 ## Deploying to Vercel
 
 Vercel cannot run `server.js`: it is a long-running process holding market WebSockets and an SSE stream. A Vercel deploy serves the static pages instead:
 
-- **Feed:** when `/api/events` does not answer on first load, the page switches to hosted mode. It polls `data-api.polymarket.com/trades` from the browser every 10s, and the status button reads **POLLING**. **Book** reads top of book from the CLOB. Settlement confirmation, the server-side detection floor and the copy trader need `bun run start`.
-- **Trader lookup:** `api/trader.js` is a Vercel function that wraps `lib/trader-stats.js`. Responses are edge-cached for 2 minutes.
+- **Feed:** when `/api/events` does not answer on first load, the page switches to hosted mode. It polls `data-api.polymarket.com/v2/trades` from the browser every 2s, and the status button reads **POLLING**. The first read loads 500 trades; later polls read only the newest 50 and page back if they do not meet the buffer. Each poll URL carries a cache-buster, because Polymarket's CDN caches that feed for up to five minutes per URL. **Book** reads top of book from the CLOB. Settlement confirmation, the server-side detection floor and the copy trader need `bun run start`.
+- **Trader lookup:** `api/trader.js` is a Vercel function that wraps `lib/trader-stats.js`. Responses are edge-cached for 1 minute.
 
-`vercel.json` disables the build and install steps, since the function has no dependencies. `.vercelignore` keeps the Bun backend out of the deploy. For the full live feed in the cloud, host `server.js` on a platform that runs persistent processes (Railway, Fly.io, Render).
+`vercel.json` disables the build and install steps, since the function has no dependencies. `.vercelignore` keeps the Bun backend out of the deploy. Hosted mode is as close to live as the public API allows: a trade reaches `/v2/trades` 2–5 seconds after its block, and polling adds about one more. Polymarket's public WebSocket has no all-market trade feed carrying wallets, so only the backend's per-asset subscription is faster. Combo (multi-leg) trades have no single Gamma market; they are labelled **Combo** and never looked up. For the full live feed in the cloud, host `server.js` on a platform that runs persistent processes (Railway, Fly.io, Render).
 
 ## Coverage — what this does and does not see
 

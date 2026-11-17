@@ -328,8 +328,8 @@ async function startTrader() {
 }
 
 // Trader reports page every position a wallet holds, which is slow for large
-// accounts, so a reload within a couple of minutes reuses the last report.
-const REPORT_TTL_MS = 2 * 60_000;
+// accounts, so a reload within a minute reuses the last report.
+const REPORT_TTL_MS = 60_000;
 const reports = new Map();
 
 async function cachedReport(query) {
