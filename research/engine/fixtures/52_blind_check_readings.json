@@ -1,0 +1,240 @@
+{
+  "name": "52_blind_check_readings",
+  "description": "Cases the isolated blind check found open in the text, with the reading of the built engine: payout vectors that cannot be used, a held token without an outcome index, a buy whose token belongs to another condition, a CONVERSION without an event id, a snapshot row without a size.",
+  "covers": ["spec §2.4 vector length and validity", "spec §4 episode end", "spec §4.1 payout_unknown bucket, unredeemed 0, plain cash_known", "spec §5.5.16 readings"],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "markets": [
+      {"condition_id": "0xc01", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"0.7\",\"0.2\"]", "fetched_at": 1796125800},
+      {"condition_id": "0xc02", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"0.7\",\"0.2\"]", "fetched_at": 1796125800},
+      {"condition_id": "0xc03", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"1\",\"0\",\"0\"]", "fetched_at": 1796125800},
+      {"condition_id": "0xc04", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"1\",\"0\"]", "fetched_at": 1796125800},
+      {"condition_id": "0xc05", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": "[\"0.5\",\"0.5\"]", "fetched_at": 1796125800},
+      {"condition_id": "0xc06", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800},
+      {
+        "condition_id": "0xc07",
+        "metadata_status": "ok",
+        "closed": 0,
+        "final": 0,
+        "neg_risk": 1,
+        "neg_risk_market_id": "N1",
+        "outcome_prices_json": "[\"0.5\",\"0.5\"]",
+        "fetched_at": 1796125800
+      },
+      {
+        "condition_id": "0xc08",
+        "metadata_status": "ok",
+        "closed": 0,
+        "final": 0,
+        "neg_risk": 1,
+        "neg_risk_market_id": "N2",
+        "outcome_prices_json": "[\"0.5\",\"0.5\"]",
+        "fetched_at": 1796125800
+      },
+      {"condition_id": "0xc09", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800}
+    ],
+    "outcome_tokens": [
+      {"token_id": "011", "condition_id": "0xc01", "outcome_index": 0},
+      {"token_id": "012", "condition_id": "0xc01", "outcome_index": 1},
+      {"token_id": "021", "condition_id": "0xc02", "outcome_index": 0},
+      {"token_id": "022", "condition_id": "0xc02", "outcome_index": 1},
+      {"token_id": "031", "condition_id": "0xc03", "outcome_index": 0},
+      {"token_id": "032", "condition_id": "0xc03", "outcome_index": 1},
+      {"token_id": "041", "condition_id": "0xc04", "outcome_index": 0},
+      {"token_id": "042", "condition_id": "0xc04", "outcome_index": 1},
+      {"token_id": "051", "condition_id": "0xc05", "outcome_index": 0},
+      {"token_id": "052", "condition_id": "0xc05", "outcome_index": 1},
+      {"token_id": "061", "condition_id": "0xc06", "outcome_index": 0},
+      {"token_id": "062", "condition_id": "0xc06", "outcome_index": 1},
+      {"token_id": "071", "condition_id": "0xc07", "outcome_index": 0},
+      {"token_id": "072", "condition_id": "0xc07", "outcome_index": 1},
+      {"token_id": "081", "condition_id": "0xc08", "outcome_index": 0},
+      {"token_id": "082", "condition_id": "0xc08", "outcome_index": 1},
+      {"token_id": "091", "condition_id": "0xc09", "outcome_index": 0},
+      {"token_id": "092", "condition_id": "0xc09", "outcome_index": 1}
+    ],
+    "settlements": [
+      {"condition_id": "0xc01", "status": "agree", "kind": "binary", "payouts_json": "[\"0.7\",\"0.2\"]", "tokens_payouts_json": "[700000,200000]", "closed_at": 1788307200},
+      {"condition_id": "0xc02", "status": "agree", "kind": "binary", "payouts_json": "[\"0.7\",\"0.2\"]", "tokens_payouts_json": "[700000,200000]", "closed_at": 1788307200},
+      {"condition_id": "0xc03", "status": "agree", "kind": "binary", "payouts_json": "[\"1\",\"0\",\"0\"]", "tokens_payouts_json": "[1000000,0,0]", "closed_at": 1788307200},
+      {"condition_id": "0xc04", "status": "agree", "kind": "binary", "payouts_json": "[\"1\",\"0\"]", "tokens_payouts_json": "[1000000,0]", "closed_at": 1788307200}
+    ],
+    "activity": [
+      {
+        "seq": 1,
+        "ts": 1788220800,
+        "type": "TRADE",
+        "side": "BUY",
+        "condition_id": "0xc01",
+        "token_id": "011",
+        "outcome_index": 0,
+        "size_micro": 10000000,
+        "usdc_size_micro": 5000000,
+        "price": 0.5
+      },
+      {
+        "seq": 2,
+        "ts": 1788220801,
+        "type": "TRADE",
+        "side": "BUY",
+        "condition_id": "0xc02",
+        "token_id": "021",
+        "outcome_index": 0,
+        "size_micro": 10000000,
+        "usdc_size_micro": 5000000,
+        "price": 0.5
+      },
+      {
+        "seq": 3,
+        "ts": 1788220802,
+        "type": "TRADE",
+        "side": "BUY",
+        "condition_id": "0xc03",
+        "token_id": "031",
+        "outcome_index": 0,
+        "size_micro": 10000000,
+        "usdc_size_micro": 5000000,
+        "price": 0.5
+      },
+      {
+        "seq": 4,
+        "ts": 1788220803,
+        "type": "TRADE",
+        "side": "BUY",
+        "condition_id": "0xc04",
+        "token_id": "999",
+        "outcome_index": 0,
+        "size_micro": 10000000,
+        "usdc_size_micro": 5000000,
+        "price": 0.5
+      },
+      {
+        "seq": 5,
+        "ts": 1788220804,
+        "type": "TRADE",
+        "side": "BUY",
+        "condition_id": "0xc05",
+        "token_id": "061",
+        "outcome_index": 0,
+        "size_micro": 10000000,
+        "usdc_size_micro": 4000000,
+        "price": 0.4
+      },
+      {
+        "seq": 6,
+        "ts": 1788220805,
+        "type": "TRADE",
+        "side": "BUY",
+        "condition_id": "0xc07",
+        "token_id": "071",
+        "outcome_index": 0,
+        "size_micro": 10000000,
+        "usdc_size_micro": 4000000,
+        "price": 0.4
+      },
+      {
+        "seq": 7,
+        "ts": 1788220806,
+        "type": "TRADE",
+        "side": "BUY",
+        "condition_id": "0xc08",
+        "token_id": "081",
+        "outcome_index": 0,
+        "size_micro": 10000000,
+        "usdc_size_micro": 4000000,
+        "price": 0.4
+      },
+      {
+        "seq": 8,
+        "ts": 1788220807,
+        "type": "CONVERSION",
+        "side": null,
+        "condition_id": null,
+        "token_id": null,
+        "outcome_index": 999,
+        "size_micro": 1000000,
+        "usdc_size_micro": 0,
+        "price": 0
+      },
+      {
+        "seq": 9,
+        "ts": 1788220808,
+        "type": "TRADE",
+        "side": "BUY",
+        "condition_id": "0xc09",
+        "token_id": "091",
+        "outcome_index": 0,
+        "size_micro": 10000000,
+        "usdc_size_micro": null,
+        "price": 0.5
+      },
+      {
+        "seq": 10,
+        "ts": 1788310800,
+        "type": "REDEEM",
+        "side": null,
+        "condition_id": "0xc02",
+        "token_id": "021",
+        "outcome_index": 0,
+        "size_micro": 10000000,
+        "usdc_size_micro": 7000000,
+        "price": 0
+      }
+    ],
+    "positions_snapshot": {
+      "rows": [
+        {"list": "current", "token_id": "011", "condition_id": "0xc01", "current_size_micro": null, "realized_pnl_micro": 0},
+        {"list": "current", "token_id": "031", "condition_id": "0xc03", "current_size_micro": 10000000, "realized_pnl_micro": 0},
+        {"list": "current", "token_id": "061", "condition_id": "0xc06", "current_size_micro": 10000000, "realized_pnl_micro": 0},
+        {"list": "current", "token_id": "071", "condition_id": "0xc07", "current_size_micro": 10000000, "realized_pnl_micro": 0},
+        {"list": "current", "token_id": "081", "condition_id": "0xc08", "current_size_micro": 10000000, "realized_pnl_micro": 0},
+        {"list": "current", "token_id": "091", "condition_id": "0xc09", "current_size_micro": 10000000, "realized_pnl_micro": 0}
+      ]
+    },
+    "user_stats": null
+  },
+  "working": [
+    "0xc01: agree, but 0.7 + 0.2 is not 1: payout unknown. Held: open value null, status payout_unknown, episode open, unredeemed 0, net null. 0xc02: same vector, redeemed in full for 7: flat, R +2, bucket payout_unknown, win.",
+    "0xc03: three payouts for two tokens: unknown. 0xc04: a valid vector, but token 999 is in no market, so its payout cannot be read: payout_unknown.",
+    "0xc05: the row says 0xc05 although token 061 belongs to 0xc06: filed under 0xc05 (0xc06 has no row of its own and is not a market here). Its outcome index within 0xc05 is unknown: no price.",
+    "0xc07 and 0xc08: neg-risk, different events: a CONVERSION without an event id cannot be shown not to concern them: both excluded. 0xc09: NULL cash: excluded, cash_known 0 (a plain value), one null.",
+    "Snapshot: 011 has a NULL size: no single answer, counted as a conflict (1) and as null (1). 021 ledger 0, absent: match. 031, 061, 071, 081, 091: match. 999 is not in outcome_tokens: not comparable. 8 tokens.",
+    "Realized over E (01, 02, 03, 04, 05): 2. unredeemed 0 (the five markets each answer 0: nothing is recognised for a payout that is not known). Unrealized: 01, 03, 04, 05 all null: null. Cash: -5 - 5 - 5 - 5 - 4 - 4 - 4 + 7 = -25. Excluded 3 (07, 08, 09): cash known -8, one null."
+  ],
+  "expected": {
+    "markets": {
+      "0xc01": {
+        "status": "payout_unknown",
+        "open_value_micro": null,
+        "open_value_reason": "payout_unknown",
+        "unredeemed_pnl_micro": 0,
+        "unrealized_pnl_micro": null,
+        "net_pnl_micro": null,
+        "episodes": [{"opened_ts": 1788220800, "closed_ts": null, "ended_by": null, "unredeemed_pnl_micro": 0}]
+      },
+      "0xc02": {"status": "closed", "settlement_bucket": "payout_unknown", "outcome": "win", "net_pnl_micro": 2000000},
+      "0xc03": {"status": "payout_unknown", "net_pnl_micro": null},
+      "0xc04": {"status": "payout_unknown", "net_pnl_micro": null},
+      "0xc05": {"status": "open", "open_value_reason": "no_price", "gross_cost_micro": 4000000},
+      "0xc07": {"eligible": false},
+      "0xc08": {"eligible": false},
+      "0xc09": {"eligible": false, "cash_net_micro": null, "cash_known_micro": 0, "n_null_cash": 1}
+    },
+    "wallet": {
+      "n_markets": 8,
+      "n_excluded": 3,
+      "realized_pnl_micro": 2000000,
+      "unredeemed_pnl_micro": 0,
+      "unrealized_pnl_micro": null,
+      "unrealized_n": 4,
+      "unrealized_n_null": 4,
+      "excluded_cash_known_micro": -8000000,
+      "excluded_cash_n_null": 1,
+      "net_pnl_complete": false,
+      "grade_cap": "C",
+      "balance_check": {"status": "pass", "n_tokens": 8, "n_match": 6, "n_not_comparable": 1, "n_snapshot_conflict": 1, "n_mismatch": 0}
+    },
+    "identity": {"holds": true, "cash_total_micro": -25000000, "n_rows": 10, "n_rows_applied": 9, "n_rows_unmapped": 1}
+  }
+}

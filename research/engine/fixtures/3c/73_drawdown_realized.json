@@ -1,0 +1,100 @@
+{
+  "name": "73_drawdown_realized",
+  "description": "Maximum fall of the cumulative realized P&L, one point per distinct time, redemptions and unredeemed results at closed_at.",
+  "covers": [
+    "spec §5.5.9 drawdown",
+    "kills: one point per event (n_points would be 8)",
+    "kills: daily points (everything on one day would show no fall)",
+    "kills: dating 0xc04's loss at the click (the fall would be 5 smaller)",
+    "kills: recovery needing a strictly higher value",
+    "kills: keeping the last of two equal falls",
+    "kills: an undated result inside the curve"
+  ],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "markets": [
+      {"condition_id": "0xc01", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800},
+      {"condition_id": "0xc02", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800},
+      {"condition_id": "0xc03", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800},
+      {"condition_id": "0xc04", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"0\", \"1\"]", "fetched_at": 1796125800},
+      {"condition_id": "0xc05", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800},
+      {"condition_id": "0xc06", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800},
+      {"condition_id": "0xc07", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800},
+      {"condition_id": "0xc08", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800},
+      {"condition_id": "0xc09", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"0\", \"1\"]", "fetched_at": 1796125800}
+    ],
+    "outcome_tokens": [
+      {"token_id": "011", "condition_id": "0xc01", "outcome_index": 0},
+      {"token_id": "012", "condition_id": "0xc01", "outcome_index": 1},
+      {"token_id": "021", "condition_id": "0xc02", "outcome_index": 0},
+      {"token_id": "022", "condition_id": "0xc02", "outcome_index": 1},
+      {"token_id": "031", "condition_id": "0xc03", "outcome_index": 0},
+      {"token_id": "032", "condition_id": "0xc03", "outcome_index": 1},
+      {"token_id": "041", "condition_id": "0xc04", "outcome_index": 0},
+      {"token_id": "042", "condition_id": "0xc04", "outcome_index": 1},
+      {"token_id": "051", "condition_id": "0xc05", "outcome_index": 0},
+      {"token_id": "052", "condition_id": "0xc05", "outcome_index": 1},
+      {"token_id": "061", "condition_id": "0xc06", "outcome_index": 0},
+      {"token_id": "062", "condition_id": "0xc06", "outcome_index": 1},
+      {"token_id": "071", "condition_id": "0xc07", "outcome_index": 0},
+      {"token_id": "072", "condition_id": "0xc07", "outcome_index": 1},
+      {"token_id": "081", "condition_id": "0xc08", "outcome_index": 0},
+      {"token_id": "082", "condition_id": "0xc08", "outcome_index": 1},
+      {"token_id": "091", "condition_id": "0xc09", "outcome_index": 0},
+      {"token_id": "092", "condition_id": "0xc09", "outcome_index": 1}
+    ],
+    "settlements": [
+      {"condition_id": "0xc04", "status": "agree", "kind": "binary", "payouts_json": "[\"0\", \"1\"]", "tokens_payouts_json": "[0, 1000000]", "closed_at": 1788223800},
+      {"condition_id": "0xc09", "status": "agree", "kind": "binary", "payouts_json": "[\"0\", \"1\"]", "tokens_payouts_json": "[0, 1000000]", "closed_at": null}
+    ],
+    "activity": [
+      {"seq": 1, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 100000000, "price": 1.0},
+      {"seq": 2, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc02", "token_id": "021", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 100000000, "price": 1.0},
+      {"seq": 3, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc03", "token_id": "031", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 100000000, "price": 1.0},
+      {"seq": 4, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc05", "token_id": "051", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 100000000, "price": 1.0},
+      {"seq": 5, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc06", "token_id": "061", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 100000000, "price": 1.0},
+      {"seq": 6, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc07", "token_id": "071", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 100000000, "price": 1.0},
+      {"seq": 7, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc08", "token_id": "081", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 100000000, "price": 1.0},
+      {"seq": 8, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc04", "token_id": "041", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 60000000, "price": 0.6},
+      {"seq": 9, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc09", "token_id": "091", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 6000000, "price": 0.6},
+      {"seq": 10, "ts": 1788221800, "type": "TRADE", "side": "SELL", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 200000000, "price": 2.0},
+      {"seq": 11, "ts": 1788222800, "type": "TRADE", "side": "SELL", "condition_id": "0xc02", "token_id": "021", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 70000000, "price": 0.7},
+      {"seq": 12, "ts": 1788222800, "type": "TRADE", "side": "SELL", "condition_id": "0xc03", "token_id": "031", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 150000000, "price": 1.5},
+      {"seq": 13, "ts": 1788224800, "type": "TRADE", "side": "SELL", "condition_id": "0xc05", "token_id": "051", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 120000000, "price": 1.2},
+      {"seq": 14, "ts": 1788225800, "type": "TRADE", "side": "SELL", "condition_id": "0xc06", "token_id": "061", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 75000000, "price": 0.75},
+      {"seq": 15, "ts": 1788226800, "type": "TRADE", "side": "SELL", "condition_id": "0xc07", "token_id": "071", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 165000000, "price": 1.65},
+      {"seq": 16, "ts": 1788227800, "type": "TRADE", "side": "SELL", "condition_id": "0xc08", "token_id": "081", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 35000000, "price": 0.35},
+      {"seq": 17, "ts": 1788277800, "type": "REDEEM", "side": null, "condition_id": "0xc04", "token_id": "041", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 0, "price": 0}
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "Points: t1 +100: 100. t2 -30 and +50 at the same second: one point, +20: 120. t3: 0xc04's loss of 60 at its closed_at (clicked long after): 60. t4 +20: 80. t5 -25: 55. t6 +65: 120. t7 -65: 55. 0xc09: unredeemed loss of 6 with no closed_at: undated, not in the curve.",
+    "Running peak 120 (t2). Largest fall 120 - 55 = 65 at t5. At t7 the fall is 65 again: the earlier one is kept. Recovered at t6, where 120 >= 120. Current fall 120 - 55 = 65. Seven points."
+  ],
+  "expected": {
+    "analytics": {
+      "drawdown": {
+        "realized": {
+          "n_points": 7,
+          "final_micro": 55000000,
+          "max_drawdown_micro": 65000000,
+          "peak_micro": 120000000,
+          "peak_ts": 1788222800,
+          "trough_micro": 55000000,
+          "trough_ts": 1788225800,
+          "recovered_ts": 1788226800,
+          "current_drawdown_micro": 65000000,
+          "undated_pnl_micro": -6000000,
+          "n_excluded": 0,
+          "n_open": 0,
+          "n_unvalued": 0,
+          "complete": false
+        },
+        "mark_to_market": {"status": "deferred", "reason": "price_history_not_synced"}
+      }
+    }
+  }
+}

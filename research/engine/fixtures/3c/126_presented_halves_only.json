@@ -1,0 +1,62 @@
+{
+  "name": "126_presented_halves_only",
+  "description": "Only the split-half comparison is withheld, and the halves' ROI is known.",
+  "covers": [
+    "spec §5.5.15",
+    "kills: leaving the halves' roi",
+    "kills: hiding a half's cost when its roi is not thin",
+    "kills: hiding windows or the best month with it"
+  ],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "analytics_params": {"min_event_groups": 3, "min_event_groups_per_half": 2, "min_event_groups_per_period": 1, "min_decided_event_groups": 3},
+    "markets": [
+      {"condition_id": "0xc01", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800, "event_id": "A"},
+      {"condition_id": "0xc02", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800, "event_id": "B"},
+      {"condition_id": "0xc03", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800, "event_id": "C"}
+    ],
+    "outcome_tokens": [
+      {"token_id": "011", "condition_id": "0xc01", "outcome_index": 0},
+      {"token_id": "012", "condition_id": "0xc01", "outcome_index": 1},
+      {"token_id": "021", "condition_id": "0xc02", "outcome_index": 0},
+      {"token_id": "022", "condition_id": "0xc02", "outcome_index": 1},
+      {"token_id": "031", "condition_id": "0xc03", "outcome_index": 0},
+      {"token_id": "032", "condition_id": "0xc03", "outcome_index": 1}
+    ],
+    "settlements": [],
+    "activity": [
+      {"seq": 1, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5},
+      {"seq": 2, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc02", "token_id": "021", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5},
+      {"seq": 3, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc03", "token_id": "031", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5},
+      {"seq": 4, "ts": 1788220801, "type": "TRADE", "side": "SELL", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 6000000, "price": 0.6},
+      {"seq": 5, "ts": 1790812800, "type": "TRADE", "side": "SELL", "condition_id": "0xc02", "token_id": "021", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 4000000, "price": 0.4},
+      {"seq": 6, "ts": 1793491200, "type": "TRADE", "side": "SELL", "condition_id": "0xc03", "token_id": "031", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 8000000, "price": 0.8}
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "Sep +1 (A), Oct -1 (B), Nov +3 (C), cost 5 each; 3 decided groups (2 wins, 1 loss), 3 months with trades, span 62.",
+    "First half 2 groups, second 1 < 2. roi 0/10 and 3/5."
+  ],
+  "expected": {
+    "analytics": {
+      "persistence": {"split_half": {"status": "insufficient_sample", "first": {"realized_pnl_micro": 0, "roi": 0}, "second": {"realized_pnl_micro": 3000000, "roi": 0.6}}}
+    },
+    "presented": {
+      "withheld": [
+        "persistence.split_half.both_halves_pnl_above_zero",
+        "persistence.split_half.first.realized_pnl_micro",
+        "persistence.split_half.first.roi",
+        "persistence.split_half.second.realized_pnl_micro",
+        "persistence.split_half.second.roi"
+      ],
+      "persistence": {
+        "split_half": {"first": {"realized_pnl_micro": null, "roi": null, "disposed_cost_micro": 10000000}, "second": {"disposed_cost_micro": 5000000, "n_event_groups": 1}},
+        "best_month": {"month": "2026-11"}
+      }
+    },
+    "presented_identical": false
+  }
+}

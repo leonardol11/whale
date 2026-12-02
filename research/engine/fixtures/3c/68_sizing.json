@@ -1,0 +1,99 @@
+{
+  "name": "68_sizing",
+  "description": "Cost per market position, and the position's own peak cost as a share of capital deployed when it was entered. A settled market's capital is free from its closed_at on.",
+  "covers": [
+    "spec §5.5.7 sizing",
+    "kills: gross cost instead of own peak cost in the share (0xc04 would be 736842)",
+    "kills: counting settled, unredeemed capital as deployed (0xc03 would be 90909)",
+    "kills: an exclusive closed_at boundary (0xc03 is entered exactly at 0xc02's closed_at)",
+    "kills: rounding the ppm up",
+    "kills: upper-middle median on an even n",
+    "kills: an unvalued market entering the share"
+  ],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "markets": [
+      {"condition_id": "0xc01", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800},
+      {"condition_id": "0xc02", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"0\", \"1\"]", "fetched_at": 1796125800},
+      {"condition_id": "0xc03", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": "[\"0.5\", \"0.5\"]", "fetched_at": 1796125800},
+      {"condition_id": "0xc04", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": "[\"0.5\", \"0.5\"]", "fetched_at": 1796125800},
+      {"condition_id": "0xc05", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800},
+      {"condition_id": "0xc06", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800}
+    ],
+    "outcome_tokens": [
+      {"token_id": "011", "condition_id": "0xc01", "outcome_index": 0},
+      {"token_id": "012", "condition_id": "0xc01", "outcome_index": 1},
+      {"token_id": "021", "condition_id": "0xc02", "outcome_index": 0},
+      {"token_id": "022", "condition_id": "0xc02", "outcome_index": 1},
+      {"token_id": "031", "condition_id": "0xc03", "outcome_index": 0},
+      {"token_id": "032", "condition_id": "0xc03", "outcome_index": 1},
+      {"token_id": "041", "condition_id": "0xc04", "outcome_index": 0},
+      {"token_id": "042", "condition_id": "0xc04", "outcome_index": 1},
+      {"token_id": "051", "condition_id": "0xc05", "outcome_index": 0},
+      {"token_id": "052", "condition_id": "0xc05", "outcome_index": 1},
+      {"token_id": "061", "condition_id": "0xc06", "outcome_index": 0},
+      {"token_id": "062", "condition_id": "0xc06", "outcome_index": 1}
+    ],
+    "settlements": [
+      {"condition_id": "0xc02", "status": "agree", "kind": "binary", "payouts_json": "[\"0\", \"1\"]", "tokens_payouts_json": "[0, 1000000]", "closed_at": 1788480000}
+    ],
+    "activity": [
+      {"seq": 1, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 200000000, "usdc_size_micro": 100000000, "price": 0.5},
+      {"seq": 2, "ts": 1788307200, "type": "TRADE", "side": "BUY", "condition_id": "0xc02", "token_id": "021", "outcome_index": 0, "size_micro": 600000000, "usdc_size_micro": 300000000, "price": 0.5},
+      {"seq": 3, "ts": 1788393600, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 200000000, "usdc_size_micro": 100000000, "price": 0.5},
+      {"seq": 4, "ts": 1788480000, "type": "TRADE", "side": "BUY", "condition_id": "0xc03", "token_id": "031", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 50000000, "price": 0.5},
+      {"seq": 5, "ts": 1788652800, "type": "TRADE", "side": "SELL", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 400000000, "usdc_size_micro": 200000000, "price": 0.5},
+      {"seq": 6, "ts": 1788739200, "type": "TRADE", "side": "BUY", "condition_id": "0xc04", "token_id": "041", "outcome_index": 0, "size_micro": 140000000, "usdc_size_micro": 70000000, "price": 0.5},
+      {"seq": 7, "ts": 1788739200, "type": "TRADE", "side": "BUY", "condition_id": "0xc05", "token_id": "051", "outcome_index": 0, "size_micro": 20000000, "usdc_size_micro": 10000000, "price": 0.5},
+      {"seq": 8, "ts": 1788825600, "type": "TRADE", "side": "SELL", "condition_id": "0xc04", "token_id": "041", "outcome_index": 0, "size_micro": 140000000, "usdc_size_micro": 70000000, "price": 0.5},
+      {"seq": 9, "ts": 1788912000, "type": "TRADE", "side": "BUY", "condition_id": "0xc04", "token_id": "041", "outcome_index": 0, "size_micro": 140000000, "usdc_size_micro": 70000000, "price": 0.5},
+      {"seq": 10, "ts": 1788912000, "type": "TRADE", "side": "SELL", "condition_id": "0xc06", "token_id": "061", "outcome_index": 0, "size_micro": 1000000, "usdc_size_micro": 1000000, "price": 1.0}
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "0xc01: nothing else deployed at entry; peak cost 200: 200/200 = 1,000,000 ppm. 0xc02: 100 deployed before: 300/400 = 750,000. 0xc03 at T0 + 3 d: 0xc01 200; 0xc02's closed_at <= that moment, so 0: 50/250 = 200,000. 0xc04: 0xc03 50 (0xc01 sold): own peak 70: 70/120: 70,000,000 x 10^6 = 120,000,000 x 583,333 + 40,000,000: 583,333. 0xc05 is open with no price: in the cost summary, not in the share. 0xc06 excluded.",
+    "Cost: 0xc04 bought 70 twice, gross 140. Sorted 10, 50, 140, 200, 300; n 5, sum 700. p25 = ceil(5/4) = 2nd = 50; median = 3rd = 140; p75 = ceil(15/4) = 4th = 200.",
+    "Share: sorted 200,000, 583,333, 750,000, 1,000,000; n 4: p25 1st, median 2nd, p75 3rd."
+  ],
+  "expected": {
+    "analytics": {
+      "sizing": {
+        "cost": {
+          "n": 5,
+          "sum_micro": 700000000,
+          "min_micro": 10000000,
+          "p25_micro": 50000000,
+          "median_micro": 140000000,
+          "p75_micro": 200000000,
+          "max_micro": 300000000
+        },
+        "share_at_entry": {
+          "n": 4,
+          "n_null": 0,
+          "n_excluded": 1,
+          "excluded_gross_cost_micro": null,
+          "excluded_gross_cost_n_null": 1,
+          "n_unvalued": 1,
+          "unvalued_gross_cost_micro": 10000000,
+          "partial": true,
+          "min_ppm": 200000,
+          "p25_ppm": 200000,
+          "median_ppm": 583333,
+          "p75_ppm": 750000,
+          "max_ppm": 1000000
+        }
+      },
+      "markets": {
+        "0xc01": {"peak_cost_micro": 200000000, "deployed_before_micro": 0, "share_at_entry_ppm": 1000000},
+        "0xc02": {"deployed_before_micro": 100000000, "share_at_entry_ppm": 750000},
+        "0xc03": {"deployed_before_micro": 200000000, "share_at_entry_ppm": 200000},
+        "0xc04": {"peak_cost_micro": 70000000, "deployed_before_micro": 50000000, "share_at_entry_ppm": 583333},
+        "0xc05": {"share_at_entry_ppm": null},
+        "0xc06": {"share_at_entry_ppm": null}
+      }
+    }
+  }
+}

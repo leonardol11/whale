@@ -1,0 +1,64 @@
+{
+  "name": "06_buy_both_sides",
+  "description": "Both outcomes bought for a combined 95 cents per pair. One token wins and one loses by construction; the market position is a single win of $5.",
+  "covers": ["plan §14: buy both sides", "spec §4 why market-level is primary", "spec §4.1 bucket payout_mixed"],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "markets": [
+      { "condition_id": "0xc01", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"1\",\"0\"]", "fetched_at": 1796125800 }
+    ],
+    "outcome_tokens": [
+      { "token_id": "101", "condition_id": "0xc01", "outcome_index": 0 },
+      { "token_id": "102", "condition_id": "0xc01", "outcome_index": 1 }
+    ],
+    "settlements": [
+      { "condition_id": "0xc01", "status": "agree", "kind": "binary", "payouts_json": "[\"1\",\"0\"]", "tokens_payouts_json": "[1000000,0]", "closed_at": 1790947800 }
+    ],
+    "activity": [
+      { "seq": 1, "ts": 1790942400, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "101", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 55000000, "price": 0.55 },
+      { "seq": 2, "ts": 1790946000, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "102", "outcome_index": 1, "size_micro": 100000000, "usdc_size_micro": 40000000, "price": 0.4 },
+      { "seq": 3, "ts": 1790949600, "type": "REDEEM", "side": null, "condition_id": "0xc01", "token_id": "101", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 100000000, "price": 0 },
+      { "seq": 4, "ts": 1790949600, "type": "REDEEM", "side": null, "condition_id": "0xc01", "token_id": "102", "outcome_index": 1, "size_micro": 100000000, "usdc_size_micro": 0, "price": 0 }
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "seq 1 BUY 100 sh of 101 for $55: S101 = 100,000,000; C101 = 55,000,000.",
+    "seq 2 BUY 100 sh of 102 for $40: S102 = 100,000,000; C102 = 40,000,000.",
+    "seq 3 REDEEM 101, Q = 100,000,000, U = 100,000,000: cost_out = 55,000,000. R101 = 45,000,000. S101 = 0. The market is not flat yet (102 still held).",
+    "seq 4 REDEEM 102, Q = 100,000,000, U = 0: cost_out = 40,000,000. R102 = -40,000,000. S102 = 0. Flat: the single episode ends here.",
+    "Market: realized = 45,000,000 - 40,000,000 = 5,000,000. cash_net = -55,000,000 - 40,000,000 + 100,000,000 + 0 = 5,000,000.",
+    "net_pnl = 5,000,000: one win. Counting tokens would give one win and one loss.",
+    "Carried tokens: 101 (pays 1) and 102 (pays 0): bucket payout_mixed.",
+    "(I1) 5,000,000 + 0 = 5,000,000 + 0. (I2) 5,000,000 = 5,000,000 + 0."
+  ],
+  "expected": {
+    "tokens": {
+      "101": { "shares_micro": 0, "cost_micro": 0, "realized_pnl_micro": 45000000, "unexplained_shares_micro": 0, "unknown_basis_proceeds_micro": 0, "flags": [] },
+      "102": { "shares_micro": 0, "cost_micro": 0, "realized_pnl_micro": -40000000, "unexplained_shares_micro": 0, "unknown_basis_proceeds_micro": 0, "flags": [] }
+    },
+    "markets": {
+      "0xc01": {
+        "cash_net_micro": 5000000, "gross_cost_micro": 95000000, "cost_open_micro": 0,
+        "realized_pnl_micro": 5000000, "unknown_basis_proceeds_micro": 0,
+        "open_value_micro": 0, "open_value_source": "none", "open_value_reason": null, "stale": false,
+        "unredeemed_pnl_micro": 0, "unrealized_pnl_micro": 0, "net_pnl_micro": 5000000,
+        "status": "closed", "outcome": "win", "settlement_bucket": "payout_mixed", "eligible": true, "flags": [],
+        "episodes": [
+          { "opened_ts": 1790942400, "closed_ts": 1790949600, "ended_by": "flat", "gross_cost_micro": 95000000, "realized_pnl_micro": 5000000, "unredeemed_pnl_micro": 0 }
+        ]
+      }
+    },
+    "wallet": {
+      "n_markets": 1, "n_eligible": 1, "n_excluded": 0,
+      "realized_cash_pnl_micro": 5000000, "unredeemed_pnl_micro": 0, "realized_pnl_micro": 5000000,
+      "unrealized_pnl_micro": null, "unrealized_n": 0, "unrealized_n_null": 0,
+      "trading_pnl_micro": 5000000, "income_micro": null, "net_pnl_micro": 5000000, "net_pnl_complete": true,
+      "win_rate": { "wins": 1, "losses": 0, "breakeven": 0 },
+      "grade_cap": null
+    },
+    "identity": { "holds": true, "cash_total_micro": 5000000 }
+  }
+}

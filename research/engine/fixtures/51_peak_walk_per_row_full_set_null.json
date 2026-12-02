@@ -1,0 +1,156 @@
+{
+  "name": "51_peak_walk_per_row_full_set_null",
+  "description": "The peak-capital walk evaluates after each activity row, not after each ledger entry: a split, a merge and a market-level redemption of both legs never expose half a set. Also: full_set_value is null on every market that is not open, and the list of grade reasons.",
+  "covers": [
+    "spec §5.4 peak walk",
+    "spec §3.5 full_set_value_micro",
+    "spec §7 grade_reasons",
+    "kills: evaluating the peak per ledger entry on any one of SPLIT (risk peak 50), MERGE (60) or market-level REDEEM (40)",
+    "kills: full_set_value 0 on a flat, settled or payout-unknown market"
+  ],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "markets": [
+      {"condition_id": "0xc01", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800},
+      {"condition_id": "0xc02", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": "[\"0.6\",\"0.4\"]", "fetched_at": 1796125800},
+      {"condition_id": "0xc03", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"1\",\"0\"]", "fetched_at": 1796125800},
+      {"condition_id": "0xc04", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"1\",\"0\"]", "fetched_at": 1796125800},
+      {"condition_id": "0xc05", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"1\",\"0\"]", "fetched_at": 1796125800}
+    ],
+    "outcome_tokens": [
+      {"token_id": "101", "condition_id": "0xc01", "outcome_index": 0},
+      {"token_id": "102", "condition_id": "0xc01", "outcome_index": 1},
+      {"token_id": "201", "condition_id": "0xc02", "outcome_index": 0},
+      {"token_id": "202", "condition_id": "0xc02", "outcome_index": 1},
+      {"token_id": "301", "condition_id": "0xc03", "outcome_index": 0},
+      {"token_id": "302", "condition_id": "0xc03", "outcome_index": 1},
+      {"token_id": "401", "condition_id": "0xc04", "outcome_index": 0},
+      {"token_id": "402", "condition_id": "0xc04", "outcome_index": 1},
+      {"token_id": "501", "condition_id": "0xc05", "outcome_index": 0},
+      {"token_id": "502", "condition_id": "0xc05", "outcome_index": 1}
+    ],
+    "settlements": [
+      {"condition_id": "0xc03", "status": "agree", "kind": "binary", "payouts_json": "[\"1\",\"0\"]", "tokens_payouts_json": "[1000000,0]", "closed_at": null},
+      {"condition_id": "0xc04", "status": "agree", "kind": "binary", "payouts_json": "[\"1\",\"0\"]", "tokens_payouts_json": "[1000000,0]", "closed_at": 1788220835},
+      {"condition_id": "0xc05", "status": "conflict", "kind": "binary", "payouts_json": "[\"1\",\"0\"]", "tokens_payouts_json": "[0,1000000]", "closed_at": 1788220835}
+    ],
+    "activity": [
+      {
+        "seq": 1,
+        "ts": 1788220800,
+        "type": "SPLIT",
+        "side": null,
+        "condition_id": "0xc01",
+        "token_id": null,
+        "outcome_index": 999,
+        "size_micro": 100000000,
+        "usdc_size_micro": 100000000,
+        "price": 0.5
+      },
+      {
+        "seq": 2,
+        "ts": 1788220810,
+        "type": "TRADE",
+        "side": "BUY",
+        "condition_id": "0xc02",
+        "token_id": "201",
+        "outcome_index": 0,
+        "size_micro": 20000000,
+        "usdc_size_micro": 10000000,
+        "price": 0.5
+      },
+      {
+        "seq": 3,
+        "ts": 1788220820,
+        "type": "MERGE",
+        "side": null,
+        "condition_id": "0xc01",
+        "token_id": null,
+        "outcome_index": 999,
+        "size_micro": 100000000,
+        "usdc_size_micro": 100000000,
+        "price": 0
+      },
+      {
+        "seq": 4,
+        "ts": 1788220830,
+        "type": "SPLIT",
+        "side": null,
+        "condition_id": "0xc03",
+        "token_id": null,
+        "outcome_index": 999,
+        "size_micro": 60000000,
+        "usdc_size_micro": 60000000,
+        "price": 0.5
+      },
+      {
+        "seq": 5,
+        "ts": 1788220832,
+        "type": "SPLIT",
+        "side": null,
+        "condition_id": "0xc04",
+        "token_id": null,
+        "outcome_index": 999,
+        "size_micro": 5000000,
+        "usdc_size_micro": 5000000,
+        "price": 0.5
+      },
+      {
+        "seq": 6,
+        "ts": 1788220840,
+        "type": "REDEEM",
+        "side": null,
+        "condition_id": "0xc03",
+        "token_id": null,
+        "outcome_index": 999,
+        "size_micro": 60000000,
+        "usdc_size_micro": 60000000,
+        "price": 0
+      },
+      {
+        "seq": 7,
+        "ts": 1788220850,
+        "type": "SPLIT",
+        "side": null,
+        "condition_id": "0xc05",
+        "token_id": null,
+        "outcome_index": 999,
+        "size_micro": 5000000,
+        "usdc_size_micro": 5000000,
+        "price": 0.5
+      }
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "0xc01: split 100, merged 100: flat, 0. 0xc02: 20 sh for 10, open, price 0.6: value 12, unrealized 2; F = 0. 0xc03: split 60 (30 per leg), both legs redeemed by one market-level row: val(60, 1) + val(60, 0) = 60 = U: realized +30 and -30 = 0; closed_at NULL, so its capital counts until it is flat. 0xc04: split 5, never redeemed: 5 + 0 - 5 = 0. 0xc05: split 5, conflicting settlement: payout unknown, net null, not in V.",
+    "V = {01, 02, 03, 04}; pnl = 0 + 2 + 0 + 0 = 2. After each row (cost; risk = max(0, cost - F) per market, 0xc04 counts 0 from T + 35):",
+    "Row 1: 01 cost 100, F 100: capital 100, risk 0. Row 2: + 02 cost 10, F 0: 110, risk 10. Row 3: 01 flat: 10, risk 10. Row 4: + 03 cost 60, F 60: 70, risk 10. Row 5: + 04 cost 5, F 5: 75, risk 10. Row 6: 03 flat, 04 closed at T + 35: 10, risk 10. Row 7 is 0xc05's, not in V.",
+    "Peaks: capital 110, risk 10. Per entry the risk would pass through 50 (row 1, one leg of 01 held), 10 + 50 = 60 (row 3), 10 + 30 = 40 (rows 4 and 6) and 10 + 2.5 (row 5).",
+    "on_peak_capital 2/110 = 0.018181818181818; on_peak_risk_capital 2/10 = 0.2.",
+    "full_set_value: null on 01 (flat), 03 (flat), 04 (settled, unredeemed, although 5 sets are held), 05 (payout unknown); 0 on 02 (open, no set).",
+    "cash_total = -100 - 10 + 100 - 60 - 5 + 60 - 5 = -20. unvalued cost 5. The only grade reason is payout_unknown: cap B."
+  ],
+  "expected": {
+    "markets": {
+      "0xc01": {"full_set_value_micro": null, "status": "closed", "net_pnl_micro": 0},
+      "0xc02": {"full_set_value_micro": 0, "status": "open", "net_pnl_micro": 2000000},
+      "0xc03": {"full_set_value_micro": null, "status": "closed", "net_pnl_micro": 0, "realized_pnl_micro": 0},
+      "0xc04": {"full_set_value_micro": null, "status": "closed", "net_pnl_micro": 0, "open_value_source": "settlement", "open_value_micro": 5000000},
+      "0xc05": {"full_set_value_micro": null, "status": "payout_unknown", "net_pnl_micro": null, "open_value_micro": null, "cost_open_micro": 5000000}
+    },
+    "wallet": {
+      "roi": {
+        "on_peak_capital": {"pnl_micro": 2000000, "peak_micro": 110000000, "value": 0.018181818181818},
+        "on_peak_risk_capital": {"pnl_micro": 2000000, "peak_micro": 10000000, "value": 0.2},
+        "n_unvalued": 1,
+        "unvalued_cost_micro": 5000000
+      },
+      "grade_cap": "B",
+      "grade_reasons": ["payout_unknown"]
+    },
+    "identity": {"holds": true, "cash_total_micro": -20000000, "n_rows": 7, "n_rows_applied": 7, "n_rows_unmapped": 0}
+  }
+}

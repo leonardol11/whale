@@ -1,0 +1,68 @@
+{
+  "name": "119_thin_windows",
+  "description": "Windows below the per-period group minimum are counted, never dropped.",
+  "covers": [
+    "spec §5.5.8 thin windows",
+    "kills: a gate on thin windows (n_negative 0)",
+    "kills: counting empty windows as thin (29)",
+    "kills: thin shares over all windows"
+  ],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "analytics_params": {"min_event_groups_per_period": 2, "min_decided_event_groups": 4, "min_trading_months": 2},
+    "markets": [
+      {"condition_id": "0xc01", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800},
+      {"condition_id": "0xc02", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800},
+      {"condition_id": "0xc03", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800},
+      {"condition_id": "0xc04", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800}
+    ],
+    "outcome_tokens": [
+      {"token_id": "011", "condition_id": "0xc01", "outcome_index": 0},
+      {"token_id": "012", "condition_id": "0xc01", "outcome_index": 1},
+      {"token_id": "021", "condition_id": "0xc02", "outcome_index": 0},
+      {"token_id": "022", "condition_id": "0xc02", "outcome_index": 1},
+      {"token_id": "031", "condition_id": "0xc03", "outcome_index": 0},
+      {"token_id": "032", "condition_id": "0xc03", "outcome_index": 1},
+      {"token_id": "041", "condition_id": "0xc04", "outcome_index": 0},
+      {"token_id": "042", "condition_id": "0xc04", "outcome_index": 1}
+    ],
+    "settlements": [],
+    "activity": [
+      {"seq": 1, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5},
+      {"seq": 2, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc02", "token_id": "021", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5},
+      {"seq": 3, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc03", "token_id": "031", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5},
+      {"seq": 4, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc04", "token_id": "041", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5},
+      {"seq": 5, "ts": 1788220801, "type": "TRADE", "side": "SELL", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 6000000, "price": 0.6},
+      {"seq": 6, "ts": 1788220801, "type": "TRADE", "side": "SELL", "condition_id": "0xc02", "token_id": "021", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 6000000, "price": 0.6},
+      {"seq": 7, "ts": 1791676800, "type": "TRADE", "side": "SELL", "condition_id": "0xc03", "token_id": "031", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 4000000, "price": 0.4},
+      {"seq": 8, "ts": 1793318400, "type": "TRADE", "side": "SELL", "condition_id": "0xc04", "token_id": "041", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 6000000, "price": 0.6}
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "Windows end on days 29 to 59. Day 29: two groups, +2. Days 30 to 39: empty (10). Days 40 to 58: one group, -1 (19, thin). Day 59: two groups, -1 + 1 = 0."
+  ],
+  "expected": {
+    "analytics": {
+      "persistence": {
+        "rolling_30d": {
+          "status": "ok",
+          "n_windows": 31,
+          "n_windows_thin": 19,
+          "n_positive": 1,
+          "n_negative": 19,
+          "n_zero": 1,
+          "n_empty": 10,
+          "n_positive_thin": 0,
+          "n_negative_thin": 19,
+          "n_zero_thin": 0,
+          "thin_share_positive": 0,
+          "thin_share_negative": 1,
+          "thin_share_zero": 0
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "name": "133_presented_one_day",
+  "description": "A one-day history is thin, not empty: the comparison of halves is withheld; the figures of the largest group go with the interval.",
+  "covers": [
+    "spec §5.5.15 and §5.5.13",
+    "kills: suppressed and withheld disagreeing on a one-day span",
+    "kills: leaving largest.by_abs_pnl",
+    "kills: 0 shared groups with no halves"
+  ],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "markets": [
+      {"condition_id": "0xc01", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800, "event_id": "A"}
+    ],
+    "outcome_tokens": [
+      {"token_id": "011", "condition_id": "0xc01", "outcome_index": 0},
+      {"token_id": "012", "condition_id": "0xc01", "outcome_index": 1}
+    ],
+    "settlements": [],
+    "activity": [
+      {"seq": 1, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5},
+      {"seq": 2, "ts": 1788220801, "type": "TRADE", "side": "SELL", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 6000000, "price": 0.6}
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "One group, one event, one day."
+  ],
+  "expected": {
+    "analytics": {
+      "persistence": {
+        "split_half": {"status": "insufficient_sample", "reason": "one_day_span", "first": null, "n_shared_event_groups": null, "both_halves_pnl_above_zero": null}
+      },
+      "event_groups": {"largest": {"by_abs_pnl": {"event_key": "event:A", "net_pnl_micro": 1000000, "share_of_abs_pnl": 1}}},
+      "statistics": {"suppressed": ["best_month_share", "event_group_interval", "rolling_30d_summary", "split_half_comparison"]}
+    },
+    "presented": {
+      "withheld": [
+        "event_groups.groups[0].net_pnl_micro",
+        "event_groups.groups[0].outcome",
+        "event_groups.largest.by_abs_pnl",
+        "event_groups.losses",
+        "event_groups.rate",
+        "event_groups.wilson_high",
+        "event_groups.wilson_low",
+        "event_groups.wins",
+        "persistence.best_month.month",
+        "persistence.best_month.positive_months_pnl_micro",
+        "persistence.best_month.realized_pnl_micro",
+        "persistence.best_month.share",
+        "persistence.months[0].disposed_cost_micro",
+        "persistence.months[0].roi",
+        "persistence.rolling_30d.best",
+        "persistence.rolling_30d.n_empty",
+        "persistence.rolling_30d.n_negative",
+        "persistence.rolling_30d.n_negative_thin",
+        "persistence.rolling_30d.n_positive",
+        "persistence.rolling_30d.n_positive_thin",
+        "persistence.rolling_30d.n_zero",
+        "persistence.rolling_30d.n_zero_thin",
+        "persistence.rolling_30d.thin_share_negative",
+        "persistence.rolling_30d.thin_share_positive",
+        "persistence.rolling_30d.thin_share_zero",
+        "persistence.rolling_30d.windows",
+        "persistence.rolling_30d.worst",
+        "persistence.split_half.both_halves_pnl_above_zero",
+        "units.event_group.losses",
+        "units.event_group.rate",
+        "units.event_group.wins"
+      ],
+      "event_groups": {"largest": {"by_abs_pnl": null, "by_markets": {"event_key": "event:A"}, "by_cost": {"gross_cost_micro": 5000000}}}
+    },
+    "presented_identical": false
+  }
+}

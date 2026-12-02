@@ -1,0 +1,101 @@
+{
+  "name": "87_rolling_ties_and_zero_windows",
+  "description": "Equal best windows and months keep the earliest; a window whose events cancel is zero, a window with no event is empty.",
+  "covers": [
+    "spec §5.5.8 ties and zero windows",
+    "kills: keeping the last of equal windows or months",
+    "kills: merging zero and empty windows",
+    "spec §5.5.1 entry_bucket_edges_micro override"
+  ],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "analytics_params": {"entry_bucket_edges_micro": [0, 500000], "min_event_groups_per_period": 1, "min_months": 2, "min_decided_event_groups": 4, "min_trading_months": 2},
+    "markets": [
+      {"condition_id": "0xc01", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800},
+      {"condition_id": "0xc02", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800},
+      {"condition_id": "0xc03", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800},
+      {"condition_id": "0xc04", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800}
+    ],
+    "outcome_tokens": [
+      {"token_id": "011", "condition_id": "0xc01", "outcome_index": 0},
+      {"token_id": "012", "condition_id": "0xc01", "outcome_index": 1},
+      {"token_id": "021", "condition_id": "0xc02", "outcome_index": 0},
+      {"token_id": "022", "condition_id": "0xc02", "outcome_index": 1},
+      {"token_id": "031", "condition_id": "0xc03", "outcome_index": 0},
+      {"token_id": "032", "condition_id": "0xc03", "outcome_index": 1},
+      {"token_id": "041", "condition_id": "0xc04", "outcome_index": 0},
+      {"token_id": "042", "condition_id": "0xc04", "outcome_index": 1}
+    ],
+    "settlements": [],
+    "activity": [
+      {"seq": 1, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5},
+      {"seq": 2, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc02", "token_id": "021", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5},
+      {"seq": 3, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc03", "token_id": "031", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5},
+      {"seq": 4, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc04", "token_id": "041", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5},
+      {"seq": 5, "ts": 1788220801, "type": "TRADE", "side": "SELL", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 6000000, "price": 0.6},
+      {"seq": 6, "ts": 1791676800, "type": "TRADE", "side": "SELL", "condition_id": "0xc02", "token_id": "021", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 6000000, "price": 0.6},
+      {"seq": 7, "ts": 1791676800, "type": "TRADE", "side": "SELL", "condition_id": "0xc03", "token_id": "031", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 4000000, "price": 0.4},
+      {"seq": 8, "ts": 1793318400, "type": "TRADE", "side": "SELL", "condition_id": "0xc04", "token_id": "041", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 6000000, "price": 0.6}
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "Day 0 +1; day 40 +1 and -1; day 59 +1. Span 60. Windows end on days 29 to 59 (31): day 29 +1; days 30 to 39 (10) empty; days 40 to 58 (19) hold both events of day 40: 0; day 59: 0 + 1 = +1. Positive 2, zero 19, empty 10, negative 0.",
+    "Best +1 first on day 29 (2026-09-30), worst 0 first on day 40 (2026-10-11). Months: Sep +1, Oct 0 + 1 = +1: the tie goes to Sep; positive months 2; share 1/2. Cost 5 each: roi Sep 0.2; Oct 1/15.",
+    "Edges 0 and 0.50: all four entries are exactly 0.50: bucket 0.50, cost 20, P&L +1 + 1 - 1 + 1 = 2."
+  ],
+  "expected": {
+    "analytics": {
+      "persistence": {
+        "rolling_30d": {
+          "status": "ok",
+          "span_days": 60,
+          "n_windows": 31,
+          "n_positive": 2,
+          "n_negative": 0,
+          "n_zero": 19,
+          "n_empty": 10,
+          "best": {"end_day": "2026-09-30", "realized_pnl_micro": 1000000},
+          "worst": {"end_day": "2026-10-11", "realized_pnl_micro": 0}
+        },
+        "best_month": {"status": "ok", "month": "2026-09", "realized_pnl_micro": 1000000, "positive_months_pnl_micro": 2000000, "share": 0.5}
+      },
+      "entry_price": {
+        "buckets": {
+          "0.00": {
+            "lo_micro": 0,
+            "hi_micro": 500000,
+            "n": 0,
+            "wins": 0,
+            "losses": 0,
+            "breakeven": 0,
+            "rate": null,
+            "n_decided": 0,
+            "rate_sample_below_min": true,
+            "gross_cost_micro": null,
+            "buy_cash_micro": null,
+            "net_pnl_micro": null,
+            "roi_on_cost": null
+          },
+          "0.50": {
+            "lo_micro": 500000,
+            "hi_micro": null,
+            "n": 4,
+            "wins": 3,
+            "losses": 1,
+            "breakeven": 0,
+            "rate": 0.75,
+            "n_decided": 4,
+            "rate_sample_below_min": true,
+            "gross_cost_micro": 20000000,
+            "buy_cash_micro": 20000000,
+            "net_pnl_micro": 2000000,
+            "roi_on_cost": 0.1
+          }
+        }
+      }
+    }
+  }
+}

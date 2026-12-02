@@ -1,0 +1,128 @@
+{
+  "name": "47_reconciliation_not_comparable",
+  "description": "Reconciliation when the positions snapshot is inconsistent, when errors offset, and when a market has no metadata. Six clean round trips. 0xc01: Polymarket's figure is one cent below the engine's. 0xc02: its token appears in two snapshot lists with different realized_pnl values (a conflicting token). 0xc03: one token's row has a NULL realized_pnl (conflicting) while the market's other token has a usable row. 0xc04 and 0xc05: Polymarket's figures are $3 above and $3 below the engine's, so the differences cancel. 0xc06: a market without metadata whose token Gamma does not know (shaped like a combo market), absent from the snapshot. The two markets with a conflicting token are not comparable: they are in their own term, not in the comparable set and not in the check. The comparable net difference is one cent; the gross difference is $6.01 and the comparable-market check, which is on gross amounts, fails. The net test of the second pass would have passed it.",
+  "covers": ["spec §6.3 conflicting tokens and the not_comparable term", "spec §6.3 engine_only_no_metadata", "spec §6.3 gross comparable-market check", "spec §6.2 n_compared = comparable.n", "spec §6.4 not_comparable balance", "Auditor third-pass items 1, 4 and 5"],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "markets": [
+      { "condition_id": "0xc01", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": "[\"0.5\",\"0.5\"]", "fetched_at": 1796125800 },
+      { "condition_id": "0xc02", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": "[\"0.45\",\"0.55\"]", "fetched_at": 1796125800 },
+      { "condition_id": "0xc03", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": "[\"0.36\",\"0.64\"]", "fetched_at": 1796125800 },
+      { "condition_id": "0xc04", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": "[\"0.6\",\"0.4\"]", "fetched_at": 1796125800 },
+      { "condition_id": "0xc05", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": "[\"0.4\",\"0.6\"]", "fetched_at": 1796125800 },
+      { "condition_id": "0xc06", "metadata_status": "missing", "closed": null, "final": 0, "neg_risk": null, "outcome_prices_json": null, "fetched_at": 1796125800 }
+    ],
+    "outcome_tokens": [
+      { "token_id": "101", "condition_id": "0xc01", "outcome_index": 0 },
+      { "token_id": "102", "condition_id": "0xc01", "outcome_index": 1 },
+      { "token_id": "201", "condition_id": "0xc02", "outcome_index": 0 },
+      { "token_id": "202", "condition_id": "0xc02", "outcome_index": 1 },
+      { "token_id": "301", "condition_id": "0xc03", "outcome_index": 0 },
+      { "token_id": "302", "condition_id": "0xc03", "outcome_index": 1 },
+      { "token_id": "401", "condition_id": "0xc04", "outcome_index": 0 },
+      { "token_id": "402", "condition_id": "0xc04", "outcome_index": 1 },
+      { "token_id": "501", "condition_id": "0xc05", "outcome_index": 0 },
+      { "token_id": "502", "condition_id": "0xc05", "outcome_index": 1 }
+    ],
+    "settlements": [],
+    "activity": [
+      { "seq": 1, "ts": 1790942400, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "101", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 40000000, "price": 0.4 },
+      { "seq": 2, "ts": 1790946000, "type": "TRADE", "side": "SELL", "condition_id": "0xc01", "token_id": "101", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 50000000, "price": 0.5 },
+      { "seq": 3, "ts": 1790949600, "type": "TRADE", "side": "BUY", "condition_id": "0xc02", "token_id": "201", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 50000000, "price": 0.5 },
+      { "seq": 4, "ts": 1790953200, "type": "TRADE", "side": "SELL", "condition_id": "0xc02", "token_id": "201", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 45000000, "price": 0.45 },
+      { "seq": 5, "ts": 1790956800, "type": "TRADE", "side": "BUY", "condition_id": "0xc03", "token_id": "301", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 30000000, "price": 0.3 },
+      { "seq": 6, "ts": 1790960400, "type": "TRADE", "side": "SELL", "condition_id": "0xc03", "token_id": "301", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 36000000, "price": 0.36 },
+      { "seq": 7, "ts": 1790964000, "type": "TRADE", "side": "BUY", "condition_id": "0xc04", "token_id": "401", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 40000000, "price": 0.4 },
+      { "seq": 8, "ts": 1790967600, "type": "TRADE", "side": "SELL", "condition_id": "0xc04", "token_id": "401", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 60000000, "price": 0.6 },
+      { "seq": 9, "ts": 1790971200, "type": "TRADE", "side": "BUY", "condition_id": "0xc05", "token_id": "501", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 50000000, "price": 0.5 },
+      { "seq": 10, "ts": 1790974800, "type": "TRADE", "side": "SELL", "condition_id": "0xc05", "token_id": "501", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 40000000, "price": 0.4 },
+      { "seq": 11, "ts": 1790978400, "type": "TRADE", "side": "BUY", "condition_id": "0xc06", "token_id": "900001", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 20000000, "price": 0.2 },
+      { "seq": 12, "ts": 1790982000, "type": "TRADE", "side": "SELL", "condition_id": "0xc06", "token_id": "900001", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 25000000, "price": 0.25 }
+    ],
+    "positions_snapshot": {
+      "rows": [
+        { "list": "closed", "token_id": "101", "condition_id": "0xc01", "current_size_micro": 0, "realized_pnl_micro": 9990000 },
+        { "list": "closed", "token_id": "201", "condition_id": "0xc02", "current_size_micro": 0, "realized_pnl_micro": -5000000 },
+        { "list": "redeemable_lost", "token_id": "201", "condition_id": "0xc02", "current_size_micro": 0, "realized_pnl_micro": -4000000 },
+        { "list": "closed", "token_id": "301", "condition_id": "0xc03", "current_size_micro": 0, "realized_pnl_micro": null },
+        { "list": "closed", "token_id": "302", "condition_id": "0xc03", "current_size_micro": 0, "realized_pnl_micro": 500000 },
+        { "list": "closed", "token_id": "401", "condition_id": "0xc04", "current_size_micro": 0, "realized_pnl_micro": 23000000 },
+        { "list": "closed", "token_id": "501", "condition_id": "0xc05", "current_size_micro": 0, "realized_pnl_micro": -13000000 }
+      ]
+    },
+    "user_stats": { "all_time_pnl": { "realized_pnl": 16.99, "realized_combo_pnl": 0 } }
+  },
+  "working": [
+    "Engine: six round trips, each flat, closed, exited, eligible. r: 0xc01 = 50 - 40 = +10,000,000. 0xc02 = 45 - 50 = -5,000,000. 0xc03 = 36 - 30 = +6,000,000. 0xc04 = 60 - 40 = +20,000,000. 0xc05 = 40 - 50 = -10,000,000. 0xc06 (no metadata; the trades apply because the rows name the token) = 25 - 20 = +5,000,000. E = 26,000,000. Wins 4, losses 2.",
+    "Balance check (sizes only): every ledger balance is 0 and every snapshot size is 0; token 201's two rows agree on size 0. Token 900001 is not in outcome_tokens: not_comparable in the balance check (spec §6.4). 6 tokens: 5 match, 1 not comparable, 0 mismatch: pass. (A conflict in realized_pnl is not a size conflict.)",
+    "Usable figures: 101 -> 9,990,000. 201: rows -5,000,000 and -4,000,000 differ: conflicting. 301: NULL: conflicting. 302 -> 500,000. 401 -> 23,000,000. 501 -> -13,000,000.",
+    "P_rows = 9,990,000 + 500,000 + 23,000,000 - 13,000,000 = 20,490,000. P = 16.99 -> 16,990,000.",
+    "Sets: C (a conflicting token) = {0xc02, 0xc03}. B (rows, no conflicting token) = {0xc01, 0xc04, 0xc05}. N (no snapshot row) = {0xc06}; it has no metadata, so N_meta is empty and N_nometa = {0xc06}.",
+    "comparable: engine 10,000,000 + 20,000,000 - 10,000,000 = 20,000,000. rows 9,990,000 + 23,000,000 - 13,000,000 = 19,990,000. Net diff = 10,000.",
+    "Per-market differences in B: 0xc01 +10,000; 0xc04 20,000,000 - 23,000,000 = -3,000,000; 0xc05 -10,000,000 - (-13,000,000) = +3,000,000. Gross = 10,000 + 3,000,000 + 3,000,000 = 6,010,000. Sum of |rows_m| = 9,990,000 + 23,000,000 + 13,000,000 = 45,990,000. Beyond $0.01: 2 (10,000 is not beyond). Beyond $1: 2.",
+    "not_comparable: engine -5,000,000 + 6,000,000 = 1,000,000. Usable rows of C: 0xc02 none, 0xc03 token 302 = 500,000. Term = 1,000,000 - 500,000 = 500,000.",
+    "engine_only: none (n 0, amount null). engine_only_no_metadata: 0xc06 = 5,000,000 (n 1).",
+    "polymarket_only = P_rows - rows of B - rows of C = 20,490,000 - 19,990,000 - 500,000 = 0, with no market: n 0, amount null.",
+    "polymarket_unlisted = P - P_rows = 16,990,000 - 20,490,000 = -3,500,000. (It contains, among anything else, the unknown true figures of tokens 201 and 301.) polymarket_combo = 0 as user-stats reports it; the engine does not pair it with 0xc06.",
+    "total_diff = E - P = 26,000,000 - 16,990,000 = 9,010,000. Check with null terms as 0: 10,000 + 0 + 5,000,000 + 500,000 - 0 - (-3,500,000) = 9,010,000.",
+    "Comparable-market check: limit = floor(45,990,000 / 100) = 459,900. gross 6,010,000 > 459,900: fail. (The second-pass net test, |10,000| x 100 = 1,000,000 <= 19,990,000, would pass, because +3 and -3 cancel.)",
+    "Per market (spec §6.2): n_compared = 3 = comparable.n. Within $0.01: 0xc01 only (|10,000| <= 10,000). Within $1: 1. others, by condition id: 0xc02 not_comparable; 0xc03 not_comparable; 0xc04 diff -3,000,000, cause unexplained (flat, nothing open or unredeemed); 0xc05 diff +3,000,000, unexplained; 0xc06 no_positions_row.",
+    "Wallet: realized = 26,000,000; cash_total = 26,000,000. No open markets: unrealized null. Missing metadata caps the grade at B."
+  ],
+  "expected": {
+    "tokens": {
+      "101": { "shares_micro": 0, "cost_micro": 0, "realized_pnl_micro": 10000000, "unexplained_shares_micro": 0, "unknown_basis_proceeds_micro": 0, "flags": [] },
+      "201": { "shares_micro": 0, "cost_micro": 0, "realized_pnl_micro": -5000000, "unexplained_shares_micro": 0, "unknown_basis_proceeds_micro": 0, "flags": [] },
+      "301": { "shares_micro": 0, "cost_micro": 0, "realized_pnl_micro": 6000000, "unexplained_shares_micro": 0, "unknown_basis_proceeds_micro": 0, "flags": [] },
+      "401": { "shares_micro": 0, "cost_micro": 0, "realized_pnl_micro": 20000000, "unexplained_shares_micro": 0, "unknown_basis_proceeds_micro": 0, "flags": [] },
+      "501": { "shares_micro": 0, "cost_micro": 0, "realized_pnl_micro": -10000000, "unexplained_shares_micro": 0, "unknown_basis_proceeds_micro": 0, "flags": [] },
+      "900001": { "shares_micro": 0, "cost_micro": 0, "realized_pnl_micro": 5000000, "unexplained_shares_micro": 0, "unknown_basis_proceeds_micro": 0, "flags": [] }
+    },
+    "markets": {
+      "0xc01": { "cash_net_micro": 10000000, "gross_cost_micro": 40000000, "cost_open_micro": 0, "realized_pnl_micro": 10000000, "unknown_basis_proceeds_micro": 0, "open_value_micro": 0, "unredeemed_pnl_micro": 0, "unrealized_pnl_micro": 0, "net_pnl_micro": 10000000, "status": "closed", "outcome": "win", "settlement_bucket": "exited", "eligible": true, "flags": [] },
+      "0xc02": { "cash_net_micro": -5000000, "gross_cost_micro": 50000000, "cost_open_micro": 0, "realized_pnl_micro": -5000000, "unknown_basis_proceeds_micro": 0, "open_value_micro": 0, "unredeemed_pnl_micro": 0, "unrealized_pnl_micro": 0, "net_pnl_micro": -5000000, "status": "closed", "outcome": "loss", "settlement_bucket": "exited", "eligible": true, "flags": [] },
+      "0xc03": { "cash_net_micro": 6000000, "gross_cost_micro": 30000000, "cost_open_micro": 0, "realized_pnl_micro": 6000000, "unknown_basis_proceeds_micro": 0, "open_value_micro": 0, "unredeemed_pnl_micro": 0, "unrealized_pnl_micro": 0, "net_pnl_micro": 6000000, "status": "closed", "outcome": "win", "settlement_bucket": "exited", "eligible": true, "flags": [] },
+      "0xc04": { "cash_net_micro": 20000000, "gross_cost_micro": 40000000, "cost_open_micro": 0, "realized_pnl_micro": 20000000, "unknown_basis_proceeds_micro": 0, "open_value_micro": 0, "unredeemed_pnl_micro": 0, "unrealized_pnl_micro": 0, "net_pnl_micro": 20000000, "status": "closed", "outcome": "win", "settlement_bucket": "exited", "eligible": true, "flags": [] },
+      "0xc05": { "cash_net_micro": -10000000, "gross_cost_micro": 50000000, "cost_open_micro": 0, "realized_pnl_micro": -10000000, "unknown_basis_proceeds_micro": 0, "open_value_micro": 0, "unredeemed_pnl_micro": 0, "unrealized_pnl_micro": 0, "net_pnl_micro": -10000000, "status": "closed", "outcome": "loss", "settlement_bucket": "exited", "eligible": true, "flags": [] },
+      "0xc06": { "cash_net_micro": 5000000, "gross_cost_micro": 20000000, "cost_open_micro": 0, "realized_pnl_micro": 5000000, "unknown_basis_proceeds_micro": 0, "open_value_micro": 0, "unredeemed_pnl_micro": 0, "unrealized_pnl_micro": 0, "net_pnl_micro": 5000000, "status": "closed", "outcome": "win", "settlement_bucket": "exited", "eligible": true, "flags": ["metadata_missing"] }
+    },
+    "wallet": {
+      "n_markets": 6, "n_eligible": 6, "n_excluded": 0,
+      "realized_cash_pnl_micro": 26000000, "unredeemed_pnl_micro": 0, "realized_pnl_micro": 26000000,
+      "unrealized_pnl_micro": null, "unrealized_n": 0, "unrealized_n_null": 0,
+      "trading_pnl_micro": 26000000, "income_micro": null, "net_pnl_micro": 26000000, "net_pnl_complete": true,
+      "win_rate": { "wins": 4, "losses": 2, "breakeven": 0 },
+      "balance_check": { "status": "pass", "n_tokens": 6, "n_match": 5, "n_worthless_residual": 0, "n_not_comparable": 1, "n_snapshot_conflict": 0, "n_mismatch": 0, "mismatches": [] },
+      "grade_cap": "B"
+    },
+    "identity": { "holds": true, "cash_total_micro": 26000000, "n_rows": 12, "n_rows_applied": 12, "n_rows_unmapped": 0 },
+    "reconciliation": {
+      "per_market": {
+        "n_compared": 3, "n_within_cent": 1, "n_within_dollar": 1,
+        "others": [
+          { "condition_id": "0xc02", "engine_micro": -5000000, "polymarket_micro": null, "diff_micro": null, "cause": "not_comparable" },
+          { "condition_id": "0xc03", "engine_micro": 6000000, "polymarket_micro": null, "diff_micro": null, "cause": "not_comparable" },
+          { "condition_id": "0xc04", "engine_micro": 20000000, "polymarket_micro": 23000000, "diff_micro": -3000000, "cause": "unexplained" },
+          { "condition_id": "0xc05", "engine_micro": -10000000, "polymarket_micro": -13000000, "diff_micro": 3000000, "cause": "unexplained" },
+          { "condition_id": "0xc06", "engine_micro": 5000000, "polymarket_micro": null, "diff_micro": null, "cause": "no_positions_row" }
+        ]
+      },
+      "totals": {
+        "engine_realized_micro": 26000000, "polymarket_realized_micro": 16990000, "total_diff_micro": 9010000,
+        "comparable": { "n": 3, "engine_micro": 20000000, "polymarket_micro": 19990000, "diff_micro": 10000, "gross_abs_diff_micro": 6010000, "gross_abs_polymarket_micro": 45990000, "n_beyond_cent": 2, "n_beyond_dollar": 2 },
+        "engine_only": { "n": 0, "engine_micro": null, "markets": [] },
+        "engine_only_no_metadata": { "n": 1, "engine_micro": 5000000, "markets": ["0xc06"] },
+        "not_comparable": { "n": 2, "engine_micro": 1000000, "polymarket_micro": 500000, "markets": ["0xc02", "0xc03"] },
+        "conflicting_tokens": [
+          { "token_id": "201", "condition_id": "0xc02", "values_micro": [-5000000, -4000000] },
+          { "token_id": "301", "condition_id": "0xc03", "values_micro": [null] }
+        ],
+        "polymarket_only": { "n": 0, "polymarket_micro": null, "markets": [] },
+        "polymarket_unlisted_micro": -3500000, "polymarket_combo_micro": 0,
+        "unvalued": { "n": 0, "cost_micro": null, "markets": [] },
+        "comparable_market_check": { "status": "fail", "gross_abs_diff_micro": 6010000, "limit_micro": 459900 }
+      }
+    }
+  }
+}

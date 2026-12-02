@@ -1,0 +1,59 @@
+{
+  "name": "74_drawdown_from_zero",
+  "description": "A wallet that starts by losing: the curve starts at 0, so the first loss is already a fall.",
+  "covers": [
+    "spec §5.5.9 baseline",
+    "kills: taking the first point as the first peak (the fall would be 5)",
+    "kills: a zero where the wallet never recovered"
+  ],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "markets": [
+      {"condition_id": "0xc01", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800},
+      {"condition_id": "0xc02", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800},
+      {"condition_id": "0xc03", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800}
+    ],
+    "outcome_tokens": [
+      {"token_id": "011", "condition_id": "0xc01", "outcome_index": 0},
+      {"token_id": "012", "condition_id": "0xc01", "outcome_index": 1},
+      {"token_id": "021", "condition_id": "0xc02", "outcome_index": 0},
+      {"token_id": "022", "condition_id": "0xc02", "outcome_index": 1},
+      {"token_id": "031", "condition_id": "0xc03", "outcome_index": 0},
+      {"token_id": "032", "condition_id": "0xc03", "outcome_index": 1}
+    ],
+    "settlements": [],
+    "activity": [
+      {"seq": 1, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 50000000, "price": 0.5},
+      {"seq": 2, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc02", "token_id": "021", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 50000000, "price": 0.5},
+      {"seq": 3, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc03", "token_id": "031", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 50000000, "price": 0.5},
+      {"seq": 4, "ts": 1788220810, "type": "TRADE", "side": "SELL", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 40000000, "price": 0.4},
+      {"seq": 5, "ts": 1788220820, "type": "TRADE", "side": "SELL", "condition_id": "0xc02", "token_id": "021", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 45000000, "price": 0.45},
+      {"seq": 6, "ts": 1788220830, "type": "TRADE", "side": "SELL", "condition_id": "0xc03", "token_id": "031", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 53000000, "price": 0.53}
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "Curve: -10, -15, -12. Peak 0 before the first event (peak_ts null). Fall 15 at T0 + 20. Never back to 0. Current fall 12."
+  ],
+  "expected": {
+    "analytics": {
+      "drawdown": {
+        "realized": {
+          "n_points": 3,
+          "final_micro": -12000000,
+          "max_drawdown_micro": 15000000,
+          "peak_micro": 0,
+          "peak_ts": null,
+          "trough_micro": -15000000,
+          "trough_ts": 1788220820,
+          "recovered_ts": null,
+          "current_drawdown_micro": 12000000,
+          "undated_pnl_micro": null,
+          "complete": true
+        }
+      }
+    }
+  }
+}

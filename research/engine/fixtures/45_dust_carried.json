@@ -1,0 +1,73 @@
+{
+  "name": "45_dust_carried",
+  "description": "Dust left after selling out must not decide the settlement bucket. 0xc01 (shaped like four real markets): 100.004646 shares bought, 100 sold for a $10 gain, and 4,646 micro-shares of dust sit unredeemed in a market that then paid $1. Its result came from the sale, so it is 'exited' with the flag dust_carried, not 'payout_1'; the dust's value is still in its P&L. 0xc02: the boundary. 99 of 100 shares sold and 1 redeemed, so exactly 1% of the cost was carried: that counts as carried and the bucket is 'payout_1'.",
+  "covers": ["spec §4.1 carried_cost and dust_carried", "Auditor defect 7"],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "markets": [
+      { "condition_id": "0xc01", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"1\",\"0\"]", "fetched_at": 1796125800 },
+      { "condition_id": "0xc02", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"1\",\"0\"]", "fetched_at": 1796125800 }
+    ],
+    "outcome_tokens": [
+      { "token_id": "101", "condition_id": "0xc01", "outcome_index": 0 },
+      { "token_id": "102", "condition_id": "0xc01", "outcome_index": 1 },
+      { "token_id": "201", "condition_id": "0xc02", "outcome_index": 0 },
+      { "token_id": "202", "condition_id": "0xc02", "outcome_index": 1 }
+    ],
+    "settlements": [
+      { "condition_id": "0xc01", "status": "agree", "kind": "binary", "payouts_json": "[\"1\",\"0\"]", "tokens_payouts_json": "[1000000,0]", "closed_at": 1790947800 },
+      { "condition_id": "0xc02", "status": "agree", "kind": "binary", "payouts_json": "[\"1\",\"0\"]", "tokens_payouts_json": "[1000000,0]", "closed_at": 1790955000 }
+    ],
+    "activity": [
+      { "seq": 1, "ts": 1790942400, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "101", "outcome_index": 0, "size_micro": 100004646, "usdc_size_micro": 50002323, "price": 0.5 },
+      { "seq": 2, "ts": 1790946000, "type": "TRADE", "side": "SELL", "condition_id": "0xc01", "token_id": "101", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 60000000, "price": 0.6 },
+      { "seq": 3, "ts": 1790949600, "type": "TRADE", "side": "BUY", "condition_id": "0xc02", "token_id": "201", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 50000000, "price": 0.5 },
+      { "seq": 4, "ts": 1790953200, "type": "TRADE", "side": "SELL", "condition_id": "0xc02", "token_id": "201", "outcome_index": 0, "size_micro": 99000000, "usdc_size_micro": 59400000, "price": 0.6 },
+      { "seq": 5, "ts": 1790956800, "type": "REDEEM", "side": null, "condition_id": "0xc02", "token_id": "201", "outcome_index": 0, "size_micro": 1000000, "usdc_size_micro": 1000000, "price": 0 }
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "0xc01 seq 1 BUY 100.004646 sh for 50,002,323: S = 100,004,646; C = 50,002,323.",
+    "0xc01 seq 2 SELL 100 sh for $60: cost_out = floor(50,002,323 x 100,000,000 / 100,004,646). 5,000,232,300,000,000 = 100,004,646 x 50,000,000 + 0, so cost_out = 50,000,000. R = 60,000,000 - 50,000,000 = 10,000,000. C = 2,323. S = 4,646.",
+    "0xc01: payout known, 101 pays 1. open_value = val(4,646, 1,000,000) = 4,646, source settlement. unredeemed_pnl = 4,646 - 2,323 = 2,323. net_pnl = 10,000,000 + 2,323 = 10,002,323. Closed, win, flag unredeemed.",
+    "0xc01 bucket: carried_cost = cost_open of the shares held at the known payout = 2,323 (no REDEEM rows). 2,323 x 100 = 232,300 < gross_cost 50,002,323: not materially carried. Bucket exited, flag dust_carried. (Without the rule: payout_1.)",
+    "0xc01: cash_net = -50,002,323 + 60,000,000 = 9,997,677. (I1) 9,997,677 + 2,323 = 10,000,000. (I2) 10,002,323 = 9,997,677 + 4,646.",
+    "0xc02 seq 3 BUY 100 sh for $50: S = 100,000,000; C = 50,000,000.",
+    "0xc02 seq 4 SELL 99 sh for 59,400,000: cost_out = floor(50,000,000 x 99,000,000 / 100,000,000) = 49,500,000 (exact). R = 9,900,000. C = 500,000. S = 1,000,000.",
+    "0xc02 seq 5 REDEEM 1 sh for 1,000,000: cost_out = floor(500,000 x 1,000,000 / 1,000,000) = 500,000. R = 9,900,000 + 1,000,000 - 500,000 = 10,400,000. Flat. Check val(1,000,000, 1,000,000) = 1,000,000 = U.",
+    "0xc02 bucket: carried_cost = cost_out of the REDEEM = 500,000. 500,000 x 100 = 50,000,000 >= gross_cost 50,000,000: carried (the boundary is inclusive). The carried token pays 1: payout_1. No dust flag.",
+    "0xc02: cash_net = -50,000,000 + 59,400,000 + 1,000,000 = 10,400,000. (I1) 10,400,000 = 10,400,000. (I2) 10,400,000 = 10,400,000 + 0.",
+    "Wallet: realized_cash = 10,000,000 + 10,400,000 = 20,400,000. unredeemed = 2,323 + 0 = 2,323. realized = 20,402,323. cash_total = 9,997,677 + 10,400,000 = 20,397,677.",
+    "Breakdown: exited: n 1, net_pnl 10,002,323, cost 50,002,323, 1 win. payout_1: n 1, net_pnl 10,400,000, cost 50,000,000, 1 win. Empty buckets have null sums."
+  ],
+  "expected": {
+    "tokens": {
+      "101": { "shares_micro": 4646, "cost_micro": 2323, "realized_pnl_micro": 10000000, "unexplained_shares_micro": 0, "unknown_basis_proceeds_micro": 0, "flags": [] },
+      "201": { "shares_micro": 0, "cost_micro": 0, "realized_pnl_micro": 10400000, "unexplained_shares_micro": 0, "unknown_basis_proceeds_micro": 0, "flags": [] }
+    },
+    "markets": {
+      "0xc01": { "cash_net_micro": 9997677, "gross_cost_micro": 50002323, "cost_open_micro": 2323, "realized_pnl_micro": 10000000, "unknown_basis_proceeds_micro": 0, "open_value_micro": 4646, "open_value_source": "settlement", "unredeemed_pnl_micro": 2323, "unrealized_pnl_micro": 0, "net_pnl_micro": 10002323, "carried_cost_micro": 2323, "status": "closed", "outcome": "win", "settlement_bucket": "exited", "eligible": true, "flags": ["dust_carried", "unredeemed"] },
+      "0xc02": { "cash_net_micro": 10400000, "gross_cost_micro": 50000000, "cost_open_micro": 0, "realized_pnl_micro": 10400000, "unknown_basis_proceeds_micro": 0, "open_value_micro": 0, "open_value_source": "none", "unredeemed_pnl_micro": 0, "unrealized_pnl_micro": 0, "net_pnl_micro": 10400000, "carried_cost_micro": 500000, "status": "closed", "outcome": "win", "settlement_bucket": "payout_1", "eligible": true, "flags": [] }
+    },
+    "wallet": {
+      "n_markets": 2, "n_eligible": 2, "n_excluded": 0,
+      "realized_cash_pnl_micro": 20400000, "unredeemed_pnl_micro": 2323, "realized_pnl_micro": 20402323,
+      "unrealized_pnl_micro": null, "unrealized_n": 0, "unrealized_n_null": 0,
+      "trading_pnl_micro": 20402323, "income_micro": null, "net_pnl_micro": 20402323, "net_pnl_complete": true,
+      "win_rate": { "wins": 2, "losses": 0, "breakeven": 0 },
+      "settlement_breakdown": {
+        "payout_1": { "n": 1, "net_pnl_micro": 10400000, "gross_cost_micro": 50000000, "wins": 1, "losses": 0, "breakeven": 0 },
+        "payout_0": { "n": 0, "net_pnl_micro": null, "gross_cost_micro": null, "wins": 0, "losses": 0, "breakeven": 0 },
+        "payout_split": { "n": 0, "net_pnl_micro": null, "gross_cost_micro": null, "wins": 0, "losses": 0, "breakeven": 0 },
+        "payout_mixed": { "n": 0, "net_pnl_micro": null, "gross_cost_micro": null, "wins": 0, "losses": 0, "breakeven": 0 },
+        "exited": { "n": 1, "net_pnl_micro": 10002323, "gross_cost_micro": 50002323, "wins": 1, "losses": 0, "breakeven": 0 },
+        "payout_unknown": { "n": 0, "net_pnl_micro": null, "gross_cost_micro": null, "wins": 0, "losses": 0, "breakeven": 0 }
+      },
+      "grade_cap": null
+    },
+    "identity": { "holds": true, "cash_total_micro": 20397677, "n_rows": 5, "n_rows_applied": 5, "n_rows_unmapped": 0 }
+  }
+}

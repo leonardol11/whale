@@ -1,0 +1,85 @@
+{
+  "name": "112_two_trading_months",
+  "description": "2 UTC months with a BUY or SELL of an eligible market, and three sufficient months of results.",
+  "covers": [
+    "spec §5.5.8 months with trades",
+    "kills: counting months with results (3) instead of months with trades",
+    "kills: counting trades of excluded markets",
+    "kills: counting redemptions as trades"
+  ],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "analytics_params": {"min_event_groups_per_period": 2, "min_decided_event_groups": 6},
+    "markets": [
+      {"condition_id": "0xc01", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800},
+      {"condition_id": "0xc02", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800},
+      {"condition_id": "0xc03", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800},
+      {"condition_id": "0xc04", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800},
+      {"condition_id": "0xc05", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"1\", \"0\"]", "fetched_at": 1796125800},
+      {"condition_id": "0xc06", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"1\", \"0\"]", "fetched_at": 1796125800},
+      {"condition_id": "0xc07", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800},
+      {"condition_id": "0xc08", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800}
+    ],
+    "outcome_tokens": [
+      {"token_id": "011", "condition_id": "0xc01", "outcome_index": 0},
+      {"token_id": "012", "condition_id": "0xc01", "outcome_index": 1},
+      {"token_id": "021", "condition_id": "0xc02", "outcome_index": 0},
+      {"token_id": "022", "condition_id": "0xc02", "outcome_index": 1},
+      {"token_id": "031", "condition_id": "0xc03", "outcome_index": 0},
+      {"token_id": "032", "condition_id": "0xc03", "outcome_index": 1},
+      {"token_id": "041", "condition_id": "0xc04", "outcome_index": 0},
+      {"token_id": "042", "condition_id": "0xc04", "outcome_index": 1},
+      {"token_id": "051", "condition_id": "0xc05", "outcome_index": 0},
+      {"token_id": "052", "condition_id": "0xc05", "outcome_index": 1},
+      {"token_id": "061", "condition_id": "0xc06", "outcome_index": 0},
+      {"token_id": "062", "condition_id": "0xc06", "outcome_index": 1},
+      {"token_id": "071", "condition_id": "0xc07", "outcome_index": 0},
+      {"token_id": "072", "condition_id": "0xc07", "outcome_index": 1},
+      {"token_id": "081", "condition_id": "0xc08", "outcome_index": 0},
+      {"token_id": "082", "condition_id": "0xc08", "outcome_index": 1}
+    ],
+    "settlements": [
+      {"condition_id": "0xc05", "status": "agree", "kind": "binary", "payouts_json": "[\"1\", \"0\"]", "tokens_payouts_json": "[1000000, 0]", "closed_at": 1793577600},
+      {"condition_id": "0xc06", "status": "agree", "kind": "binary", "payouts_json": "[\"1\", \"0\"]", "tokens_payouts_json": "[1000000, 0]", "closed_at": 1793577600}
+    ],
+    "activity": [
+      {"seq": 1, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5},
+      {"seq": 2, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc02", "token_id": "021", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5},
+      {"seq": 3, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc03", "token_id": "031", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5},
+      {"seq": 4, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc04", "token_id": "041", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5},
+      {"seq": 5, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc05", "token_id": "051", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5},
+      {"seq": 6, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc06", "token_id": "061", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5},
+      {"seq": 7, "ts": 1788220801, "type": "TRADE", "side": "SELL", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 7000000, "price": 0.7},
+      {"seq": 8, "ts": 1788220801, "type": "TRADE", "side": "SELL", "condition_id": "0xc02", "token_id": "021", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 7000000, "price": 0.7},
+      {"seq": 9, "ts": 1790812800, "type": "TRADE", "side": "SELL", "condition_id": "0xc03", "token_id": "031", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 6000000, "price": 0.6},
+      {"seq": 10, "ts": 1790812800, "type": "TRADE", "side": "SELL", "condition_id": "0xc04", "token_id": "041", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 6000000, "price": 0.6},
+      {"seq": 11, "ts": 1793491200, "type": "TRADE", "side": "SELL", "condition_id": "0xc07", "token_id": "071", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5},
+      {"seq": 12, "ts": 1793577660, "type": "REDEEM", "side": null, "condition_id": "0xc05", "token_id": "051", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 10000000, "price": 0},
+      {"seq": 13, "ts": 1793577660, "type": "REDEEM", "side": null, "condition_id": "0xc06", "token_id": "061", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 10000000, "price": 0}
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "Results: Sep +4, Oct +2, Nov +10 (two redemptions, dated 2026-11-02): three sufficient months, 6 decided groups. Trades of eligible markets: Sep and Oct: 2. 0xc07's SELL on 2026-11-01 belongs to an excluded market; redemptions are not trades.",
+    "Windows end on days 29 to 62 (34), 2 empty (days 60 and 61)."
+  ],
+  "expected": {
+    "analytics": {
+      "persistence": {
+        "best_month": {
+          "status": "insufficient_sample",
+          "reason": "too_few_trading_months",
+          "n_trading_months": 2,
+          "n_months_sufficient": 3,
+          "n_decided_event_groups": 6,
+          "month": "2026-11",
+          "share": null
+        },
+        "rolling_30d": {"status": "insufficient_sample", "reason": "too_few_trading_months", "n_windows": 34, "n_empty": null}
+      },
+      "statistics": {"suppressed": ["best_month_share", "event_group_interval", "rolling_30d_summary", "split_half_comparison"]}
+    }
+  }
+}

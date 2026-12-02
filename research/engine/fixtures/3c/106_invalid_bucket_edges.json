@@ -1,0 +1,30 @@
+{
+  "name": "106_invalid_bucket_edges",
+  "description": "Edges that do not start at 0 would drop the cheap market silently: the run refuses.",
+  "covers": [
+    "spec §5.5.1 validation",
+    "kills: dropping markets below the first edge"
+  ],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "analytics_params": {"entry_bucket_edges_micro": [100000, 500000]},
+    "markets": [
+      {"condition_id": "0xc01", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800}
+    ],
+    "outcome_tokens": [
+      {"token_id": "011", "condition_id": "0xc01", "outcome_index": 0},
+      {"token_id": "012", "condition_id": "0xc01", "outcome_index": 1}
+    ],
+    "settlements": [],
+    "activity": [
+      {"seq": 1, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 500000, "price": 0.05}
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "The entry price is 50,000, below the first edge. runEngine throws an Error whose message starts with invalid_analytics_params."
+  ],
+  "expected": {"error": "invalid_analytics_params"}
+}

@@ -1,0 +1,43 @@
+{
+  "name": "91_sizing_unvalued_deployed",
+  "description": "Capital in an unvalued market is not in deployed_before, and an unvalued market has no sizing figures of its own.",
+  "covers": [
+    "spec §5.5.7",
+    "kills: deployed_before over E (750,000)",
+    "kills: peak_cost of an unvalued market",
+    "kills: counting the market's own earlier cost"
+  ],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "markets": [
+      {"condition_id": "0xc01", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800},
+      {"condition_id": "0xc02", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": "[\"0.5\", \"0.5\"]", "fetched_at": 1796125800}
+    ],
+    "outcome_tokens": [
+      {"token_id": "011", "condition_id": "0xc01", "outcome_index": 0},
+      {"token_id": "012", "condition_id": "0xc01", "outcome_index": 1},
+      {"token_id": "021", "condition_id": "0xc02", "outcome_index": 0},
+      {"token_id": "022", "condition_id": "0xc02", "outcome_index": 1}
+    ],
+    "settlements": [],
+    "activity": [
+      {"seq": 1, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 20000000, "usdc_size_micro": 10000000, "price": 0.5},
+      {"seq": 2, "ts": 1788220801, "type": "TRADE", "side": "BUY", "condition_id": "0xc02", "token_id": "021", "outcome_index": 0, "size_micro": 60000000, "usdc_size_micro": 30000000, "price": 0.5}
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "0xc01 open, no price: not in V. 0xc02: nothing of V deployed: 30/30 = 1,000,000 ppm."
+  ],
+  "expected": {
+    "analytics": {
+      "sizing": {"share_at_entry": {"n": 1, "n_excluded": 0, "n_unvalued": 1, "unvalued_gross_cost_micro": 10000000, "partial": true, "median_ppm": 1000000}},
+      "markets": {
+        "0xc01": {"peak_cost_micro": null, "deployed_before_micro": null, "share_at_entry_ppm": null},
+        "0xc02": {"peak_cost_micro": 30000000, "deployed_before_micro": 0, "share_at_entry_ppm": 1000000}
+      }
+    }
+  }
+}

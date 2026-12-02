@@ -1,0 +1,90 @@
+{
+  "name": "83_capital_and_exposure",
+  "description": "Average open cost while any capital was deployed, and open cost by category and event.",
+  "covers": [
+    "spec §5.5.7 capital deployed over time",
+    "spec §5.5.12 exposure",
+    "kills: capital counted until the redemption click (0xc02)",
+    "kills: dividing by the whole span (61.1 instead of 67.888888)",
+    "kills: an unvalued market in the average",
+    "kills: adding up overlapping deployed seconds (1050)",
+    "kills: leaving payout_unknown out of exposure, or unredeemed settled shares in it",
+    "kills: exposure of an unvalued market as 0 unrealized"
+  ],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "markets": [
+      {"condition_id": "0xc01", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800},
+      {"condition_id": "0xc02", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"1\", \"0\"]", "fetched_at": 1796125800},
+      {"condition_id": "0xc03", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": "[\"0.5\", \"0.5\"]", "fetched_at": 1796125800, "tags_json": "[{\"id\": \"0\", \"label\": \"crypto\", \"slug\": \"crypto\"}]", "event_id": "X"},
+      {"condition_id": "0xc04", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800, "event_id": "X"},
+      {"condition_id": "0xc05", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"1\", \"0\"]", "fetched_at": 1796125800},
+      {"condition_id": "0xc06", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"0\", \"1\"]", "fetched_at": 1796125800}
+    ],
+    "outcome_tokens": [
+      {"token_id": "011", "condition_id": "0xc01", "outcome_index": 0},
+      {"token_id": "012", "condition_id": "0xc01", "outcome_index": 1},
+      {"token_id": "021", "condition_id": "0xc02", "outcome_index": 0},
+      {"token_id": "022", "condition_id": "0xc02", "outcome_index": 1},
+      {"token_id": "031", "condition_id": "0xc03", "outcome_index": 0},
+      {"token_id": "032", "condition_id": "0xc03", "outcome_index": 1},
+      {"token_id": "041", "condition_id": "0xc04", "outcome_index": 0},
+      {"token_id": "042", "condition_id": "0xc04", "outcome_index": 1},
+      {"token_id": "051", "condition_id": "0xc05", "outcome_index": 0},
+      {"token_id": "052", "condition_id": "0xc05", "outcome_index": 1},
+      {"token_id": "061", "condition_id": "0xc06", "outcome_index": 0},
+      {"token_id": "062", "condition_id": "0xc06", "outcome_index": 1}
+    ],
+    "settlements": [
+      {"condition_id": "0xc02", "status": "agree", "kind": "binary", "payouts_json": "[\"1\", \"0\"]", "tokens_payouts_json": "[1000000, 0]", "closed_at": 1788221050},
+      {"condition_id": "0xc05", "status": "conflict", "kind": "binary", "payouts_json": "[\"1\", \"0\"]", "tokens_payouts_json": null, "closed_at": null},
+      {"condition_id": "0xc06", "status": "agree", "kind": "binary", "payouts_json": "[\"0\", \"1\"]", "tokens_payouts_json": "[0, 1000000]", "closed_at": 1788221500}
+    ],
+    "activity": [
+      {"seq": 1, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 200000000, "usdc_size_micro": 100000000, "price": 0.5},
+      {"seq": 2, "ts": 1788220850, "type": "TRADE", "side": "BUY", "condition_id": "0xc04", "token_id": "041", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 7000000, "price": 0.7},
+      {"seq": 3, "ts": 1788220860, "type": "TRADE", "side": "BUY", "condition_id": "0xc05", "token_id": "051", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5},
+      {"seq": 4, "ts": 1788220900, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 200000000, "usdc_size_micro": 100000000, "price": 0.5},
+      {"seq": 5, "ts": 1788221000, "type": "TRADE", "side": "BUY", "condition_id": "0xc02", "token_id": "021", "outcome_index": 0, "size_micro": 60000000, "usdc_size_micro": 50000000, "price": 0.8333333333333334},
+      {"seq": 6, "ts": 1788221100, "type": "TRADE", "side": "SELL", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 400000000, "usdc_size_micro": 230000000, "price": 0.575},
+      {"seq": 7, "ts": 1788221200, "type": "TRADE", "side": "BUY", "condition_id": "0xc03", "token_id": "031", "outcome_index": 0, "size_micro": 22000000, "usdc_size_micro": 11000000, "price": 0.5},
+      {"seq": 8, "ts": 1788221400, "type": "TRADE", "side": "BUY", "condition_id": "0xc06", "token_id": "061", "outcome_index": 0, "size_micro": 40000000, "usdc_size_micro": 20000000, "price": 0.5},
+      {"seq": 9, "ts": 1788221800, "type": "REDEEM", "side": null, "condition_id": "0xc02", "token_id": "021", "outcome_index": 0, "size_micro": 60000000, "usdc_size_micro": 60000000, "price": 0}
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "V = {01, 02, 03, 06} (04 has no price, 05 has no usable payout). Dollar-seconds: 01 100 x 100 + 200 x 200 = 50,000; 02 50 x 50 (to closed_at, not to the click at 1000) = 2,500; 03 11 x 600 = 6,600 (to the last entry, 1000); 06 20 x 100 = 2,000. Sum 61,100.",
+    "Seconds with capital deployed: [0, 300] and [400, 1000] = 900. 61,100,000,000 = 900 x 67,888,888 + 800: average 67,888,888 micro. Span 1000.",
+    "Exposure: open or payout_unknown: 03 (11, val(22 sh, 0.5) = 11, unrealized 0), 04 (7, null), 05 (5, null). Total 23, unrealized 0, n_null 2. Event X: 03 + 04 = 18. 05 is its own group. 06 is settled: not exposure. Category crypto 11; uncategorized 12."
+  ],
+  "expected": {
+    "analytics": {
+      "capital": {
+        "n_excluded": 0,
+        "excluded_gross_cost_micro": null,
+        "n_unvalued": 2,
+        "unvalued_gross_cost_micro": 12000000,
+        "partial": true,
+        "from_ts": 1788220800,
+        "to_ts": 1788221800,
+        "span_s": 1000,
+        "deployed_s": 900,
+        "avg_deployed_micro": 67888888
+      },
+      "exposure": {
+        "total": {"n": 3, "open_cost_micro": 23000000, "unrealized_pnl_micro": 0, "n_null": 2},
+        "by_category": {
+          "crypto": {"n": 1, "open_cost_micro": 11000000, "unrealized_pnl_micro": 0, "n_null": 0},
+          "uncategorized": {"n": 2, "open_cost_micro": 12000000, "unrealized_pnl_micro": null, "n_null": 2}
+        },
+        "by_event": [
+          {"event_key": "event:X", "n": 2, "open_cost_micro": 18000000, "unrealized_pnl_micro": 0, "n_null": 1},
+          {"event_key": "market:0xc05", "n": 1, "open_cost_micro": 5000000, "unrealized_pnl_micro": null, "n_null": 1}
+        ]
+      }
+    }
+  }
+}

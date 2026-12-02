@@ -1,0 +1,90 @@
+{
+  "name": "78_detector_full_set_parking",
+  "description": "Full-set parking: the market has at least one SPLIT and no BUY and no SELL.",
+  "covers": [
+    "spec §5.5.10 detector full_set_parking",
+    "kills: requiring a MERGE (0xc02, 0xc05)",
+    "kills: ignoring sells (0xc03) or buys (0xc04)",
+    "kills: counting merges of bought sets (0xc06)",
+    "kills: counting split rows instead of markets (0xc01 has two)",
+    "kills: including excluded markets (0xc07)"
+  ],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "markets": [
+      {"condition_id": "0xc01", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800},
+      {"condition_id": "0xc02", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800},
+      {"condition_id": "0xc03", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800},
+      {"condition_id": "0xc04", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": "[\"0.5\", \"0.5\"]", "fetched_at": 1796125800},
+      {"condition_id": "0xc06", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800},
+      {"condition_id": "0xc07", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800},
+      {"condition_id": "0xc05", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"1\", \"0\"]", "fetched_at": 1796125800}
+    ],
+    "outcome_tokens": [
+      {"token_id": "011", "condition_id": "0xc01", "outcome_index": 0},
+      {"token_id": "012", "condition_id": "0xc01", "outcome_index": 1},
+      {"token_id": "021", "condition_id": "0xc02", "outcome_index": 0},
+      {"token_id": "022", "condition_id": "0xc02", "outcome_index": 1},
+      {"token_id": "031", "condition_id": "0xc03", "outcome_index": 0},
+      {"token_id": "032", "condition_id": "0xc03", "outcome_index": 1},
+      {"token_id": "041", "condition_id": "0xc04", "outcome_index": 0},
+      {"token_id": "042", "condition_id": "0xc04", "outcome_index": 1},
+      {"token_id": "061", "condition_id": "0xc06", "outcome_index": 0},
+      {"token_id": "062", "condition_id": "0xc06", "outcome_index": 1},
+      {"token_id": "071", "condition_id": "0xc07", "outcome_index": 0},
+      {"token_id": "072", "condition_id": "0xc07", "outcome_index": 1},
+      {"token_id": "051", "condition_id": "0xc05", "outcome_index": 0},
+      {"token_id": "052", "condition_id": "0xc05", "outcome_index": 1}
+    ],
+    "settlements": [
+      {"condition_id": "0xc05", "status": "agree", "kind": "binary", "payouts_json": "[\"1\", \"0\"]", "tokens_payouts_json": "[1000000, 0]", "closed_at": 1788307200}
+    ],
+    "activity": [
+      {"seq": 1, "ts": 1788220800, "type": "SPLIT", "side": null, "condition_id": "0xc01", "token_id": null, "outcome_index": 999, "size_micro": 60000000, "usdc_size_micro": 60000000, "price": 0.5},
+      {"seq": 2, "ts": 1788220800, "type": "SPLIT", "side": null, "condition_id": "0xc01", "token_id": null, "outcome_index": 999, "size_micro": 40000000, "usdc_size_micro": 40000000, "price": 0.5},
+      {"seq": 3, "ts": 1788220800, "type": "SPLIT", "side": null, "condition_id": "0xc02", "token_id": null, "outcome_index": 999, "size_micro": 200000000, "usdc_size_micro": 200000000, "price": 0.5},
+      {"seq": 4, "ts": 1788220800, "type": "SPLIT", "side": null, "condition_id": "0xc03", "token_id": null, "outcome_index": 999, "size_micro": 100000000, "usdc_size_micro": 100000000, "price": 0.5},
+      {"seq": 5, "ts": 1788220800, "type": "SPLIT", "side": null, "condition_id": "0xc04", "token_id": null, "outcome_index": 999, "size_micro": 100000000, "usdc_size_micro": 100000000, "price": 0.5},
+      {"seq": 6, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc04", "token_id": "041", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5},
+      {"seq": 7, "ts": 1788220800, "type": "SPLIT", "side": null, "condition_id": "0xc05", "token_id": null, "outcome_index": 999, "size_micro": 50000000, "usdc_size_micro": 50000000, "price": 0.5},
+      {"seq": 8, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc06", "token_id": "061", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5},
+      {"seq": 9, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc06", "token_id": "062", "outcome_index": 1, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5},
+      {"seq": 10, "ts": 1788220800, "type": "SPLIT", "side": null, "condition_id": "0xc07", "token_id": null, "outcome_index": 999, "size_micro": 10000000, "usdc_size_micro": 10000000, "price": 0.5},
+      {"seq": 11, "ts": 1788220809, "type": "TRADE", "side": "SELL", "condition_id": "0xc03", "token_id": "031", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 51000000, "price": 0.51},
+      {"seq": 12, "ts": 1788220809, "type": "MERGE", "side": null, "condition_id": "0xc01", "token_id": null, "outcome_index": 999, "size_micro": 100000000, "usdc_size_micro": 100000000, "price": 0},
+      {"seq": 13, "ts": 1788220809, "type": "MERGE", "side": null, "condition_id": "0xc06", "token_id": null, "outcome_index": 999, "size_micro": 10000000, "usdc_size_micro": 10000000, "price": 0},
+      {"seq": 14, "ts": 1788220809, "type": "MIGRATION", "side": null, "condition_id": "0xc07", "token_id": null, "outcome_index": 999, "size_micro": 1000000, "usdc_size_micro": 1000000, "price": 0},
+      {"seq": 15, "ts": 1788393600, "type": "REDEEM", "side": null, "condition_id": "0xc05", "token_id": null, "outcome_index": 999, "size_micro": 50000000, "usdc_size_micro": 50000000, "price": 0}
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "0xc01 split 60 + 40, merged: hit, 0. 0xc02 split 200, still held: open, full sets worth 200: hit, 0. 0xc03 sold one leg: no. 0xc04 also bought: no. 0xc05 split 50, held to settlement, redeemed for 50: hit, 0. 0xc06 bought and merged, never split: no. 0xc07 has an unmapped row: excluded.",
+    "Hits cost 100 + 200 + 50 = 350 = split cash; P&L 0 + 0 + 0 = 0 (a real zero). Eligible 6; cost 350 + 100 (03) + 105 (04) + 10 (06) = 565."
+  ],
+  "expected": {
+    "analytics": {
+      "detectors": {
+        "full_set_parking": {
+          "n_hits": 3,
+          "hits": ["0xc01", "0xc02", "0xc05"],
+          "cost_micro": 350000000,
+          "net_pnl_micro": 0,
+          "n_pnl_null": 0,
+          "n_eligible": 6,
+          "n_not_evaluable": 0,
+          "n_evaluable": 6,
+          "cost_basis": "gross_cost_turnover_not_cash_used",
+          "evaluable_gross_cost_micro": 565000000,
+          "share_of_markets": 0.5,
+          "share_of_cost": 0.6194690265486725,
+          "evaluable_gross_cost_ex_parking_micro": 215000000,
+          "share_of_cost_ex_parking": null,
+          "split_cash_micro": 350000000
+        }
+      }
+    }
+  }
+}

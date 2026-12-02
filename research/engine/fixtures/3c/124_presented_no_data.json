@@ -1,0 +1,29 @@
+{
+  "name": "124_presented_no_data",
+  "description": "No activity: nulls mean no data, and nothing is called withheld.",
+  "covers": [
+    "spec §5.5.15",
+    "kills: calling an absent value withheld"
+  ],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "analytics_params": {},
+    "markets": [],
+    "outcome_tokens": [],
+    "settlements": [],
+    "activity": [],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "No rows: every statement has the reason no_events or no decided group."
+  ],
+  "expected": {
+    "analytics": {
+      "statistics": {"suppressed": []}
+    },
+    "presented": {"withheld": []},
+    "presented_identical": true
+  }
+}

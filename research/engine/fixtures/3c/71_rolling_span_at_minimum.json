@@ -1,0 +1,54 @@
+{
+  "name": "71_rolling_span_at_minimum",
+  "description": "Rolling 30-day summary with a realized span of 60 days against the minimum of 60.",
+  "covers": [
+    "spec §5.5.8 rolling span rule",
+    "kills: span counted as last day minus first day",
+    "kills: an empty window counted as zero or as negative"
+  ],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "analytics_params": {"min_decided_event_groups": 2, "max_empty_windows_pct": 100, "min_trading_months": 2},
+    "markets": [
+      {"condition_id": "0xc01", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800},
+      {"condition_id": "0xc02", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800}
+    ],
+    "outcome_tokens": [
+      {"token_id": "011", "condition_id": "0xc01", "outcome_index": 0},
+      {"token_id": "012", "condition_id": "0xc01", "outcome_index": 1},
+      {"token_id": "021", "condition_id": "0xc02", "outcome_index": 0},
+      {"token_id": "022", "condition_id": "0xc02", "outcome_index": 1}
+    ],
+    "settlements": [],
+    "activity": [
+      {"seq": 1, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5},
+      {"seq": 2, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc02", "token_id": "021", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5},
+      {"seq": 3, "ts": 1788220801, "type": "TRADE", "side": "SELL", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 6000000, "price": 0.6},
+      {"seq": 4, "ts": 1793318400, "type": "TRADE", "side": "SELL", "condition_id": "0xc02", "token_id": "021", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 4000000, "price": 0.4}
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "Events on day 0 (+1) and day 59 (-1). Span 60 days. Windows end on days 29 to 59: 31. Day 29 holds +1, day 59 holds -1, the 29 between are empty. 60 >= 60: ok."
+  ],
+  "expected": {
+    "analytics": {
+      "persistence": {
+        "rolling_30d": {
+          "status": "ok",
+          "reason": null,
+          "span_days": 60,
+          "n_windows": 31,
+          "n_positive": 1,
+          "n_negative": 1,
+          "n_zero": 0,
+          "n_empty": 29,
+          "best": {"end_day": "2026-09-30", "realized_pnl_micro": 1000000},
+          "worst": {"end_day": "2026-10-30", "realized_pnl_micro": -1000000}
+        }
+      }
+    }
+  }
+}

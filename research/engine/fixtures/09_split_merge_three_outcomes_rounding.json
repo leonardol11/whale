@@ -1,0 +1,65 @@
+{
+  "name": "09_split_merge_three_outcomes_rounding",
+  "description": "A three-outcome market. A split of $10.000001 cannot be divided by three; the spare micro-dollars go to the lowest outcome indices. Two merges bring the position to flat. Token-level results show +1 / -1 micro of allocation noise; the market is exactly zero. No real three-outcome market has been examined, so the shape of these rows is assumed equal to the binary case.",
+  "covers": ["spec §3.3 remainder rule", "spec §3.2 zero residual cost", "rounding case"],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "markets": [
+      { "condition_id": "0xc01", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": "[\"0.3\",\"0.3\",\"0.4\"]", "fetched_at": 1796125800 }
+    ],
+    "outcome_tokens": [
+      { "token_id": "101", "condition_id": "0xc01", "outcome_index": 0 },
+      { "token_id": "102", "condition_id": "0xc01", "outcome_index": 1 },
+      { "token_id": "103", "condition_id": "0xc01", "outcome_index": 2 }
+    ],
+    "settlements": [],
+    "activity": [
+      { "seq": 1, "ts": 1790942400, "type": "SPLIT", "side": null, "condition_id": "0xc01", "token_id": null, "outcome_index": 999, "size_micro": 10000001, "usdc_size_micro": 10000001, "price": 0 },
+      { "seq": 2, "ts": 1790946000, "type": "MERGE", "side": null, "condition_id": "0xc01", "token_id": null, "outcome_index": 999, "size_micro": 4000000, "usdc_size_micro": 4000000, "price": 0 },
+      { "seq": 3, "ts": 1790949600, "type": "MERGE", "side": null, "condition_id": "0xc01", "token_id": null, "outcome_index": 999, "size_micro": 6000001, "usdc_size_micro": 6000001, "price": 0 }
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "seq 1 SPLIT Q = 10,000,001, U = 10,000,001, n = 3. base = floor(10,000,001 / 3) = 3,333,333; r = 10,000,001 - 9,999,999 = 2. Indices 0 and 1 get base + 1.",
+    "After seq 1: 101: S = 10,000,001, C = 3,333,334. 102: S = 10,000,001, C = 3,333,334. 103: S = 10,000,001, C = 3,333,333. Sum of C = 10,000,001.",
+    "seq 2 MERGE Q = 4,000,000, U = 4,000,000. base = floor(4,000,000 / 3) = 1,333,333; r = 1. Proceeds: 101 gets 1,333,334; 102 and 103 get 1,333,333.",
+    "101: cost_out = floor(3,333,334 x 4,000,000 / 10,000,001). 13,333,336,000,000 = 10,000,001 x 1,333,333 + 4,666,667, so cost_out = 1,333,333. R = 1,333,334 - 1,333,333 = 1. C = 2,000,001. S = 6,000,001.",
+    "102: same cost_out = 1,333,333. R = 1,333,333 - 1,333,333 = 0. C = 2,000,001. S = 6,000,001.",
+    "103: cost_out = floor(3,333,333 x 4,000,000 / 10,000,001). 13,333,332,000,000 = 10,000,001 x 1,333,333 + 666,667, so cost_out = 1,333,333. R = 0. C = 2,000,000. S = 6,000,001.",
+    "seq 3 MERGE Q = 6,000,001, U = 6,000,001. base = 2,000,000; r = 1. Proceeds: 101 gets 2,000,001; 102 and 103 get 2,000,000. covered = S for every token, so cost_out = C.",
+    "101: R = 1 + 2,000,001 - 2,000,001 = 1. 102: R = 0 + 2,000,000 - 2,000,001 = -1. 103: R = 0 + 2,000,000 - 2,000,000 = 0. All S = 0 and C = 0.",
+    "Market: realized = 1 - 1 + 0 = 0. cash_net = -10,000,001 + 4,000,000 + 6,000,001 = 0.",
+    "Flat: closed. |net_pnl| = 0 < 10,000: breakeven. No shares carried to settlement: exited.",
+    "(I1) 0 + 0 = 0 + 0. (I2) 0 = 0 + 0."
+  ],
+  "expected": {
+    "tokens": {
+      "101": { "shares_micro": 0, "cost_micro": 0, "realized_pnl_micro": 1, "unexplained_shares_micro": 0, "unknown_basis_proceeds_micro": 0, "flags": ["basis_allocated"] },
+      "102": { "shares_micro": 0, "cost_micro": 0, "realized_pnl_micro": -1, "unexplained_shares_micro": 0, "unknown_basis_proceeds_micro": 0, "flags": ["basis_allocated"] },
+      "103": { "shares_micro": 0, "cost_micro": 0, "realized_pnl_micro": 0, "unexplained_shares_micro": 0, "unknown_basis_proceeds_micro": 0, "flags": ["basis_allocated"] }
+    },
+    "markets": {
+      "0xc01": {
+        "cash_net_micro": 0, "gross_cost_micro": 10000001, "cost_open_micro": 0,
+        "realized_pnl_micro": 0, "unknown_basis_proceeds_micro": 0,
+        "open_value_micro": 0, "open_value_source": "none", "open_value_reason": null, "stale": false,
+        "unredeemed_pnl_micro": 0, "unrealized_pnl_micro": 0, "net_pnl_micro": 0,
+        "status": "closed", "outcome": "breakeven", "settlement_bucket": "exited", "eligible": true, "flags": ["basis_allocated"],
+        "episodes": [
+          { "opened_ts": 1790942400, "closed_ts": 1790949600, "ended_by": "flat", "gross_cost_micro": 10000001, "realized_pnl_micro": 0, "unredeemed_pnl_micro": 0 }
+        ]
+      }
+    },
+    "wallet": {
+      "n_markets": 1, "n_eligible": 1, "n_excluded": 0,
+      "realized_cash_pnl_micro": 0, "unredeemed_pnl_micro": 0, "realized_pnl_micro": 0,
+      "trading_pnl_micro": 0, "net_pnl_micro": 0, "net_pnl_complete": true,
+      "win_rate": { "wins": 0, "losses": 0, "breakeven": 1, "rate": null, "wilson_low": null, "wilson_high": null },
+      "grade_cap": null
+    },
+    "identity": { "holds": true, "cash_total_micro": 0 }
+  }
+}

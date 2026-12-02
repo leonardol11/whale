@@ -1,0 +1,57 @@
+{
+  "name": "48_zero_share_null_cash_and_noop",
+  "description": "Two zero-share cases fixture 40 does not cover. 0xc01: between a normal buy and sell there is a BUY of 0 shares whose usdc_size is NULL: an unknown amount of cash moved for no shares. Nothing is acquired (acquire is never called with zero shares), the token's own figures keep their values, and the market becomes unknown like any market with a NULL input. 0xc02: the market's ONLY row is a BUY of 0 shares for $0, a no-op. It creates no market at all: it is not a flat, closed, breakeven position. The row is still counted as a recorded row.",
+  "covers": ["spec §2.2 zero-share rows: U NULL", "spec §2.2 zero-share rows: the no-op creates no market", "spec §6.1 (I4)", "Auditor third-pass items 2 and 3"],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "markets": [
+      { "condition_id": "0xc01", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": "[\"0.5\",\"0.5\"]", "fetched_at": 1796125800 },
+      { "condition_id": "0xc02", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": "[\"0.5\",\"0.5\"]", "fetched_at": 1796125800 }
+    ],
+    "outcome_tokens": [
+      { "token_id": "101", "condition_id": "0xc01", "outcome_index": 0 },
+      { "token_id": "102", "condition_id": "0xc01", "outcome_index": 1 },
+      { "token_id": "201", "condition_id": "0xc02", "outcome_index": 0 },
+      { "token_id": "202", "condition_id": "0xc02", "outcome_index": 1 }
+    ],
+    "settlements": [],
+    "activity": [
+      { "seq": 1, "ts": 1790942400, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "101", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 40000000, "price": 0.4 },
+      { "seq": 2, "ts": 1790946000, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "101", "outcome_index": 0, "size_micro": 0, "usdc_size_micro": null, "price": 0 },
+      { "seq": 3, "ts": 1790949600, "type": "TRADE", "side": "SELL", "condition_id": "0xc01", "token_id": "101", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 50000000, "price": 0.5 },
+      { "seq": 4, "ts": 1790953200, "type": "TRADE", "side": "BUY", "condition_id": "0xc02", "token_id": "201", "outcome_index": 0, "size_micro": 0, "usdc_size_micro": 0, "price": 0 }
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "0xc01 seq 1 BUY 100 sh for $40: S = 100,000,000; C = 40,000,000.",
+    "0xc01 seq 2 BUY Q = 0, U NULL: zero-share row with unknown cash. Acquire is not called. Token 101's S, C, R, X, P keep their values. Flags null_input and zero_share_row on token and market. The market is treated as null_input: the row is one unknown cash delta.",
+    "0xc01 seq 3 SELL 100 sh for $50: cost_out = floor(40,000,000 x 100,000,000 / 100,000,000) = 40,000,000. R = 10,000,000. S = 0; C = 0. (The token's own arithmetic is unaffected by seq 2.)",
+    "0xc01 market: cash_net = null; cash_known = -40,000,000 + 50,000,000 = 10,000,000; n_null_cash = 1. gross_cost, cost_open, realized_pnl, unknown_basis_proceeds, unallocated_cash, open_value, unredeemed, unrealized, net: all null. Status unknown. Ineligible.",
+    "0xc02 seq 4 BUY Q = 0, U = 0: a no-op. No ledger entry, no token 201, no market 0xc02 in the output. n_markets counts only 0xc01.",
+    "Wallet: n_markets 1, n_eligible 0, n_excluded 1. Every P&L aggregate null (no eligible market). excluded_cash_known = 10,000,000; excluded_cash_n_null = 1. No win, loss or breakeven.",
+    "Fee estimate: seq 1 and seq 3 give 0. seq 2 (zero shares, cash unknown): null. seq 4: 0 x 0 = 0 = U: 0. fees_estimated = 0; fees_n_null = 1.",
+    "(I3) raw rows with known cash: -40,000,000 + 50,000,000 - 0 = 10,000,000. Outputs: cash_known of 0xc01 = 10,000,000. (I4) n_rows 4 = n_rows_applied 4 + 0: the no-op row and the NULL row are both recorded rows."
+  ],
+  "expected": {
+    "tokens": {
+      "101": { "shares_micro": 0, "cost_micro": 0, "realized_pnl_micro": 10000000, "unexplained_shares_micro": 0, "unknown_basis_proceeds_micro": 0, "flags": ["null_input", "zero_share_row"] }
+    },
+    "markets": {
+      "0xc01": { "cash_net_micro": null, "cash_known_micro": 10000000, "n_null_cash": 1, "gross_cost_micro": null, "cost_open_micro": null, "realized_pnl_micro": null, "unknown_basis_proceeds_micro": null, "unallocated_cash_micro": null, "open_value_micro": null, "open_value_source": null, "unredeemed_pnl_micro": null, "unrealized_pnl_micro": null, "net_pnl_micro": null, "status": "unknown", "outcome": null, "settlement_bucket": null, "eligible": false, "flags": ["null_input", "zero_share_row"], "episodes": null }
+    },
+    "wallet": {
+      "n_markets": 1, "n_eligible": 0, "n_excluded": 1,
+      "excluded_cash_known_micro": 10000000, "excluded_cash_n_null": 1,
+      "realized_cash_pnl_micro": null, "unredeemed_pnl_micro": null, "realized_pnl_micro": null,
+      "unrealized_pnl_micro": null, "unrealized_n": 0, "unrealized_n_null": 0,
+      "trading_pnl_micro": null, "income_micro": null, "net_pnl_micro": null, "net_pnl_complete": false,
+      "fees_estimated_micro": 0, "fees_n_null": 1,
+      "win_rate": { "wins": 0, "losses": 0, "breakeven": 0, "n_excluded": 1, "rate": null },
+      "grade_cap": "C"
+    },
+    "identity": { "holds": true, "cash_total_micro": 10000000, "n_rows": 4, "n_rows_applied": 4, "n_rows_unmapped": 0 }
+  }
+}

@@ -1,0 +1,142 @@
+{
+  "name": "w1_mixed_wallet",
+  "description": "A small wallet over four months with every kind of result: a redeemed winner, an unredeemed loser (hidden loss), an even-split win redeemed by a market-level row, a breakeven exit, a losing exit, one open position, two income rows and a deposit. Expected outputs cover the whole Phase 3b metric set.",
+  "covers": ["wallet metrics: win rate with Wilson bounds, profit factor, ROI variants, monthly P&L, settlement breakdown, concentration", "spec §5.2 to §5.4", "spec §6.1"],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "markets": [
+      { "condition_id": "0xc01", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"1\",\"0\"]", "fetched_at": 1796125800 },
+      { "condition_id": "0xc02", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"0\",\"1\"]", "fetched_at": 1796125800 },
+      { "condition_id": "0xc03", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"0.5\",\"0.5\"]", "fetched_at": 1796125800 },
+      { "condition_id": "0xc04", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": "[\"0.5\",\"0.5\"]", "fetched_at": 1796125800 },
+      { "condition_id": "0xc05", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": "[\"0.6\",\"0.4\"]", "fetched_at": 1796125800 },
+      { "condition_id": "0xc06", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": "[\"0.4\",\"0.6\"]", "fetched_at": 1796125800 }
+    ],
+    "outcome_tokens": [
+      { "token_id": "101", "condition_id": "0xc01", "outcome_index": 0 },
+      { "token_id": "102", "condition_id": "0xc01", "outcome_index": 1 },
+      { "token_id": "201", "condition_id": "0xc02", "outcome_index": 0 },
+      { "token_id": "202", "condition_id": "0xc02", "outcome_index": 1 },
+      { "token_id": "301", "condition_id": "0xc03", "outcome_index": 0 },
+      { "token_id": "302", "condition_id": "0xc03", "outcome_index": 1 },
+      { "token_id": "401", "condition_id": "0xc04", "outcome_index": 0 },
+      { "token_id": "402", "condition_id": "0xc04", "outcome_index": 1 },
+      { "token_id": "501", "condition_id": "0xc05", "outcome_index": 0 },
+      { "token_id": "502", "condition_id": "0xc05", "outcome_index": 1 },
+      { "token_id": "601", "condition_id": "0xc06", "outcome_index": 0 },
+      { "token_id": "602", "condition_id": "0xc06", "outcome_index": 1 }
+    ],
+    "settlements": [
+      { "condition_id": "0xc01", "status": "agree", "kind": "binary", "payouts_json": "[\"1\",\"0\"]", "tokens_payouts_json": "[1000000,0]", "closed_at": 1784548800 },
+      { "condition_id": "0xc02", "status": "agree", "kind": "binary", "payouts_json": "[\"0\",\"1\"]", "tokens_payouts_json": "[0,1000000]", "closed_at": 1785931200 },
+      { "condition_id": "0xc03", "status": "agree", "kind": "split", "payouts_json": "[\"0.5\",\"0.5\"]", "tokens_payouts_json": "[500000,500000]", "closed_at": 1788436800 }
+    ],
+    "activity": [
+      { "seq": 1, "ts": 1783684000, "type": "DEPOSIT", "side": null, "condition_id": null, "token_id": null, "outcome_index": 999, "size_micro": 2000000000, "usdc_size_micro": 2000000000, "price": 0 },
+      { "seq": 2, "ts": 1783684800, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "101", "outcome_index": 0, "size_micro": 1000000000, "usdc_size_micro": 400000000, "price": 0.4 },
+      { "seq": 3, "ts": 1783688400, "type": "TRADE", "side": "BUY", "condition_id": "0xc02", "token_id": "201", "outcome_index": 0, "size_micro": 500000000, "usdc_size_micro": 300000000, "price": 0.6 },
+      { "seq": 4, "ts": 1785931200, "type": "MAKER_REBATE", "side": null, "condition_id": null, "token_id": null, "outcome_index": 999, "size_micro": 2500000, "usdc_size_micro": 2500000, "price": 0 },
+      { "seq": 5, "ts": 1785932000, "type": "REDEEM", "side": null, "condition_id": "0xc01", "token_id": "101", "outcome_index": 0, "size_micro": 1000000000, "usdc_size_micro": 1000000000, "price": 0 },
+      { "seq": 6, "ts": 1785934800, "type": "TRADE", "side": "BUY", "condition_id": "0xc03", "token_id": "301", "outcome_index": 0, "size_micro": 2000000000, "usdc_size_micro": 900000000, "price": 0.45 },
+      { "seq": 7, "ts": 1788440400, "type": "REDEEM", "side": null, "condition_id": "0xc03", "token_id": null, "outcome_index": 999, "size_micro": 1000000000, "usdc_size_micro": 1000000000, "price": 0 },
+      { "seq": 8, "ts": 1788444000, "type": "TRADE", "side": "BUY", "condition_id": "0xc04", "token_id": "401", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 50000000, "price": 0.5 },
+      { "seq": 9, "ts": 1790942400, "type": "TRADE", "side": "BUY", "condition_id": "0xc05", "token_id": "502", "outcome_index": 1, "size_micro": 400000000, "usdc_size_micro": 200000000, "price": 0.5 },
+      { "seq": 10, "ts": 1790942460, "type": "TRADE", "side": "BUY", "condition_id": "0xc06", "token_id": "601", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 30000000, "price": 0.3 },
+      { "seq": 11, "ts": 1790942520, "type": "TRADE", "side": "SELL", "condition_id": "0xc04", "token_id": "401", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 50005000, "price": 0.50005 },
+      { "seq": 12, "ts": 1790944000, "type": "YIELD", "side": null, "condition_id": null, "token_id": null, "outcome_index": 999, "size_micro": 1500000, "usdc_size_micro": 1500000, "price": 0 },
+      { "seq": 13, "ts": 1790946000, "type": "TRADE", "side": "SELL", "condition_id": "0xc05", "token_id": "502", "outcome_index": 1, "size_micro": 400000000, "usdc_size_micro": 150000000, "price": 0.375 }
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "Dates (UTC): 1783684800 = 2026-07-10 12:00. 1784548800 = 2026-07-20 12:00. 1785931200 = 2026-08-05 12:00. 1788436800 = 2026-09-03 12:00. 1790942400 = 2026-10-02 12:00. Month starts: Aug 1785542400, Sep 1788220800, Oct 1790812800, Nov 1793491200.",
+    "0xc01: BUY 1000 sh for $400. REDEEM token-level 1000 sh for $1000: R = 1,000,000,000 - 400,000,000 = 600,000,000. cash_net = 600,000,000. Win, payout_1. gross_cost 400,000,000.",
+    "0xc02: BUY 500 sh of 201 for $300. Settled [0, 1], never redeemed: open_value = val(500,000,000, 0) = 0; unredeemed_pnl = -300,000,000; net_pnl = -300,000,000. cash_net = -300,000,000. Loss, payout_0, flag unredeemed. (I2) -300,000,000 = -300,000,000 + 0.",
+    "0xc03: BUY 2000 sh of 301 for $900. Market-level REDEEM, U = 1,000,000,000: expected val(2,000,000,000, 500,000) = 1,000,000,000 = U, no flag; all held burned; R = 1,000,000,000 - 900,000,000 = 100,000,000. cash_net = 100,000,000. Win, payout_split.",
+    "0xc04: BUY 100 sh for $50, SELL 100 sh for 50,005,000: R = 5,000. cash_net = 5,000. |5,000| < 10,000: breakeven. Exited.",
+    "0xc05: BUY 400 sh of 502 for $200, SELL 400 sh for $150: R = -50,000,000. cash_net = -50,000,000. Loss. Exited.",
+    "0xc06: BUY 100 sh of 601 for $30, open. Price 0.4, age 600 s. open_value = val(100,000,000, 400,000) = 40,000,000; unrealized = 10,000,000; net_pnl = 10,000,000. cash_net = -30,000,000. (I2) 10,000,000 = -30,000,000 + 40,000,000.",
+    "Totals. realized_cash = 600,000,000 + 0 + 100,000,000 + 5,000 - 50,000,000 + 0 = 650,005,000. unredeemed = -300,000,000. realized = 350,005,000.",
+    "unrealized = 10,000,000 (1 open market, none null). trading_pnl = 350,005,000 + 10,000,000 = 360,005,000.",
+    "Income: MAKER_REBATE 2,500,000; YIELD 1,500,000; income = 4,000,000. net_pnl = 364,005,000.",
+    "Funding: one DEPOSIT of 2,000,000,000; net 2,000,000,000.",
+    "(I3) market cash: 600,000,000 - 300,000,000 + 100,000,000 + 5,000 - 50,000,000 - 30,000,000 = 320,005,000. cash_total = 320,005,000 + 0 + 4,000,000 + 2,000,000,000 = 2,324,005,000.",
+    "Win rate. K = the five closed markets. wins = 2 (0xc01, 0xc03); losses = 2 (0xc02, 0xc05); breakeven = 1 (0xc04); n_open = 1 (0xc06). n = 4; rate = 2/4 = 0.5.",
+    "Wilson: z^2 = 3.8414588206941254. 1 + z^2/n = 1.9603647051735313. centre = (0.5 + z^2/8) / 1.9603647051735313 = 0.9801823525867657 / 1.9603647051735313 = 0.5. half = z x sqrt(0.5 x 0.5 / 4 + z^2 / 64) / 1.9603647051735313 = 1.959963984540054 x sqrt(0.0625 + 0.060022794073346) / 1.9603647051735313 = 0.34996101084785. wilson_low = 0.15003898915215; wilson_high = 0.84996101084785.",
+    "Profit factor. gross_win = 600,000,000 + 100,000,000 + 5,000 = 700,005,000 (by sign, so the breakeven's +5,000 is included). gross_loss = 300,000,000 + 50,000,000 = 350,000,000. value = 700,005,000 / 350,000,000 = 2.000014285714286. Check: 700,005,000 - 350,000,000 = 350,005,000 = sum of net_pnl over K.",
+    "ROI on cost. pnl = 350,005,000. cost = 400,000,000 + 300,000,000 + 900,000,000 + 50,000,000 + 200,000,000 = 1,850,000,000. value = 0.189191891891892.",
+    "Peak capital, after each entry of an eligible market (a market with an agree settlement contributes 0 once closed_at <= the entry's ts). seq 2 (t = 1783684800): 400,000,000. seq 3: 700,000,000. seq 5 (t = 1785932000): 0xc01 redeemed -> 0; 0xc02 has closed_at 1785931200 <= t -> 0; total 0. seq 6 (t = 1785934800): 0xc03 900,000,000; total 900,000,000. seq 7: 0. seq 8: 50,000,000. seq 9: 250,000,000. seq 10: 280,000,000. seq 11: 230,000,000. seq 13: 30,000,000. Peak = 900,000,000.",
+    "ROI on peak capital. V = all six markets (every net_pnl is known), so pnl = sum of net_pnl over V = 350,005,000 + 10,000,000 = 360,005,000 and the walk above covers exactly V. value = 360,005,000 / 900,000,000 = 0.400005555555556. n_unvalued = 0.",
+    "ROI on peak risk capital. No market ever holds a full set (only one token per market is held), so F = 0 throughout and risk capital equals capital: peak 900,000,000, same value.",
+    "Settlement breakdown over K. payout_1: 0xc01 (600,000,000; cost 400,000,000; 1 win). payout_0: 0xc02 (-300,000,000; cost 300,000,000; 1 loss). payout_split: 0xc03 (100,000,000; cost 900,000,000; 1 win). exited: 0xc04 and 0xc05 (5,000 - 50,000,000 = -49,995,000; cost 250,000,000; 1 breakeven, 1 loss). payout_mixed and payout_unknown: empty. Sum of net_pnl = 350,005,000; sum of cost = 1,850,000,000.",
+    "Monthly. 0xc01's REDEEM realization (600,000,000) is dated at closed_at 1784548800: 2026-07. 0xc02's unredeemed P&L (-300,000,000) at closed_at 1785931200: 2026-08. 0xc03's REDEEM realization (100,000,000) at closed_at 1788436800: 2026-09. 0xc04's SELL (5,000) at ts 1790942520 and 0xc05's SELL (-50,000,000) at ts 1790946000: 2026-10, total -49,995,000. Income: 2,500,000 at 1785931200 (2026-08); 1,500,000 at 1790944000 (2026-10).",
+    "Monthly check: 600,000,000 - 300,000,000 + 100,000,000 - 49,995,000 = 350,005,000 = realized_pnl. Nothing undated.",
+    "Concentration over K. Positive net_pnl sorted: 600,000,000; 100,000,000; 5,000. top1 = 600,000,000; top5 = top10 = top20 = 700,005,000. top1_share = 600,000,000 / 700,005,000 = 0.857136734737609. The others = 1.",
+    "hhi_cost = (400^2 + 300^2 + 900^2 + 50^2 + 200^2) / 1850^2 (in $ units) = (160,000 + 90,000 + 810,000 + 2,500 + 40,000) / 3,422,500 = 1,102,500 / 3,422,500 = 0.322132943754565.",
+    "Fee estimate: every trade has size x price = cash: 0."
+  ],
+  "expected": {
+    "tokens": {
+      "101": { "shares_micro": 0, "cost_micro": 0, "realized_pnl_micro": 600000000, "unexplained_shares_micro": 0, "unknown_basis_proceeds_micro": 0, "flags": [] },
+      "201": { "shares_micro": 500000000, "cost_micro": 300000000, "realized_pnl_micro": 0, "unexplained_shares_micro": 0, "unknown_basis_proceeds_micro": 0, "flags": [] },
+      "301": { "shares_micro": 0, "cost_micro": 0, "realized_pnl_micro": 100000000, "unexplained_shares_micro": 0, "unknown_basis_proceeds_micro": 0, "flags": [] },
+      "401": { "shares_micro": 0, "cost_micro": 0, "realized_pnl_micro": 5000, "unexplained_shares_micro": 0, "unknown_basis_proceeds_micro": 0, "flags": [] },
+      "502": { "shares_micro": 0, "cost_micro": 0, "realized_pnl_micro": -50000000, "unexplained_shares_micro": 0, "unknown_basis_proceeds_micro": 0, "flags": [] },
+      "601": { "shares_micro": 100000000, "cost_micro": 30000000, "realized_pnl_micro": 0, "unexplained_shares_micro": 0, "unknown_basis_proceeds_micro": 0, "flags": [] }
+    },
+    "markets": {
+      "0xc01": { "cash_net_micro": 600000000, "gross_cost_micro": 400000000, "cost_open_micro": 0, "realized_pnl_micro": 600000000, "unknown_basis_proceeds_micro": 0, "open_value_micro": 0, "open_value_source": "none", "unredeemed_pnl_micro": 0, "unrealized_pnl_micro": 0, "net_pnl_micro": 600000000, "status": "closed", "outcome": "win", "settlement_bucket": "payout_1", "eligible": true, "flags": [] },
+      "0xc02": { "cash_net_micro": -300000000, "gross_cost_micro": 300000000, "cost_open_micro": 300000000, "realized_pnl_micro": 0, "unknown_basis_proceeds_micro": 0, "open_value_micro": 0, "open_value_source": "settlement", "unredeemed_pnl_micro": -300000000, "unrealized_pnl_micro": 0, "net_pnl_micro": -300000000, "status": "closed", "outcome": "loss", "settlement_bucket": "payout_0", "eligible": true, "flags": ["unredeemed"] },
+      "0xc03": { "cash_net_micro": 100000000, "gross_cost_micro": 900000000, "cost_open_micro": 0, "realized_pnl_micro": 100000000, "unknown_basis_proceeds_micro": 0, "open_value_micro": 0, "open_value_source": "none", "unredeemed_pnl_micro": 0, "unrealized_pnl_micro": 0, "net_pnl_micro": 100000000, "status": "closed", "outcome": "win", "settlement_bucket": "payout_split", "eligible": true, "flags": [] },
+      "0xc04": { "cash_net_micro": 5000, "gross_cost_micro": 50000000, "cost_open_micro": 0, "realized_pnl_micro": 5000, "unknown_basis_proceeds_micro": 0, "open_value_micro": 0, "open_value_source": "none", "unredeemed_pnl_micro": 0, "unrealized_pnl_micro": 0, "net_pnl_micro": 5000, "status": "closed", "outcome": "breakeven", "settlement_bucket": "exited", "eligible": true, "flags": [] },
+      "0xc05": { "cash_net_micro": -50000000, "gross_cost_micro": 200000000, "cost_open_micro": 0, "realized_pnl_micro": -50000000, "unknown_basis_proceeds_micro": 0, "open_value_micro": 0, "open_value_source": "none", "unredeemed_pnl_micro": 0, "unrealized_pnl_micro": 0, "net_pnl_micro": -50000000, "status": "closed", "outcome": "loss", "settlement_bucket": "exited", "eligible": true, "flags": [] },
+      "0xc06": { "cash_net_micro": -30000000, "gross_cost_micro": 30000000, "cost_open_micro": 30000000, "realized_pnl_micro": 0, "unknown_basis_proceeds_micro": 0, "open_value_micro": 40000000, "open_value_source": "price", "stale": false, "unredeemed_pnl_micro": 0, "unrealized_pnl_micro": 10000000, "net_pnl_micro": 10000000, "status": "open", "outcome": null, "settlement_bucket": null, "eligible": true, "flags": [] }
+    },
+    "wallet": {
+      "n_markets": 6, "n_eligible": 6, "n_excluded": 0,
+      "excluded_cash_known_micro": null, "excluded_cash_n_null": 0,
+      "realized_cash_pnl_micro": 650005000, "unredeemed_pnl_micro": -300000000, "realized_pnl_micro": 350005000,
+      "unrealized_pnl_micro": 10000000, "unrealized_n": 1, "unrealized_n_null": 0,
+      "unrealized_stale_micro": null, "unrealized_n_stale": 0, "unvalued_cost_micro": null,
+      "trading_pnl_micro": 360005000, "income_micro": 4000000, "net_pnl_micro": 364005000, "net_pnl_complete": true,
+      "fees_estimated_micro": 0, "fees_n_null": 0,
+      "income": {
+        "MAKER_REBATE": { "micro": 2500000, "n": 1, "n_null": 0 },
+        "YIELD": { "micro": 1500000, "n": 1, "n_null": 0 }
+      },
+      "funding": { "deposits_micro": 2000000000, "withdrawals_micro": null, "tips_in_micro": null, "tips_out_micro": null, "net_micro": 2000000000, "n_null": 0 },
+      "win_rate": { "wins": 2, "losses": 2, "breakeven": 1, "n_excluded": 0, "n_open": 1, "n_payout_unknown": 0, "rate": 0.5, "wilson_low": 0.15003898915215, "wilson_high": 0.84996101084785 },
+      "profit_factor": { "gross_win_micro": 700005000, "gross_loss_micro": 350000000, "value": 2.000014285714286, "reason": null },
+      "roi": {
+        "on_cost": { "pnl_micro": 350005000, "cost_micro": 1850000000, "value": 0.189191891891892 },
+        "on_peak_capital": { "pnl_micro": 360005000, "peak_micro": 900000000, "value": 0.400005555555556 },
+        "on_peak_risk_capital": { "pnl_micro": 360005000, "peak_micro": 900000000, "value": 0.400005555555556 },
+        "n_unvalued": 0, "unvalued_cost_micro": null
+      },
+      "settlement_breakdown": {
+        "payout_1": { "n": 1, "net_pnl_micro": 600000000, "gross_cost_micro": 400000000, "wins": 1, "losses": 0, "breakeven": 0 },
+        "payout_0": { "n": 1, "net_pnl_micro": -300000000, "gross_cost_micro": 300000000, "wins": 0, "losses": 1, "breakeven": 0 },
+        "payout_split": { "n": 1, "net_pnl_micro": 100000000, "gross_cost_micro": 900000000, "wins": 1, "losses": 0, "breakeven": 0 },
+        "payout_mixed": { "n": 0, "net_pnl_micro": null, "gross_cost_micro": null, "wins": 0, "losses": 0, "breakeven": 0 },
+        "exited": { "n": 2, "net_pnl_micro": -49995000, "gross_cost_micro": 250000000, "wins": 0, "losses": 1, "breakeven": 1 },
+        "payout_unknown": { "n": 0, "net_pnl_micro": null, "gross_cost_micro": null, "wins": 0, "losses": 0, "breakeven": 0 }
+      },
+      "monthly": [
+        { "month": "2026-07", "realized_pnl_micro": 600000000, "income_micro": null },
+        { "month": "2026-08", "realized_pnl_micro": -300000000, "income_micro": 2500000 },
+        { "month": "2026-09", "realized_pnl_micro": 100000000, "income_micro": null },
+        { "month": "2026-10", "realized_pnl_micro": -49995000, "income_micro": 1500000 }
+      ],
+      "monthly_undated_pnl_micro": null,
+      "concentration": {
+        "top1_pnl_micro": 600000000, "top5_pnl_micro": 700005000, "top10_pnl_micro": 700005000, "top20_pnl_micro": 700005000,
+        "top1_share": 0.857136734737609, "top5_share": 1, "top10_share": 1, "top20_share": 1,
+        "hhi_cost": 0.322132943754565
+      },
+      "grade_cap": null
+    },
+    "identity": { "holds": true, "cash_total_micro": 2324005000 }
+  }
+}

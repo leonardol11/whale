@@ -1,0 +1,53 @@
+{
+  "name": "85_market_level_redeem_zero_size",
+  "description": "A market-level REDEEM of a worthless position: size 0 and cash 0 on the row, 100 shares burned. It is a realization of -30 and an event, although the row's size is 0.",
+  "covers": [
+    "spec §5.5.2 dated realization events",
+    "kills: skipping REDEEM rows whose size is 0",
+    "kills: dating the loss at the click",
+    "kills: ending the holding at the click"
+  ],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "markets": [
+      {"condition_id": "0xc01", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"0\", \"1\"]", "fetched_at": 1796125800}
+    ],
+    "outcome_tokens": [
+      {"token_id": "011", "condition_id": "0xc01", "outcome_index": 0},
+      {"token_id": "012", "condition_id": "0xc01", "outcome_index": 1}
+    ],
+    "settlements": [
+      {"condition_id": "0xc01", "status": "agree", "kind": "binary", "payouts_json": "[\"0\", \"1\"]", "tokens_payouts_json": "[0, 1000000]", "closed_at": 1788307200}
+    ],
+    "activity": [
+      {"seq": 1, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 30000000, "price": 0.3},
+      {"seq": 2, "ts": 1791676800, "type": "REDEEM", "side": null, "condition_id": "0xc01", "token_id": null, "outcome_index": 999, "size_micro": 0, "usdc_size_micro": 0, "price": 0}
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "The row burns all 100 shares held (spec §2.3 rule 3; size is not read) for 0: realized -30, cost disposed of 30, dated at closed_at 2026-09-02. Holding 86,400 s. Only the token that was held has a ledger entry: units.token counts 1 (a loss), not a second breakeven."
+  ],
+  "expected": {
+    "analytics": {
+      "persistence": {
+        "months": [
+          {
+            "month": "2026-09",
+            "realized_pnl_micro": -30000000,
+            "disposed_cost_micro": 30000000,
+            "roi": null,
+            "roi_reason": "insufficient_sample",
+            "n_events": 1,
+            "n_event_groups": 1
+          }
+        ]
+      },
+      "holding": {"n": 1, "median_s": 86400, "n_settlement": 1},
+      "units": {"token": {"n": 1, "wins": 0, "losses": 1, "breakeven": 0, "rate": 0.0, "n_decided": 1, "rate_sample_below_min": true}},
+      "drawdown": {"realized": {"n_points": 1, "max_drawdown_micro": 30000000, "peak_micro": 0, "peak_ts": null, "trough_ts": 1788307200}}
+    }
+  }
+}

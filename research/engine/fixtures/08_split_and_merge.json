@@ -1,0 +1,73 @@
+{
+  "name": "08_split_and_merge",
+  "description": "Two markets. 0xc01: split 100 sets, merge 60; the 40 sets left are worth exactly $40 with no price (the market has none and its metadata is old). 0xc02: the same, then 10 shares of one leg sold, leaving 30 full sets plus 10 shares valued at a price.",
+  "covers": ["plan §14: split and merge", "spec §3.3", "spec §3.5 full sets at $1"],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "markets": [
+      { "condition_id": "0xc01", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1790000000 },
+      { "condition_id": "0xc02", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": "[\"0.72\",\"0.28\"]", "fetched_at": 1796125800 }
+    ],
+    "outcome_tokens": [
+      { "token_id": "101", "condition_id": "0xc01", "outcome_index": 0 },
+      { "token_id": "102", "condition_id": "0xc01", "outcome_index": 1 },
+      { "token_id": "201", "condition_id": "0xc02", "outcome_index": 0 },
+      { "token_id": "202", "condition_id": "0xc02", "outcome_index": 1 }
+    ],
+    "settlements": [],
+    "activity": [
+      { "seq": 1, "ts": 1790942400, "type": "SPLIT", "side": null, "condition_id": "0xc01", "token_id": null, "outcome_index": 999, "size_micro": 100000000, "usdc_size_micro": 100000000, "price": 0.5 },
+      { "seq": 2, "ts": 1790946000, "type": "MERGE", "side": null, "condition_id": "0xc01", "token_id": null, "outcome_index": 999, "size_micro": 60000000, "usdc_size_micro": 60000000, "price": 0 },
+      { "seq": 3, "ts": 1790949600, "type": "SPLIT", "side": null, "condition_id": "0xc02", "token_id": null, "outcome_index": 999, "size_micro": 100000000, "usdc_size_micro": 100000000, "price": 0.5 },
+      { "seq": 4, "ts": 1790953200, "type": "MERGE", "side": null, "condition_id": "0xc02", "token_id": null, "outcome_index": 999, "size_micro": 60000000, "usdc_size_micro": 60000000, "price": 0 },
+      { "seq": 5, "ts": 1790956800, "type": "TRADE", "side": "SELL", "condition_id": "0xc02", "token_id": "202", "outcome_index": 1, "size_micro": 10000000, "usdc_size_micro": 3000000, "price": 0.3 }
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "0xc01 seq 1 SPLIT 100 sets for $100: tokens 101 and 102 each S = 100,000,000, C = 50,000,000.",
+    "0xc01 seq 2 MERGE 60 sets for $60: proceeds per token = floor(60,000,000 / 2) = 30,000,000, r = 0. Each token: covered = 60,000,000 < S; cost_out = floor(50,000,000 x 60,000,000 / 100,000,000) = 30,000,000 (exact). R = 30,000,000 - 30,000,000 = 0. S = 40,000,000; C = 20,000,000.",
+    "0xc01 open value: F = min(40,000,000, 40,000,000) = 40,000,000 full sets = 40,000,000 micro-USD. No remainder, so no price is needed: source full_set, not stale, although outcome_prices_json is NULL and fetched_at is 70 days old.",
+    "0xc01: cost_open = 40,000,000; unrealized = 0; net_pnl = 0. cash_net = -100,000,000 + 60,000,000 = -40,000,000. (I1) -40,000,000 + 40,000,000 = 0 + 0. (I2) 0 = -40,000,000 + 40,000,000.",
+    "0xc02 seq 3 and 4: as above. Tokens 201 and 202 each S = 40,000,000, C = 20,000,000, R = 0.",
+    "0xc02 seq 5 SELL 10 sh of 202 for $3: covered = 10,000,000 < S; cost_out = floor(20,000,000 x 10,000,000 / 40,000,000) = 5,000,000 (exact). R202 = 3,000,000 - 5,000,000 = -2,000,000. S202 = 30,000,000; C202 = 15,000,000.",
+    "0xc02 open value: F = min(40,000,000, 30,000,000) = 30,000,000 -> 30,000,000 micro-USD. Remainder: 10,000,000 sh of 201 at 0.72: val(10,000,000, 720,000) = 7,200,000. open_value = 37,200,000, source full_set+price, price age 600 s: fresh.",
+    "0xc02: cost_open = 20,000,000 + 15,000,000 = 35,000,000. unrealized = 37,200,000 - 35,000,000 = 2,200,000. net_pnl = -2,000,000 + 2,200,000 = 200,000.",
+    "0xc02: cash_net = -100,000,000 + 60,000,000 + 3,000,000 = -37,000,000. (I1) -37,000,000 + 35,000,000 = -2,000,000 + 0. (I2) 200,000 = -37,000,000 + 37,200,000.",
+    "Wallet: realized_cash = 0 - 2,000,000 = -2,000,000. unrealized = 0 + 2,200,000 = 2,200,000 over 2 open markets, none null. trading = 200,000. cash_total = -40,000,000 - 37,000,000 = -77,000,000."
+  ],
+  "expected": {
+    "tokens": {
+      "101": { "shares_micro": 40000000, "cost_micro": 20000000, "realized_pnl_micro": 0, "unexplained_shares_micro": 0, "unknown_basis_proceeds_micro": 0, "flags": ["basis_allocated"] },
+      "102": { "shares_micro": 40000000, "cost_micro": 20000000, "realized_pnl_micro": 0, "unexplained_shares_micro": 0, "unknown_basis_proceeds_micro": 0, "flags": ["basis_allocated"] },
+      "201": { "shares_micro": 40000000, "cost_micro": 20000000, "realized_pnl_micro": 0, "unexplained_shares_micro": 0, "unknown_basis_proceeds_micro": 0, "flags": ["basis_allocated"] },
+      "202": { "shares_micro": 30000000, "cost_micro": 15000000, "realized_pnl_micro": -2000000, "unexplained_shares_micro": 0, "unknown_basis_proceeds_micro": 0, "flags": ["basis_allocated"] }
+    },
+    "markets": {
+      "0xc01": {
+        "cash_net_micro": -40000000, "gross_cost_micro": 100000000, "cost_open_micro": 40000000,
+        "realized_pnl_micro": 0, "unknown_basis_proceeds_micro": 0,
+        "open_value_micro": 40000000, "open_value_source": "full_set", "open_value_reason": null, "stale": false, "full_set_value_micro": 40000000,
+        "unredeemed_pnl_micro": 0, "unrealized_pnl_micro": 0, "net_pnl_micro": 0,
+        "status": "open", "outcome": null, "settlement_bucket": null, "eligible": true, "flags": ["basis_allocated"]
+      },
+      "0xc02": {
+        "cash_net_micro": -37000000, "gross_cost_micro": 100000000, "cost_open_micro": 35000000,
+        "realized_pnl_micro": -2000000, "unknown_basis_proceeds_micro": 0,
+        "open_value_micro": 37200000, "open_value_source": "full_set+price", "open_value_reason": null, "stale": false, "full_set_value_micro": 30000000,
+        "unredeemed_pnl_micro": 0, "unrealized_pnl_micro": 2200000, "net_pnl_micro": 200000,
+        "status": "open", "outcome": null, "settlement_bucket": null, "eligible": true, "flags": ["basis_allocated"]
+      }
+    },
+    "wallet": {
+      "n_markets": 2, "n_eligible": 2, "n_excluded": 0,
+      "realized_cash_pnl_micro": -2000000, "unredeemed_pnl_micro": 0, "realized_pnl_micro": -2000000,
+      "unrealized_pnl_micro": 2200000, "unrealized_n": 2, "unrealized_n_null": 0, "unrealized_n_stale": 0,
+      "trading_pnl_micro": 200000, "income_micro": null, "net_pnl_micro": 200000, "net_pnl_complete": true,
+      "grade_cap": null
+    },
+    "identity": { "holds": true, "cash_total_micro": -77000000 }
+  }
+}

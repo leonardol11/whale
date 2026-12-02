@@ -1,0 +1,82 @@
+{
+  "name": "39_breakeven_boundaries",
+  "description": "Four round trips whose net P&L sits exactly on and one micro-dollar inside the one-cent boundary: +10,000 is a win, +9,999 a breakeven, -9,999 a breakeven, -10,000 a loss. The boundary is inclusive (>= and <=).",
+  "covers": ["spec §4.1 outcome", "spec §5.4 inclusive boundary", "Auditor defect 1: > / < instead of >= / <="],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "markets": [
+      { "condition_id": "0xc01", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": "[\"0.5\",\"0.5\"]", "fetched_at": 1796125800 },
+      { "condition_id": "0xc02", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": "[\"0.5\",\"0.5\"]", "fetched_at": 1796125800 },
+      { "condition_id": "0xc03", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": "[\"0.5\",\"0.5\"]", "fetched_at": 1796125800 },
+      { "condition_id": "0xc04", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": "[\"0.5\",\"0.5\"]", "fetched_at": 1796125800 }
+    ],
+    "outcome_tokens": [
+      { "token_id": "101", "condition_id": "0xc01", "outcome_index": 0 },
+      { "token_id": "102", "condition_id": "0xc01", "outcome_index": 1 },
+      { "token_id": "201", "condition_id": "0xc02", "outcome_index": 0 },
+      { "token_id": "202", "condition_id": "0xc02", "outcome_index": 1 },
+      { "token_id": "301", "condition_id": "0xc03", "outcome_index": 0 },
+      { "token_id": "302", "condition_id": "0xc03", "outcome_index": 1 },
+      { "token_id": "401", "condition_id": "0xc04", "outcome_index": 0 },
+      { "token_id": "402", "condition_id": "0xc04", "outcome_index": 1 }
+    ],
+    "settlements": [],
+    "activity": [
+      { "seq": 1, "ts": 1790942400, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "101", "outcome_index": 0, "size_micro": 1000000, "usdc_size_micro": 500000, "price": 0.5 },
+      { "seq": 2, "ts": 1790942460, "type": "TRADE", "side": "SELL", "condition_id": "0xc01", "token_id": "101", "outcome_index": 0, "size_micro": 1000000, "usdc_size_micro": 510000, "price": 0.51 },
+      { "seq": 3, "ts": 1790942520, "type": "TRADE", "side": "BUY", "condition_id": "0xc02", "token_id": "201", "outcome_index": 0, "size_micro": 1000000, "usdc_size_micro": 500000, "price": 0.5 },
+      { "seq": 4, "ts": 1790942580, "type": "TRADE", "side": "SELL", "condition_id": "0xc02", "token_id": "201", "outcome_index": 0, "size_micro": 1000000, "usdc_size_micro": 490000, "price": 0.49 },
+      { "seq": 5, "ts": 1790942640, "type": "TRADE", "side": "BUY", "condition_id": "0xc03", "token_id": "301", "outcome_index": 0, "size_micro": 1000000, "usdc_size_micro": 500000, "price": 0.5 },
+      { "seq": 6, "ts": 1790942700, "type": "TRADE", "side": "SELL", "condition_id": "0xc03", "token_id": "301", "outcome_index": 0, "size_micro": 1000000, "usdc_size_micro": 509999, "price": 0.509999 },
+      { "seq": 7, "ts": 1790942760, "type": "TRADE", "side": "BUY", "condition_id": "0xc04", "token_id": "401", "outcome_index": 0, "size_micro": 1000000, "usdc_size_micro": 500000, "price": 0.5 },
+      { "seq": 8, "ts": 1790942820, "type": "TRADE", "side": "SELL", "condition_id": "0xc04", "token_id": "401", "outcome_index": 0, "size_micro": 1000000, "usdc_size_micro": 490001, "price": 0.490001 }
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "Each market: BUY 1 sh for 500,000, then SELL 1 sh; cost_out = 500,000; flat; closed; exited.",
+    "0xc01: R = 510,000 - 500,000 = 10,000. 10,000 >= 10,000: win.",
+    "0xc02: R = 490,000 - 500,000 = -10,000. -10,000 <= -10,000: loss.",
+    "0xc03: R = 509,999 - 500,000 = 9,999. Neither >= 10,000 nor <= -10,000: breakeven.",
+    "0xc04: R = 490,001 - 500,000 = -9,999: breakeven.",
+    "Win rate: wins 1, losses 1, breakeven 2. n = 2, rate = 0.5. Wilson for 1 of 2: low 0.09453120573423, high 0.90546879426577 (derivation in w3_exclusions_wallet).",
+    "Profit factor by sign: gross_win = 10,000 + 9,999 = 19,999; gross_loss = 10,000 + 9,999 = 19,999; value = 1.",
+    "realized = 10,000 - 10,000 + 9,999 - 9,999 = 0: a real zero, the sum of four markets. cash_total = 0.",
+    "Bucket exited: n 4, net_pnl 0, gross_cost 2,000,000, 1 win, 1 loss, 2 breakeven. ROI on cost = 0 / 2,000,000 = 0."
+  ],
+  "expected": {
+    "tokens": {
+      "101": { "shares_micro": 0, "cost_micro": 0, "realized_pnl_micro": 10000, "unexplained_shares_micro": 0, "unknown_basis_proceeds_micro": 0, "flags": [] },
+      "201": { "shares_micro": 0, "cost_micro": 0, "realized_pnl_micro": -10000, "unexplained_shares_micro": 0, "unknown_basis_proceeds_micro": 0, "flags": [] },
+      "301": { "shares_micro": 0, "cost_micro": 0, "realized_pnl_micro": 9999, "unexplained_shares_micro": 0, "unknown_basis_proceeds_micro": 0, "flags": [] },
+      "401": { "shares_micro": 0, "cost_micro": 0, "realized_pnl_micro": -9999, "unexplained_shares_micro": 0, "unknown_basis_proceeds_micro": 0, "flags": [] }
+    },
+    "markets": {
+      "0xc01": { "cash_net_micro": 10000, "gross_cost_micro": 500000, "cost_open_micro": 0, "realized_pnl_micro": 10000, "unknown_basis_proceeds_micro": 0, "open_value_micro": 0, "unredeemed_pnl_micro": 0, "unrealized_pnl_micro": 0, "net_pnl_micro": 10000, "status": "closed", "outcome": "win", "settlement_bucket": "exited", "eligible": true, "flags": [] },
+      "0xc02": { "cash_net_micro": -10000, "gross_cost_micro": 500000, "cost_open_micro": 0, "realized_pnl_micro": -10000, "unknown_basis_proceeds_micro": 0, "open_value_micro": 0, "unredeemed_pnl_micro": 0, "unrealized_pnl_micro": 0, "net_pnl_micro": -10000, "status": "closed", "outcome": "loss", "settlement_bucket": "exited", "eligible": true, "flags": [] },
+      "0xc03": { "cash_net_micro": 9999, "gross_cost_micro": 500000, "cost_open_micro": 0, "realized_pnl_micro": 9999, "unknown_basis_proceeds_micro": 0, "open_value_micro": 0, "unredeemed_pnl_micro": 0, "unrealized_pnl_micro": 0, "net_pnl_micro": 9999, "status": "closed", "outcome": "breakeven", "settlement_bucket": "exited", "eligible": true, "flags": [] },
+      "0xc04": { "cash_net_micro": -9999, "gross_cost_micro": 500000, "cost_open_micro": 0, "realized_pnl_micro": -9999, "unknown_basis_proceeds_micro": 0, "open_value_micro": 0, "unredeemed_pnl_micro": 0, "unrealized_pnl_micro": 0, "net_pnl_micro": -9999, "status": "closed", "outcome": "breakeven", "settlement_bucket": "exited", "eligible": true, "flags": [] }
+    },
+    "wallet": {
+      "n_markets": 4, "n_eligible": 4, "n_excluded": 0,
+      "realized_cash_pnl_micro": 0, "unredeemed_pnl_micro": 0, "realized_pnl_micro": 0,
+      "unrealized_pnl_micro": null, "unrealized_n": 0, "unrealized_n_null": 0,
+      "trading_pnl_micro": 0, "income_micro": null, "net_pnl_micro": 0, "net_pnl_complete": true,
+      "win_rate": { "wins": 1, "losses": 1, "breakeven": 2, "n_excluded": 0, "n_open": 0, "n_payout_unknown": 0, "rate": 0.5, "wilson_low": 0.09453120573423, "wilson_high": 0.90546879426577 },
+      "profit_factor": { "gross_win_micro": 19999, "gross_loss_micro": 19999, "value": 1, "reason": null },
+      "roi": { "on_cost": { "pnl_micro": 0, "cost_micro": 2000000, "value": 0 } },
+      "settlement_breakdown": {
+        "payout_1": { "n": 0, "net_pnl_micro": null, "gross_cost_micro": null, "wins": 0, "losses": 0, "breakeven": 0 },
+        "payout_0": { "n": 0, "net_pnl_micro": null, "gross_cost_micro": null, "wins": 0, "losses": 0, "breakeven": 0 },
+        "payout_split": { "n": 0, "net_pnl_micro": null, "gross_cost_micro": null, "wins": 0, "losses": 0, "breakeven": 0 },
+        "payout_mixed": { "n": 0, "net_pnl_micro": null, "gross_cost_micro": null, "wins": 0, "losses": 0, "breakeven": 0 },
+        "exited": { "n": 4, "net_pnl_micro": 0, "gross_cost_micro": 2000000, "wins": 1, "losses": 1, "breakeven": 2 },
+        "payout_unknown": { "n": 0, "net_pnl_micro": null, "gross_cost_micro": null, "wins": 0, "losses": 0, "breakeven": 0 }
+      },
+      "grade_cap": null
+    },
+    "identity": { "holds": true, "cash_total_micro": 0, "n_rows": 8, "n_rows_applied": 8, "n_rows_unmapped": 0 }
+  }
+}

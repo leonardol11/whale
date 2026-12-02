@@ -1,0 +1,50 @@
+{
+  "name": "38_p_cov_floor",
+  "description": "A sell of 3 shares against a balance of 2, where the covered share of the proceeds is not a whole number of micro-dollars. p_cov is floored; the uncovered part takes the remainder. Rounding p_cov to nearest gives a different realized P&L and a different unknown-basis amount.",
+  "covers": ["spec §3.2 floor in p_cov", "Auditor defect 1: p_cov rounded instead of floored"],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "markets": [
+      { "condition_id": "0xc01", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": "[\"0.33\",\"0.67\"]", "fetched_at": 1796125800 }
+    ],
+    "outcome_tokens": [
+      { "token_id": "101", "condition_id": "0xc01", "outcome_index": 0 },
+      { "token_id": "102", "condition_id": "0xc01", "outcome_index": 1 }
+    ],
+    "settlements": [],
+    "activity": [
+      { "seq": 1, "ts": 1790942400, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "101", "outcome_index": 0, "size_micro": 2000000, "usdc_size_micro": 600000, "price": 0.3 },
+      { "seq": 2, "ts": 1790946000, "type": "TRADE", "side": "SELL", "condition_id": "0xc01", "token_id": "101", "outcome_index": 0, "size_micro": 3000000, "usdc_size_micro": 1000000, "price": 0.3333333333 }
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "seq 1 BUY 2 sh for 600,000: S = 2,000,000; C = 600,000.",
+    "seq 2 SELL q = 3,000,000 for p = 1,000,000. covered = 2,000,000; uncovered = 1,000,000.",
+    "p_cov = floor(1,000,000 x 2,000,000 / 3,000,000). 2,000,000,000,000 = 3,000,000 x 666,666 + 2,000,000, so p_cov = 666,666 (round to nearest would give 666,667).",
+    "P = 1,000,000 - 666,666 = 333,334. X = 1,000,000. Flag unexplained_inventory.",
+    "cost_out = floor(600,000 x 2,000,000 / 2,000,000) = 600,000. R = 666,666 - 600,000 = 66,666. C = 0; S = 0.",
+    "Market: cash_net = -600,000 + 1,000,000 = 400,000. (I1) 400,000 + 0 = 66,666 + 333,334 + 0. Ineligible: net_pnl null. Flat: status closed.",
+    "Wallet: the only market is excluded, so every P&L aggregate has no input and is null (not 0). excluded_cash_known = 400,000."
+  ],
+  "expected": {
+    "tokens": {
+      "101": { "shares_micro": 0, "cost_micro": 0, "realized_pnl_micro": 66666, "unexplained_shares_micro": 1000000, "unknown_basis_proceeds_micro": 333334, "flags": ["unexplained_inventory"] }
+    },
+    "markets": {
+      "0xc01": { "cash_net_micro": 400000, "gross_cost_micro": 600000, "cost_open_micro": 0, "realized_pnl_micro": 66666, "unknown_basis_proceeds_micro": 333334, "unallocated_cash_micro": 0, "open_value_micro": 0, "open_value_source": "none", "unredeemed_pnl_micro": 0, "unrealized_pnl_micro": 0, "net_pnl_micro": null, "status": "closed", "outcome": null, "settlement_bucket": null, "eligible": false, "flags": ["unexplained_inventory"], "episodes": null }
+    },
+    "wallet": {
+      "n_markets": 1, "n_eligible": 0, "n_excluded": 1,
+      "excluded_cash_known_micro": 400000, "excluded_cash_n_null": 0,
+      "realized_cash_pnl_micro": null, "unredeemed_pnl_micro": null, "realized_pnl_micro": null,
+      "unrealized_pnl_micro": null, "unrealized_n": 0, "unrealized_n_null": 0,
+      "trading_pnl_micro": null, "income_micro": null, "net_pnl_micro": null, "net_pnl_complete": false,
+      "win_rate": { "wins": 0, "losses": 0, "breakeven": 0, "n_excluded": 1, "rate": null },
+      "grade_cap": "C"
+    },
+    "identity": { "holds": true, "cash_total_micro": 400000, "n_rows": 2, "n_rows_applied": 2, "n_rows_unmapped": 0 }
+  }
+}

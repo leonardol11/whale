@@ -1,0 +1,196 @@
+{
+  "name": "c2_null_wallet",
+  "description": "An ordinary wallet with none of the patterns: every detector returns zero hits with null amounts, and the default parameters and the default category map are in force.",
+  "covers": [
+    "spec §5.5.10: every detector returns zero hits on a wallet without the pattern",
+    "spec §5.5.1 defaults",
+    "kills: zero amounts for no hits (they must be null)",
+    "kills: any detector that fires on mid-price, one-sided, early trading",
+    "kills: changed default parameters"
+  ],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "markets": [
+      {"condition_id": "0xc01", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"1\", \"0\"]", "fetched_at": 1796125800, "tags_json": "[{\"id\": \"0\", \"label\": \"crypto\", \"slug\": \"crypto\"}]", "event_id": "A"},
+      {"condition_id": "0xc02", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"0\", \"1\"]", "fetched_at": 1796125800, "tags_json": "[{\"id\": \"0\", \"label\": \"politics\", \"slug\": \"politics\"}]", "event_id": "B"},
+      {"condition_id": "0xc03", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800, "tags_json": "[{\"id\": \"0\", \"label\": \"weather\", \"slug\": \"weather\"}]", "event_id": "C"},
+      {"condition_id": "0xc04", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"0.5\", \"0.5\"]", "fetched_at": 1796125800, "tags_json": "[{\"id\": \"0\", \"label\": \"tech\", \"slug\": \"tech\"}]", "event_id": "D"}
+    ],
+    "outcome_tokens": [
+      {"token_id": "011", "condition_id": "0xc01", "outcome_index": 0},
+      {"token_id": "012", "condition_id": "0xc01", "outcome_index": 1},
+      {"token_id": "021", "condition_id": "0xc02", "outcome_index": 0},
+      {"token_id": "022", "condition_id": "0xc02", "outcome_index": 1},
+      {"token_id": "031", "condition_id": "0xc03", "outcome_index": 0},
+      {"token_id": "032", "condition_id": "0xc03", "outcome_index": 1},
+      {"token_id": "041", "condition_id": "0xc04", "outcome_index": 0},
+      {"token_id": "042", "condition_id": "0xc04", "outcome_index": 1}
+    ],
+    "settlements": [
+      {"condition_id": "0xc01", "status": "agree", "kind": "binary", "payouts_json": "[\"1\", \"0\"]", "tokens_payouts_json": "[1000000, 0]", "closed_at": 1789084800},
+      {"condition_id": "0xc02", "status": "agree", "kind": "binary", "payouts_json": "[\"0\", \"1\"]", "tokens_payouts_json": "[0, 1000000]", "closed_at": 1789084800},
+      {"condition_id": "0xc04", "status": "agree", "kind": "split", "payouts_json": "[\"0.5\", \"0.5\"]", "tokens_payouts_json": "[500000, 500000]", "closed_at": 1789084800}
+    ],
+    "activity": [
+      {"seq": 1, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 60000000, "price": 0.6},
+      {"seq": 2, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc02", "token_id": "021", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 55000000, "price": 0.55},
+      {"seq": 3, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc03", "token_id": "031", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 50000000, "price": 0.5},
+      {"seq": 4, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc04", "token_id": "041", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 52000000, "price": 0.52},
+      {"seq": 5, "ts": 1788307200, "type": "TRADE", "side": "SELL", "condition_id": "0xc03", "token_id": "031", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 53000000, "price": 0.53},
+      {"seq": 6, "ts": 1789171200, "type": "REDEEM", "side": null, "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 100000000, "price": 0},
+      {"seq": 7, "ts": 1789171200, "type": "REDEEM", "side": null, "condition_id": "0xc04", "token_id": "041", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 50000000, "price": 0}
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "01 +40; 02 unredeemed -55; 03 +3; 04 bought above the split payout (52 > 50): -2. Eligible 4; cost 60 + 55 + 50 + 52 = 217. Entries 0.50 to 0.60, one outcome each, ten days before the close; no split row. 03 was sold in a market that has not settled: its close and payout are unknown, so it is not evaluable (1) for sub-payout, late entry and late sub-payout rows.",
+    "Curve: +3 at T0 + 1 d; at T0 + 10 d 40 - 55 - 2 = -17 in one point: -14. Fall 3 - (-14) = 17."
+  ],
+  "expected": {
+    "analytics": {
+      "params": {
+        "near_resolution_price_micro": 950000,
+        "late_entry_window_s": 3600,
+        "late_sub_payout_window_s": 3600,
+        "min_event_groups": 30,
+        "min_event_groups_per_half": 15,
+        "min_event_groups_per_period": 5,
+        "min_months": 3,
+        "min_rolling_span_days": 60,
+        "min_decided_event_groups": 30,
+        "min_trading_months": 3,
+        "max_empty_windows_pct": 50,
+        "entry_bucket_edges_micro": [0, 10000, 50000, 100000, 200000, 300000, 400000, 450000, 500000, 550000, 600000, 700000, 800000, 900000, 950000, 990000]
+      },
+      "category_map_version": "2026-12-01.1",
+      "detectors": {
+        "near_resolution_buying": {
+          "n_hits": 0,
+          "hits": [],
+          "cost_micro": null,
+          "net_pnl_micro": null,
+          "n_pnl_null": 0,
+          "n_eligible": 4,
+          "n_not_evaluable": 0,
+          "n_evaluable": 4,
+          "cost_basis": "gross_cost_turnover_not_cash_used",
+          "evaluable_gross_cost_micro": 217000000,
+          "share_of_markets": 0.0,
+          "share_of_cost": null,
+          "evaluable_gross_cost_ex_parking_micro": 217000000,
+          "share_of_cost_ex_parking": null
+        },
+        "sub_payout_split_buying": {
+          "n_hits": 0,
+          "hits": [],
+          "cost_micro": null,
+          "net_pnl_micro": null,
+          "n_pnl_null": 0,
+          "n_eligible": 4,
+          "n_not_evaluable": 1,
+          "n_evaluable": 3,
+          "cost_basis": "gross_cost_turnover_not_cash_used",
+          "evaluable_gross_cost_micro": 167000000,
+          "share_of_markets": 0.0,
+          "share_of_cost": null,
+          "evaluable_gross_cost_ex_parking_micro": 167000000,
+          "share_of_cost_ex_parking": null,
+          "buy_cash_micro": null,
+          "buy_payout_value_micro": null,
+          "n_hits_with_sells": 0,
+          "buy_cash_with_sells_micro": null,
+          "buy_payout_value_with_sells_micro": null
+        },
+        "sets_bought_below_one": {
+          "n_hits": 0,
+          "hits": [],
+          "cost_micro": null,
+          "net_pnl_micro": null,
+          "n_pnl_null": 0,
+          "n_eligible": 4,
+          "n_not_evaluable": 0,
+          "n_evaluable": 4,
+          "cost_basis": "gross_cost_turnover_not_cash_used",
+          "evaluable_gross_cost_micro": 217000000,
+          "share_of_markets": 0.0,
+          "share_of_cost": null,
+          "evaluable_gross_cost_ex_parking_micro": 217000000,
+          "share_of_cost_ex_parking": null
+        },
+        "full_set_parking": {
+          "n_hits": 0,
+          "hits": [],
+          "cost_micro": null,
+          "net_pnl_micro": null,
+          "n_pnl_null": 0,
+          "n_eligible": 4,
+          "n_not_evaluable": 0,
+          "n_evaluable": 4,
+          "cost_basis": "gross_cost_turnover_not_cash_used",
+          "evaluable_gross_cost_micro": 217000000,
+          "share_of_markets": 0.0,
+          "share_of_cost": null,
+          "evaluable_gross_cost_ex_parking_micro": 217000000,
+          "share_of_cost_ex_parking": null,
+          "split_cash_micro": null
+        },
+        "late_entry": {
+          "n_hits": 0,
+          "hits": [],
+          "cost_micro": null,
+          "net_pnl_micro": null,
+          "n_pnl_null": 0,
+          "n_eligible": 4,
+          "n_not_evaluable": 1,
+          "n_evaluable": 3,
+          "cost_basis": "gross_cost_turnover_not_cash_used",
+          "evaluable_gross_cost_micro": 167000000,
+          "share_of_markets": 0.0,
+          "share_of_cost": null,
+          "evaluable_gross_cost_ex_parking_micro": 167000000,
+          "share_of_cost_ex_parking": null,
+          "provisional": true,
+          "window_s": 3600
+        }
+      },
+      "observations": {
+        "set_purchases": {
+          "n_markets": 0,
+          "markets": [],
+          "sets_counted_micro": null,
+          "sets_cost_dearest_lots_micro": null,
+          "set_margin_dearest_lots_micro": null,
+          "gross_cost_micro": null,
+          "net_pnl_micro": null,
+          "n_pnl_null": 0
+        },
+        "neg_risk_sets": {
+          "status": "not_computed",
+          "n_neg_risk_markets": 0,
+          "n_neg_risk_markets_excluded": 0,
+          "n_excluded_by_conversion": 0,
+          "n_neg_risk_events": 0,
+          "n_without_neg_risk_market_id": 0
+        },
+        "late_sub_payout_buys": {
+          "n_rows": 0,
+          "n_rows_after_close": 0,
+          "n_markets": 0,
+          "markets": [],
+          "cost_micro": null,
+          "payout_value_micro": null,
+          "payout_minus_cost_micro": null,
+          "lead_time_s": {"n": 0, "min": null, "p25": null, "median": null, "p75": null, "max": null},
+          "buy_cash_micro": 217000000,
+          "share_of_buy_cash": null,
+          "n_not_evaluable": 1
+        }
+      },
+      "drawdown": {
+        "realized": {"n_points": 2, "final_micro": -14000000, "max_drawdown_micro": 17000000, "peak_micro": 3000000, "peak_ts": 1788307200, "trough_ts": 1789084800}
+      }
+    }
+  }
+}

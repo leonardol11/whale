@@ -1,0 +1,59 @@
+{
+  "name": "23_canceled_even_split",
+  "description": "A canceled market: both outcomes were held and each share is paid $0.50. A canceled market cannot be told from any other even split by its payout (D-23), so it is an ordinary payout_split. Win or loss is decided by the P&L: here $105 was paid for 100 pairs that return $100.",
+  "covers": ["plan §14: canceled market / even split", "spec §4.1 bucket payout_split"],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "markets": [
+      { "condition_id": "0xc01", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"0.5\",\"0.5\"]", "fetched_at": 1796125800 }
+    ],
+    "outcome_tokens": [
+      { "token_id": "101", "condition_id": "0xc01", "outcome_index": 0 },
+      { "token_id": "102", "condition_id": "0xc01", "outcome_index": 1 }
+    ],
+    "settlements": [
+      { "condition_id": "0xc01", "status": "agree", "kind": "split", "payouts_json": "[\"0.5\",\"0.5\"]", "tokens_payouts_json": "[500000,500000]", "closed_at": 1790947800 }
+    ],
+    "activity": [
+      { "seq": 1, "ts": 1790942400, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "101", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 20000000, "price": 0.2 },
+      { "seq": 2, "ts": 1790946000, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "102", "outcome_index": 1, "size_micro": 100000000, "usdc_size_micro": 85000000, "price": 0.85 },
+      { "seq": 3, "ts": 1790949600, "type": "REDEEM", "side": null, "condition_id": "0xc01", "token_id": "101", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 50000000, "price": 0 },
+      { "seq": 4, "ts": 1790949600, "type": "REDEEM", "side": null, "condition_id": "0xc01", "token_id": "102", "outcome_index": 1, "size_micro": 100000000, "usdc_size_micro": 50000000, "price": 0 }
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "seq 1 BUY 100 sh of 101 for $20: S101 = 100,000,000; C101 = 20,000,000.",
+    "seq 2 BUY 100 sh of 102 for $85: S102 = 100,000,000; C102 = 85,000,000.",
+    "seq 3 REDEEM 101, Q = 100,000,000, U = 50,000,000: R101 = 50,000,000 - 20,000,000 = 30,000,000. Check val(100,000,000, 500,000) = 50,000,000 = U.",
+    "seq 4 REDEEM 102, Q = 100,000,000, U = 50,000,000: R102 = 50,000,000 - 85,000,000 = -35,000,000.",
+    "Market: realized = 30,000,000 - 35,000,000 = -5,000,000. cash_net = -20,000,000 - 85,000,000 + 50,000,000 + 50,000,000 = -5,000,000.",
+    "Closed. net_pnl = -5,000,000 <= -10,000: loss. Bucket payout_split.",
+    "(I1) -5,000,000 + 0 = -5,000,000 + 0. (I2) -5,000,000 = -5,000,000 + 0."
+  ],
+  "expected": {
+    "tokens": {
+      "101": { "shares_micro": 0, "cost_micro": 0, "realized_pnl_micro": 30000000, "unexplained_shares_micro": 0, "unknown_basis_proceeds_micro": 0, "flags": [] },
+      "102": { "shares_micro": 0, "cost_micro": 0, "realized_pnl_micro": -35000000, "unexplained_shares_micro": 0, "unknown_basis_proceeds_micro": 0, "flags": [] }
+    },
+    "markets": {
+      "0xc01": {
+        "cash_net_micro": -5000000, "gross_cost_micro": 105000000, "cost_open_micro": 0,
+        "realized_pnl_micro": -5000000, "unknown_basis_proceeds_micro": 0,
+        "open_value_micro": 0, "open_value_source": "none", "open_value_reason": null, "stale": false,
+        "unredeemed_pnl_micro": 0, "unrealized_pnl_micro": 0, "net_pnl_micro": -5000000,
+        "status": "closed", "outcome": "loss", "settlement_bucket": "payout_split", "eligible": true, "flags": []
+      }
+    },
+    "wallet": {
+      "n_markets": 1, "n_eligible": 1, "n_excluded": 0,
+      "realized_cash_pnl_micro": -5000000, "unredeemed_pnl_micro": 0, "realized_pnl_micro": -5000000,
+      "trading_pnl_micro": -5000000, "net_pnl_micro": -5000000, "net_pnl_complete": true,
+      "win_rate": { "wins": 0, "losses": 1, "breakeven": 0 },
+      "grade_cap": null
+    },
+    "identity": { "holds": true, "cash_total_micro": -5000000 }
+  }
+}

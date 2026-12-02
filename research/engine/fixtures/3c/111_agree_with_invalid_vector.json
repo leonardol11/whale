@@ -1,0 +1,81 @@
+{
+  "name": "111_agree_with_invalid_vector",
+  "description": "A settlement both sources agree on, whose vector is not a valid payout: the payout is unknown, the closing time is not. close_ts and the dating of the redemption use the same closed_at.",
+  "covers": [
+    "spec §5.5.1 close_ts",
+    "kills: close_ts null (late entry not evaluable, holding end unknown) while the event is dated at closed_at",
+    "kills: reading the invalid vector as an even split",
+    "kills: treating the unredeemed one as ended"
+  ],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "markets": [
+      {"condition_id": "0xc01", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"0.7\", \"0.2\"]", "fetched_at": 1796125800},
+      {"condition_id": "0xc02", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"0.7\", \"0.2\"]", "fetched_at": 1796125800}
+    ],
+    "outcome_tokens": [
+      {"token_id": "011", "condition_id": "0xc01", "outcome_index": 0},
+      {"token_id": "012", "condition_id": "0xc01", "outcome_index": 1},
+      {"token_id": "021", "condition_id": "0xc02", "outcome_index": 0},
+      {"token_id": "022", "condition_id": "0xc02", "outcome_index": 1}
+    ],
+    "settlements": [
+      {"condition_id": "0xc01", "status": "agree", "kind": "split", "payouts_json": "[\"0.7\", \"0.2\"]", "tokens_payouts_json": "[700000, 200000]", "closed_at": 1788307200},
+      {"condition_id": "0xc02", "status": "agree", "kind": "split", "payouts_json": "[\"0.7\", \"0.2\"]", "tokens_payouts_json": "[700000, 200000]", "closed_at": 1788307200}
+    ],
+    "activity": [
+      {"seq": 1, "ts": 1788300000, "type": "TRADE", "side": "BUY", "condition_id": "0xc02", "token_id": "021", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5},
+      {"seq": 2, "ts": 1788306600, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5},
+      {"seq": 3, "ts": 1791763200, "type": "REDEEM", "side": null, "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 7000000, "price": 0}
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "0.7 + 0.2 is not 1: payout unknown (§2.4). 0xc01: 7 - 5 = +2, dated 2026-09-02, redeem_unverified; first buy 600 s before closed_at: late entry hit; holding 600 s. 0xc02: shares held, payout unknown: open episode; first buy 7200 s before: judged, not a hit."
+  ],
+  "expected": {
+    "analytics": {
+      "markets": {
+        "0xc01": {"close_ts": 1788307200, "holding": [{"end_kind": "settlement", "end_ts": 1788307200, "hold_s": 600}]},
+        "0xc02": {"close_ts": 1788307200, "holding": [{"end_kind": "open", "end_ts": null, "hold_s": null}]}
+      },
+      "detectors": {
+        "late_entry": {
+          "n_hits": 1,
+          "hits": ["0xc01"],
+          "cost_micro": 5000000,
+          "net_pnl_micro": 2000000,
+          "n_pnl_null": 0,
+          "n_eligible": 2,
+          "n_not_evaluable": 0,
+          "n_evaluable": 2,
+          "cost_basis": "gross_cost_turnover_not_cash_used",
+          "evaluable_gross_cost_micro": 10000000,
+          "share_of_markets": 0.5,
+          "share_of_cost": 0.5,
+          "evaluable_gross_cost_ex_parking_micro": 10000000,
+          "share_of_cost_ex_parking": 0.5
+        },
+        "sub_payout_split_buying": {
+          "n_hits": 0,
+          "hits": [],
+          "cost_micro": null,
+          "net_pnl_micro": null,
+          "n_pnl_null": 0,
+          "n_eligible": 2,
+          "n_not_evaluable": 2,
+          "n_evaluable": 0,
+          "cost_basis": "gross_cost_turnover_not_cash_used",
+          "evaluable_gross_cost_micro": null,
+          "share_of_markets": null,
+          "share_of_cost": null,
+          "evaluable_gross_cost_ex_parking_micro": null,
+          "share_of_cost_ex_parking": null
+        }
+      },
+      "persistence": {"months": [{"month": "2026-09", "realized_pnl_micro": 2000000}]}
+    }
+  }
+}

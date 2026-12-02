@@ -1,0 +1,69 @@
+{
+  "name": "31_rounding_three_buys_three_sells",
+  "description": "Three buys at awkward quantities and prices, then three sells down to flat. The average cost per share is not a whole number of micro-dollars. With the rule of spec §3.2 (total cost is the state, each disposal removes floor(C x q / S)) the cost removed by the three sells adds up to exactly the cost paid, because the last one removes floor(C x S / S) = C. What this fixture pins: the totals once flat, which every exact method agrees on, and that an implementation which multiplies shares by a stored rounded average price on EVERY sell, including the last, is 24 micro-dollars off. It does not pin floor against round-to-nearest in the partial sells (the position ends flat); fixtures 37 and 38 do that.",
+  "covers": ["rounding case: three buys then three partial sells to flat", "spec §3.2", "spec §5.3 fee estimate rounding"],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "markets": [
+      { "condition_id": "0xc01", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": "[\"0.55\",\"0.45\"]", "fetched_at": 1796125800 }
+    ],
+    "outcome_tokens": [
+      { "token_id": "101", "condition_id": "0xc01", "outcome_index": 0 },
+      { "token_id": "102", "condition_id": "0xc01", "outcome_index": 1 }
+    ],
+    "settlements": [],
+    "activity": [
+      { "seq": 1, "ts": 1790942400, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "101", "outcome_index": 0, "size_micro": 33333333, "usdc_size_micro": 11111111, "price": 0.3333333333 },
+      { "seq": 2, "ts": 1790946000, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "101", "outcome_index": 0, "size_micro": 77777777, "usdc_size_micro": 51851851, "price": 0.6666666624 },
+      { "seq": 3, "ts": 1790949600, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "101", "outcome_index": 0, "size_micro": 13131313, "usdc_size_micro": 9191919, "price": 0.6999999924 },
+      { "seq": 4, "ts": 1790953200, "type": "TRADE", "side": "SELL", "condition_id": "0xc01", "token_id": "101", "outcome_index": 0, "size_micro": 50000000, "usdc_size_micro": 30000001, "price": 0.60000002 },
+      { "seq": 5, "ts": 1790956800, "type": "TRADE", "side": "SELL", "condition_id": "0xc01", "token_id": "101", "outcome_index": 0, "size_micro": 50000000, "usdc_size_micro": 27500000, "price": 0.55 },
+      { "seq": 6, "ts": 1790960400, "type": "TRADE", "side": "SELL", "condition_id": "0xc01", "token_id": "101", "outcome_index": 0, "size_micro": 24242423, "usdc_size_micro": 13333333, "price": 0.5500000144 }
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "seq 1 to 3, three BUYs: S = 33,333,333 + 77,777,777 + 13,131,313 = 124,242,423. C = 11,111,111 + 51,851,851 + 9,191,919 = 72,154,881.",
+    "seq 4 SELL 50,000,000 for 30,000,001. covered = 50,000,000 < S. cost_out = floor(72,154,881 x 50,000,000 / 124,242,423). 72,154,881 x 50,000,000 = 3,607,744,050,000,000 = 124,242,423 x 29,037,940 + 25,471,380, so cost_out = 29,037,940.",
+    "R = 30,000,001 - 29,037,940 = 962,061. C = 72,154,881 - 29,037,940 = 43,116,941. S = 74,242,423.",
+    "seq 5 SELL 50,000,000 for 27,500,000. cost_out = floor(43,116,941 x 50,000,000 / 74,242,423). 43,116,941 x 50,000,000 = 2,155,847,050,000,000 = 74,242,423 x 29,037,940 + 25,471,380, so cost_out = 29,037,940.",
+    "R = 962,061 + 27,500,000 - 29,037,940 = -575,879. C = 43,116,941 - 29,037,940 = 14,079,001. S = 24,242,423.",
+    "seq 6 SELL 24,242,423 for 13,333,333. covered = S, so cost_out = floor(14,079,001 x 24,242,423 / 24,242,423) = 14,079,001: all remaining cost, by the same formula.",
+    "R = -575,879 + 13,333,333 - 14,079,001 = -1,321,547. C = 0. S = 0.",
+    "Check: cost removed = 29,037,940 + 29,037,940 + 14,079,001 = 72,154,881 = cost paid. Proceeds = 30,000,001 + 27,500,000 + 13,333,333 = 70,833,334. 70,833,334 - 72,154,881 = -1,321,547 = R.",
+    "Market: cash_net = -72,154,881 + 70,833,334 = -1,321,547. Flat: closed. net_pnl <= -10,000: loss. Exited.",
+    "(I1) -1,321,547 + 0 = -1,321,547 + 0. (I2) -1,321,547 = -1,321,547 + 0.",
+    "What one naive implementation gets (not expected output): average cost 72,154,881 / 124,242,423 = 0.5807588..., stored as 580,759 micro per share and multiplied by the shares on every sell: 50 x 580,759 = 29,037,950 twice, then 24.242423 x 580,759 = 14,079,005: total 72,154,905, which is 24 micro-dollars more than was paid, so its realized P&L is -1,321,571. (An implementation that stores a rounded average but takes whatever cost remains on the last sell reaches the same total as the spec here; that variant is caught by fixture 37, not by this one.)",
+    "Fee estimates (round half up). seq 1: 33,333,333 x 0.3333333333 = 11,111,110.9988888889 -> 11,111,111 = U: 0. seq 2: 77,777,777 x 0.6666666624 = 51,851,851.0014814848 -> 51,851,851: 0. seq 3: 13,131,313 x 0.6999999924 = 9,191,919.0002020212 -> 9,191,919: 0.",
+    "seq 4: 50,000,000 x 0.60000002 = 30,000,001 exactly: 0. seq 5: 50,000,000 x 0.55 = 27,500,000: 0. seq 6: 24,242,423 x 0.5500000144 = 13,333,332.9990908912 -> 13,333,333: 0. fees_estimated = 0. (Flooring the notional instead would give +1 on seq 1 and -1 on seq 6.)"
+  ],
+  "expected": {
+    "tokens": {
+      "101": { "shares_micro": 0, "cost_micro": 0, "realized_pnl_micro": -1321547, "unexplained_shares_micro": 0, "unknown_basis_proceeds_micro": 0, "flags": [] }
+    },
+    "markets": {
+      "0xc01": {
+        "cash_net_micro": -1321547, "gross_cost_micro": 72154881, "cost_open_micro": 0,
+        "realized_pnl_micro": -1321547, "unknown_basis_proceeds_micro": 0,
+        "open_value_micro": 0, "open_value_source": "none", "open_value_reason": null, "stale": false,
+        "unredeemed_pnl_micro": 0, "unrealized_pnl_micro": 0, "net_pnl_micro": -1321547,
+        "status": "closed", "outcome": "loss", "settlement_bucket": "exited", "eligible": true, "flags": [],
+        "fees_estimated_micro": 0,
+        "episodes": [
+          { "opened_ts": 1790942400, "closed_ts": 1790960400, "ended_by": "flat", "gross_cost_micro": 72154881, "realized_pnl_micro": -1321547, "unredeemed_pnl_micro": 0 }
+        ]
+      }
+    },
+    "wallet": {
+      "n_markets": 1, "n_eligible": 1, "n_excluded": 0,
+      "realized_cash_pnl_micro": -1321547, "unredeemed_pnl_micro": 0, "realized_pnl_micro": -1321547,
+      "trading_pnl_micro": -1321547, "income_micro": null, "net_pnl_micro": -1321547, "net_pnl_complete": true,
+      "fees_estimated_micro": 0, "fees_n_null": 0,
+      "win_rate": { "wins": 0, "losses": 1, "breakeven": 0 },
+      "grade_cap": null
+    },
+    "identity": { "holds": true, "cash_total_micro": -1321547 }
+  }
+}

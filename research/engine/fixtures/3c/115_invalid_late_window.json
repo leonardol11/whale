@@ -1,0 +1,30 @@
+{
+  "name": "115_invalid_late_window",
+  "description": "The late-entry window must be one of the six ladder values.",
+  "covers": [
+    "spec §5.5.1 validation",
+    "kills: accepting any window (3601)"
+  ],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "analytics_params": {"late_entry_window_s": 3601},
+    "markets": [
+      {"condition_id": "0xc01", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800}
+    ],
+    "outcome_tokens": [
+      {"token_id": "011", "condition_id": "0xc01", "outcome_index": 0},
+      {"token_id": "012", "condition_id": "0xc01", "outcome_index": 1}
+    ],
+    "settlements": [],
+    "activity": [
+      {"seq": 1, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5}
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "3601 is not 600, 1800, 3600, 7200, 21600 or 86400."
+  ],
+  "expected": {"error": "invalid_analytics_params"}
+}

@@ -1,0 +1,152 @@
+{
+  "name": "127_set_margin_not_profit",
+  "description": "Histories in which a margin at average cost reads as a profit the market did not make, ordinary purchases of both sides, and one with a margin in a market that lost money.",
+  "covers": [
+    "spec §5.5.10 set margin",
+    "kills: average cost, WAC after sales, FIFO or cheapest lots (0xc02 +23.75, 0xc03 +30)",
+    "kills: no cut at the close (0xc01 +49.90)",
+    "kills: split legs at the price of a later cheap lot (0xc04 +45)",
+    "kills: a set broken after the cut (0xc05 +10)",
+    "kills: leaving out a buy in the closing second (0xc08)",
+    "kills: counting a merge after the first redemption (0xc09)",
+    "kills: showing a margin without saying that the market lost (n_net_loss)"
+  ],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "markets": [
+      {"condition_id": "0xc01", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"1\", \"0\"]", "fetched_at": 1796125800},
+      {"condition_id": "0xc02", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"0\", \"1\"]", "fetched_at": 1796125800},
+      {"condition_id": "0xc03", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"1\", \"0\"]", "fetched_at": 1796125800},
+      {"condition_id": "0xc04", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"1\", \"0\"]", "fetched_at": 1796125800},
+      {"condition_id": "0xc05", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"1\", \"0\"]", "fetched_at": 1796125800},
+      {"condition_id": "0xc06", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"1\", \"0\"]", "fetched_at": 1796125800},
+      {"condition_id": "0xc07", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"1\", \"0\"]", "fetched_at": 1796125800},
+      {"condition_id": "0xc08", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"1\", \"0\"]", "fetched_at": 1796125800},
+      {"condition_id": "0xc09", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"1\", \"0\"]", "fetched_at": 1796125800}
+    ],
+    "outcome_tokens": [
+      {"token_id": "011", "condition_id": "0xc01", "outcome_index": 0},
+      {"token_id": "012", "condition_id": "0xc01", "outcome_index": 1},
+      {"token_id": "021", "condition_id": "0xc02", "outcome_index": 0},
+      {"token_id": "022", "condition_id": "0xc02", "outcome_index": 1},
+      {"token_id": "031", "condition_id": "0xc03", "outcome_index": 0},
+      {"token_id": "032", "condition_id": "0xc03", "outcome_index": 1},
+      {"token_id": "041", "condition_id": "0xc04", "outcome_index": 0},
+      {"token_id": "042", "condition_id": "0xc04", "outcome_index": 1},
+      {"token_id": "051", "condition_id": "0xc05", "outcome_index": 0},
+      {"token_id": "052", "condition_id": "0xc05", "outcome_index": 1},
+      {"token_id": "061", "condition_id": "0xc06", "outcome_index": 0},
+      {"token_id": "062", "condition_id": "0xc06", "outcome_index": 1},
+      {"token_id": "071", "condition_id": "0xc07", "outcome_index": 0},
+      {"token_id": "072", "condition_id": "0xc07", "outcome_index": 1},
+      {"token_id": "081", "condition_id": "0xc08", "outcome_index": 0},
+      {"token_id": "082", "condition_id": "0xc08", "outcome_index": 1},
+      {"token_id": "091", "condition_id": "0xc09", "outcome_index": 0},
+      {"token_id": "092", "condition_id": "0xc09", "outcome_index": 1}
+    ],
+    "settlements": [
+      {"condition_id": "0xc01", "status": "agree", "kind": "binary", "payouts_json": "[\"1\", \"0\"]", "tokens_payouts_json": "[1000000, 0]", "closed_at": 1788307200},
+      {"condition_id": "0xc02", "status": "agree", "kind": "binary", "payouts_json": "[\"0\", \"1\"]", "tokens_payouts_json": "[0, 1000000]", "closed_at": 1788307200},
+      {"condition_id": "0xc03", "status": "agree", "kind": "binary", "payouts_json": "[\"1\", \"0\"]", "tokens_payouts_json": "[1000000, 0]", "closed_at": 1788307200},
+      {"condition_id": "0xc04", "status": "agree", "kind": "binary", "payouts_json": "[\"1\", \"0\"]", "tokens_payouts_json": "[1000000, 0]", "closed_at": 1788307200},
+      {"condition_id": "0xc05", "status": "agree", "kind": "binary", "payouts_json": "[\"1\", \"0\"]", "tokens_payouts_json": "[1000000, 0]", "closed_at": 1788307200},
+      {"condition_id": "0xc06", "status": "agree", "kind": "binary", "payouts_json": "[\"1\", \"0\"]", "tokens_payouts_json": "[1000000, 0]", "closed_at": 1788307200},
+      {"condition_id": "0xc07", "status": "agree", "kind": "binary", "payouts_json": "[\"1\", \"0\"]", "tokens_payouts_json": "[1000000, 0]", "closed_at": 1788307200},
+      {"condition_id": "0xc08", "status": "agree", "kind": "binary", "payouts_json": "[\"1\", \"0\"]", "tokens_payouts_json": "[1000000, 0]", "closed_at": 1788307200},
+      {"condition_id": "0xc09", "status": "agree", "kind": "binary", "payouts_json": "[\"1\", \"0\"]", "tokens_payouts_json": "[1000000, 0]", "closed_at": null}
+    ],
+    "activity": [
+      {"seq": 1, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 50000000, "price": 0.5},
+      {"seq": 2, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc02", "token_id": "021", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 90000000, "price": 0.9},
+      {"seq": 3, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc02", "token_id": "022", "outcome_index": 1, "size_micro": 100000000, "usdc_size_micro": 50000000, "price": 0.5},
+      {"seq": 4, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc03", "token_id": "031", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 90000000, "price": 0.9},
+      {"seq": 5, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc03", "token_id": "032", "outcome_index": 1, "size_micro": 100000000, "usdc_size_micro": 50000000, "price": 0.5},
+      {"seq": 6, "ts": 1788220800, "type": "SPLIT", "side": null, "condition_id": "0xc04", "token_id": null, "outcome_index": 999, "size_micro": 100000000, "usdc_size_micro": 100000000, "price": 0.5},
+      {"seq": 7, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc05", "token_id": "051", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 50000000, "price": 0.5},
+      {"seq": 8, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc05", "token_id": "052", "outcome_index": 1, "size_micro": 100000000, "usdc_size_micro": 40000000, "price": 0.4},
+      {"seq": 9, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc06", "token_id": "061", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 45000000, "price": 0.45},
+      {"seq": 10, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc06", "token_id": "062", "outcome_index": 1, "size_micro": 100000000, "usdc_size_micro": 50000000, "price": 0.5},
+      {"seq": 11, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc07", "token_id": "071", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 30000000, "price": 0.3},
+      {"seq": 12, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc07", "token_id": "072", "outcome_index": 1, "size_micro": 400000000, "usdc_size_micro": 240000000, "price": 0.6},
+      {"seq": 13, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc08", "token_id": "081", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 45000000, "price": 0.45},
+      {"seq": 14, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc09", "token_id": "091", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 45000000, "price": 0.45},
+      {"seq": 15, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc09", "token_id": "092", "outcome_index": 1, "size_micro": 100000000, "usdc_size_micro": 50000000, "price": 0.5},
+      {"seq": 16, "ts": 1788220801, "type": "TRADE", "side": "BUY", "condition_id": "0xc02", "token_id": "021", "outcome_index": 0, "size_micro": 300000000, "usdc_size_micro": 15000000, "price": 0.05},
+      {"seq": 17, "ts": 1788220801, "type": "TRADE", "side": "SELL", "condition_id": "0xc03", "token_id": "031", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 20000000, "price": 0.2},
+      {"seq": 18, "ts": 1788220801, "type": "TRADE", "side": "SELL", "condition_id": "0xc04", "token_id": "041", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 10000000, "price": 0.1},
+      {"seq": 19, "ts": 1788220802, "type": "TRADE", "side": "BUY", "condition_id": "0xc03", "token_id": "031", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 20000000, "price": 0.2},
+      {"seq": 20, "ts": 1788220802, "type": "TRADE", "side": "BUY", "condition_id": "0xc04", "token_id": "041", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 5000000, "price": 0.05},
+      {"seq": 21, "ts": 1788220803, "type": "TRADE", "side": "BUY", "condition_id": "0xc04", "token_id": "042", "outcome_index": 1, "size_micro": 1, "usdc_size_micro": 1, "price": 1.0},
+      {"seq": 22, "ts": 1788307200, "type": "TRADE", "side": "BUY", "condition_id": "0xc08", "token_id": "082", "outcome_index": 1, "size_micro": 100000000, "usdc_size_micro": 50000000, "price": 0.5},
+      {"seq": 23, "ts": 1788307201, "type": "REDEEM", "side": null, "condition_id": "0xc05", "token_id": "052", "outcome_index": 1, "size_micro": 1000000, "usdc_size_micro": 0, "price": 0},
+      {"seq": 24, "ts": 1788307201, "type": "REDEEM", "side": null, "condition_id": "0xc09", "token_id": "092", "outcome_index": 1, "size_micro": 1000000, "usdc_size_micro": 0, "price": 0},
+      {"seq": 25, "ts": 1788307202, "type": "MERGE", "side": null, "condition_id": "0xc09", "token_id": null, "outcome_index": 999, "size_micro": 99000000, "usdc_size_micro": 99000000, "price": 0},
+      {"seq": 26, "ts": 1788307202, "type": "TRADE", "side": "SELL", "condition_id": "0xc05", "token_id": "051", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 1000000, "price": 0.01},
+      {"seq": 27, "ts": 1788307210, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "012", "outcome_index": 1, "size_micro": 100000000, "usdc_size_micro": 100000, "price": 0.001},
+      {"seq": 28, "ts": 1788307220, "type": "REDEEM", "side": null, "condition_id": "0xc06", "token_id": "061", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 100000000, "price": 0}
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "01: the worthless leg was bought after closed_at: not bought before the cut, null. P&L -50.1 + 100 = 49.9.",
+    "02: dearest 100 sh of outcome 0 cost 90, outcome 1 50: margin -40. P&L -155 + 100 = -55 (average cost would show +23.75).",
+    "03: the dearest 100 of 200 sh cost 90: margin -40. P&L -90 - 50 + 20 - 20 + 100 = -40.",
+    "04: outcome 0 dearest 100 sh: the split lot, 50. Outcome 1: 1 micro-share for 1 micro, then 99,999,999 of the split lot: 50,000,000 x 99,999,999 = 100,000,000 x 49,999,999 + 50,000,000: up to 50,000,000; 50,000,001. Margin -1 micro. P&L -100 + 10 - 5 - 0.000001 + 100 = 4.999999.",
+    "05: cut at the first REDEEM (1 sh of the worthless leg); the other leg was sold after it: 0 sets, null. P&L -90 + 0 + 1 = -89.",
+    "06: 45 + 50 for 100 sets: margin 5; P&L +5. 07: 100 sets at 30 + 60: margin 10; P&L -270 + 100 = -170: the other 300 sh lost. 08: outcome 1 bought in the closing second: counted, margin 5; P&L +5. 09: closed_at unknown, cut at the REDEEM of 1 sh: 100 sets held, not counted; the merge after it does not count either: not evaluable. P&L -95 + 99 + 1 = 5.",
+    "Eligible 9; cost 50.1 + 155 + 160 + 105.000001 + 90 + 95 + 270 + 95 + 95 = 1115.100001; without 09 1020.100001. Hits 06, 07, 08: cost 460, P&L 5 - 170 + 5 = -160, one loss; 300 sets, margin 20."
+  ],
+  "expected": {
+    "analytics": {
+      "markets": {
+        "0xc01": {"sets_counted_micro": null, "sets_cost_dearest_lots_micro": null, "set_margin_dearest_lots_micro": null},
+        "0xc02": {"sets_counted_micro": 100000000, "set_margin_dearest_lots_micro": -40000000},
+        "0xc03": {"set_margin_dearest_lots_micro": -40000000},
+        "0xc04": {"sets_cost_dearest_lots_micro": 100000001, "set_margin_dearest_lots_micro": -1},
+        "0xc05": {"sets_held_micro": 0, "sets_counted_micro": null, "sets_cost_dearest_lots_micro": null, "set_margin_dearest_lots_micro": null},
+        "0xc06": {"set_margin_dearest_lots_micro": 5000000},
+        "0xc07": {"set_margin_dearest_lots_micro": 10000000},
+        "0xc08": {"set_margin_dearest_lots_micro": 5000000},
+        "0xc09": {
+          "sets_held_micro": 100000000,
+          "sets_merged_micro": 0,
+          "sets_counted_micro": null,
+          "sets_cost_dearest_lots_micro": null,
+          "set_margin_dearest_lots_micro": null
+        }
+      },
+      "detectors": {
+        "sets_bought_below_one": {
+          "n_hits": 3,
+          "hits": ["0xc06", "0xc07", "0xc08"],
+          "cost_micro": 460000000,
+          "net_pnl_micro": -160000000,
+          "n_pnl_null": 0,
+          "n_eligible": 9,
+          "n_not_evaluable": 1,
+          "n_evaluable": 8,
+          "cost_basis": "gross_cost_turnover_not_cash_used",
+          "evaluable_gross_cost_micro": 1020100001,
+          "share_of_markets": 0.375,
+          "share_of_cost": 0.45093618228513266,
+          "evaluable_gross_cost_ex_parking_micro": 1020100001,
+          "share_of_cost_ex_parking": 0.45093618228513266,
+          "margin_basis": "bookkeeping_at_dearest_lots_not_locked_in_or_arbitrage_profit"
+        }
+      },
+      "observations": {
+        "set_purchases": {
+          "n_markets": 3,
+          "net_pnl_micro": -160000000,
+          "n_net_loss": 1,
+          "sets_counted_micro": 300000000,
+          "set_margin_dearest_lots_micro": 20000000,
+          "n_markets_sets_not_counted": 1,
+          "sets_held_not_counted_micro": 100000000
+        }
+      }
+    }
+  }
+}

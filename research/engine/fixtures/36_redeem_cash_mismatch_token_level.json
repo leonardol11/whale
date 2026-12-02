@@ -1,0 +1,55 @@
+{
+  "name": "36_redeem_cash_mismatch_token_level",
+  "description": "A token-level REDEEM of 100 winning shares that pays $99 instead of the $100 the agreed payout implies. The row states both the shares and the cash, so both are booked as written; the difference is flagged and reported, and no number is changed to fit the payout. No real row does this (0 of 899 checkable rows).",
+  "covers": ["spec §2.3 rule 1 redeem_cash_mismatch", "never tune: report the discrepancy"],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "markets": [
+      { "condition_id": "0xc01", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"1\",\"0\"]", "fetched_at": 1796125800 }
+    ],
+    "outcome_tokens": [
+      { "token_id": "101", "condition_id": "0xc01", "outcome_index": 0 },
+      { "token_id": "102", "condition_id": "0xc01", "outcome_index": 1 }
+    ],
+    "settlements": [
+      { "condition_id": "0xc01", "status": "agree", "kind": "binary", "payouts_json": "[\"1\",\"0\"]", "tokens_payouts_json": "[1000000,0]", "closed_at": 1790944200 }
+    ],
+    "activity": [
+      { "seq": 1, "ts": 1790942400, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "101", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 40000000, "price": 0.4 },
+      { "seq": 2, "ts": 1790946000, "type": "REDEEM", "side": null, "condition_id": "0xc01", "token_id": "101", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 99000000, "price": 0 }
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "seq 1 BUY 100 sh for $40: S = 100,000,000; C = 40,000,000.",
+    "seq 2 REDEEM token-level Q = 100,000,000, U = 99,000,000. cost_out = 40,000,000. R = 99,000,000 - 40,000,000 = 59,000,000. S = 0; C = 0.",
+    "Cash check: val(100,000,000, 1,000,000) = 100,000,000 != 99,000,000: flag redeem_cash_mismatch. The booked cash stays 99,000,000.",
+    "The market stays eligible: shares and cash both come from the row. cash_net = -40,000,000 + 99,000,000 = 59,000,000. Closed, win, payout_1.",
+    "(I1) 59,000,000 + 0 = 59,000,000 + 0. (I2) 59,000,000 = 59,000,000 + 0.",
+    "A redeem that contradicts its payout caps the grade at B."
+  ],
+  "expected": {
+    "tokens": {
+      "101": { "shares_micro": 0, "cost_micro": 0, "realized_pnl_micro": 59000000, "unexplained_shares_micro": 0, "unknown_basis_proceeds_micro": 0, "flags": ["redeem_cash_mismatch"] }
+    },
+    "markets": {
+      "0xc01": {
+        "cash_net_micro": 59000000, "gross_cost_micro": 40000000, "cost_open_micro": 0,
+        "realized_pnl_micro": 59000000, "unknown_basis_proceeds_micro": 0,
+        "open_value_micro": 0, "open_value_source": "none", "open_value_reason": null, "stale": false,
+        "unredeemed_pnl_micro": 0, "unrealized_pnl_micro": 0, "net_pnl_micro": 59000000,
+        "status": "closed", "outcome": "win", "settlement_bucket": "payout_1", "eligible": true, "flags": ["redeem_cash_mismatch"]
+      }
+    },
+    "wallet": {
+      "n_markets": 1, "n_eligible": 1, "n_excluded": 0,
+      "realized_cash_pnl_micro": 59000000, "unredeemed_pnl_micro": 0, "realized_pnl_micro": 59000000,
+      "trading_pnl_micro": 59000000, "net_pnl_micro": 59000000, "net_pnl_complete": true,
+      "win_rate": { "wins": 1, "losses": 0, "breakeven": 0 },
+      "grade_cap": "B"
+    },
+    "identity": { "holds": true, "cash_total_micro": 59000000 }
+  }
+}

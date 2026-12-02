@@ -1,0 +1,309 @@
+{
+  "name": "c4_empty_wallet",
+  "description": "A wallet with no activity at all: nulls and zero counts, no division by zero.",
+  "covers": [
+    "spec §1 principle 2 in every 3c block",
+    "kills: any empty sum returned as 0",
+    "kills: a crash on an empty set",
+    "kills: inventing a month, a window or a half"
+  ],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "markets": [],
+    "outcome_tokens": [],
+    "settlements": [],
+    "activity": [],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "No rows. Eligible set empty: sums null, ratios null, lists empty."
+  ],
+  "expected": {
+    "analytics": {
+      "attribution": {
+        "total": {
+          "n_markets": 0,
+          "n_excluded": 0,
+          "n_closed": 0,
+          "n_open": 0,
+          "n_unvalued": 0,
+          "wins": 0,
+          "losses": 0,
+          "breakeven": 0,
+          "rate": null,
+          "n_decided": 0,
+          "rate_sample_below_min": true,
+          "closed_net_pnl_micro": null,
+          "closed_gross_cost_micro": null,
+          "roi_on_cost": null,
+          "realized_pnl_micro": null,
+          "unrealized_pnl_micro": null,
+          "trading_pnl_micro": null
+        },
+        "by_category": {
+          "uncategorized": {
+            "n_markets": 0,
+            "n_excluded": 0,
+            "n_closed": 0,
+            "n_open": 0,
+            "n_unvalued": 0,
+            "wins": 0,
+            "losses": 0,
+            "breakeven": 0,
+            "rate": null,
+            "n_decided": 0,
+            "rate_sample_below_min": true,
+            "closed_net_pnl_micro": null,
+            "closed_gross_cost_micro": null,
+            "roi_on_cost": null,
+            "realized_pnl_micro": null,
+            "unrealized_pnl_micro": null,
+            "trading_pnl_micro": null,
+            "n_no_tags": 0,
+            "n_unmapped": 0
+          }
+        },
+        "by_month": {"months": [], "undated_pnl_micro": null, "unrealized_pnl_micro": null}
+      },
+      "event_groups": {
+        "n_groups": 0,
+        "n_no_event_id": 0,
+        "n_complete": 0,
+        "n_incomplete": 0,
+        "wins": 0,
+        "losses": 0,
+        "breakeven": 0,
+        "rate": null,
+        "wilson_low": null,
+        "wilson_high": null,
+        "interval_reason": "insufficient_sample",
+        "n_decided": 0,
+        "rate_sample_below_min": true,
+        "max_markets_in_group": 0,
+        "largest": {"by_markets": null, "by_cost": null, "by_abs_pnl": null}
+      },
+      "entry_price": {
+        "n_closed": 0,
+        "n_not_closed": 0,
+        "buckets": {
+          "0.00": {
+            "n": 0,
+            "wins": 0,
+            "losses": 0,
+            "breakeven": 0,
+            "rate": null,
+            "n_decided": 0,
+            "rate_sample_below_min": true,
+            "gross_cost_micro": null,
+            "buy_cash_micro": null,
+            "net_pnl_micro": null,
+            "roi_on_cost": null
+          },
+          "0.99": {
+            "n": 0,
+            "wins": 0,
+            "losses": 0,
+            "breakeven": 0,
+            "rate": null,
+            "n_decided": 0,
+            "rate_sample_below_min": true,
+            "gross_cost_micro": null,
+            "buy_cash_micro": null,
+            "net_pnl_micro": null,
+            "roi_on_cost": null
+          }
+        },
+        "no_buys": {
+          "n": 0,
+          "wins": 0,
+          "losses": 0,
+          "breakeven": 0,
+          "rate": null,
+          "n_decided": 0,
+          "rate_sample_below_min": true,
+          "gross_cost_micro": null,
+          "buy_cash_micro": null,
+          "net_pnl_micro": null,
+          "roi_on_cost": null
+        },
+        "fills": {"0.45": {"n_rows": 0, "shares_micro": null, "cash_micro": null}}
+      },
+      "holding": {
+        "n_episodes": 0,
+        "n_open": 0,
+        "n_null_end": 0,
+        "n": 0,
+        "n_exit": 0,
+        "n_settlement": 0,
+        "n_dust_carried": 0,
+        "min_s": null,
+        "p25_s": null,
+        "median_s": null,
+        "p75_s": null,
+        "max_s": null,
+        "cost_weighted": {"total_cost_micro": null, "p25_s": null, "median_s": null, "p75_s": null}
+      },
+      "sizing": {
+        "cost": {"n": 0, "sum_micro": null, "min_micro": null, "p25_micro": null, "median_micro": null, "p75_micro": null, "max_micro": null},
+        "share_at_entry": {"n": 0, "n_null": 0, "n_unvalued": 0, "min_ppm": null, "median_ppm": null, "max_ppm": null}
+      },
+      "capital": {
+        "n_excluded": 0,
+        "excluded_gross_cost_micro": null,
+        "excluded_gross_cost_n_null": 0,
+        "n_unvalued": 0,
+        "unvalued_gross_cost_micro": null,
+        "partial": false,
+        "from_ts": null,
+        "to_ts": null,
+        "span_s": null,
+        "deployed_s": null,
+        "avg_deployed_micro": null
+      },
+      "exposure": {"total": {"n": 0, "open_cost_micro": null, "unrealized_pnl_micro": null, "n_null": 0}, "by_category": {}, "by_event": []},
+      "units": {
+        "market": {"n": 0, "wins": 0, "losses": 0, "breakeven": 0, "rate": null, "n_decided": 0, "rate_sample_below_min": true},
+        "episode": {"n": 0, "wins": 0, "losses": 0, "breakeven": 0, "rate": null, "n_decided": 0, "rate_sample_below_min": true},
+        "token": {"n": 0, "wins": 0, "losses": 0, "breakeven": 0, "rate": null, "n_decided": 0, "rate_sample_below_min": true},
+        "event_group": {"n": 0, "wins": 0, "losses": 0, "breakeven": 0, "rate": null, "n_decided": 0, "rate_sample_below_min": true}
+      },
+      "persistence": {
+        "months": [],
+        "undated_pnl_micro": null,
+        "best_month": {
+          "status": "insufficient_sample",
+          "reason": "no_events",
+          "n_months": 0,
+          "month": null,
+          "realized_pnl_micro": null,
+          "positive_months_pnl_micro": null,
+          "share": null
+        },
+        "rolling_30d": {
+          "status": "insufficient_sample",
+          "reason": "no_events",
+          "span_days": null,
+          "n_windows": 0,
+          "n_positive": null,
+          "best": null,
+          "worst": null,
+          "n_windows_thin": 0,
+          "n_negative_thin": null,
+          "thin_share_negative": null,
+          "windows": []
+        },
+        "split_half": {
+          "status": "insufficient_sample",
+          "reason": "no_events",
+          "first": null,
+          "second": null,
+          "n_shared_event_groups": null,
+          "both_halves_pnl_above_zero": null
+        }
+      },
+      "drawdown": {
+        "realized": {
+          "n_points": 0,
+          "final_micro": null,
+          "max_drawdown_micro": null,
+          "peak_micro": null,
+          "peak_ts": null,
+          "trough_micro": null,
+          "trough_ts": null,
+          "recovered_ts": null,
+          "current_drawdown_micro": null,
+          "undated_pnl_micro": null,
+          "n_excluded": 0,
+          "n_open": 0,
+          "complete": true
+        }
+      },
+      "detectors": {
+        "near_resolution_buying": {
+          "n_hits": 0,
+          "hits": [],
+          "cost_micro": null,
+          "net_pnl_micro": null,
+          "n_pnl_null": 0,
+          "n_eligible": 0,
+          "n_not_evaluable": 0,
+          "n_evaluable": 0,
+          "cost_basis": "gross_cost_turnover_not_cash_used",
+          "evaluable_gross_cost_micro": null,
+          "share_of_markets": null,
+          "share_of_cost": null,
+          "evaluable_gross_cost_ex_parking_micro": null,
+          "share_of_cost_ex_parking": null
+        },
+        "sub_payout_split_buying": {
+          "n_hits": 0,
+          "hits": [],
+          "cost_micro": null,
+          "net_pnl_micro": null,
+          "n_pnl_null": 0,
+          "n_eligible": 0,
+          "n_not_evaluable": 0,
+          "n_evaluable": 0,
+          "cost_basis": "gross_cost_turnover_not_cash_used",
+          "evaluable_gross_cost_micro": null,
+          "share_of_markets": null,
+          "share_of_cost": null,
+          "evaluable_gross_cost_ex_parking_micro": null,
+          "share_of_cost_ex_parking": null
+        },
+        "sets_bought_below_one": {
+          "n_hits": 0,
+          "hits": [],
+          "cost_micro": null,
+          "net_pnl_micro": null,
+          "n_pnl_null": 0,
+          "n_eligible": 0,
+          "n_not_evaluable": 0,
+          "n_evaluable": 0,
+          "cost_basis": "gross_cost_turnover_not_cash_used",
+          "evaluable_gross_cost_micro": null,
+          "share_of_markets": null,
+          "share_of_cost": null,
+          "evaluable_gross_cost_ex_parking_micro": null,
+          "share_of_cost_ex_parking": null
+        },
+        "full_set_parking": {
+          "n_hits": 0,
+          "hits": [],
+          "cost_micro": null,
+          "net_pnl_micro": null,
+          "n_pnl_null": 0,
+          "n_eligible": 0,
+          "n_not_evaluable": 0,
+          "n_evaluable": 0,
+          "cost_basis": "gross_cost_turnover_not_cash_used",
+          "evaluable_gross_cost_micro": null,
+          "share_of_markets": null,
+          "share_of_cost": null,
+          "evaluable_gross_cost_ex_parking_micro": null,
+          "share_of_cost_ex_parking": null
+        },
+        "late_entry": {
+          "n_hits": 0,
+          "hits": [],
+          "cost_micro": null,
+          "net_pnl_micro": null,
+          "n_pnl_null": 0,
+          "n_eligible": 0,
+          "n_not_evaluable": 0,
+          "n_evaluable": 0,
+          "cost_basis": "gross_cost_turnover_not_cash_used",
+          "evaluable_gross_cost_micro": null,
+          "share_of_markets": null,
+          "share_of_cost": null,
+          "evaluable_gross_cost_ex_parking_micro": null,
+          "share_of_cost_ex_parking": null,
+          "lead_time_s": {"n": 0, "min": null, "p25": null, "median": null, "p75": null, "max": null}
+        }
+      },
+      "statistics": {"n_event_groups": 0, "sufficient": false, "suppressed": []}
+    }
+  }
+}

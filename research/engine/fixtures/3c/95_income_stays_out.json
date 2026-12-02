@@ -1,0 +1,62 @@
+{
+  "name": "95_income_stays_out",
+  "description": "Income is repeated beside the attribution and is in no group, no month of it, no curve and no period.",
+  "covers": [
+    "spec §5.5.3",
+    "kills: income in attribution.total (33) or in a month (Sep 8)",
+    "kills: an income-only month as a row",
+    "kills: income in the drawdown curve or persistence"
+  ],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "markets": [
+      {"condition_id": "0xc01", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800}
+    ],
+    "outcome_tokens": [
+      {"token_id": "011", "condition_id": "0xc01", "outcome_index": 0},
+      {"token_id": "012", "condition_id": "0xc01", "outcome_index": 1}
+    ],
+    "settlements": [],
+    "activity": [
+      {"seq": 1, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5},
+      {"seq": 2, "ts": 1788220810, "type": "TRADE", "side": "SELL", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 6000000, "price": 0.6},
+      {"seq": 3, "ts": 1788220820, "type": "MAKER_REBATE", "side": null, "condition_id": null, "token_id": null, "outcome_index": 999, "size_micro": 7000000, "usdc_size_micro": 7000000, "price": 0},
+      {"seq": 4, "ts": 1791676800, "type": "YIELD", "side": null, "condition_id": null, "token_id": null, "outcome_index": 999, "size_micro": 25000000, "usdc_size_micro": 25000000, "price": 0}
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "Trading +1 in Sep. Income 7 in Sep and 25 in Oct: income_micro 32. Oct has no realization: no month here, although wallet.monthly has it with a null realized_pnl."
+  ],
+  "expected": {
+    "analytics": {
+      "attribution": {
+        "income_micro": 32000000,
+        "total": {
+          "n_markets": 1,
+          "n_excluded": 0,
+          "n_closed": 1,
+          "n_open": 0,
+          "n_unvalued": 0,
+          "wins": 1,
+          "losses": 0,
+          "breakeven": 0,
+          "rate": 1.0,
+          "n_decided": 1,
+          "rate_sample_below_min": true,
+          "closed_net_pnl_micro": 1000000,
+          "closed_gross_cost_micro": 5000000,
+          "roi_on_cost": 0.2,
+          "realized_pnl_micro": 1000000,
+          "unrealized_pnl_micro": null,
+          "trading_pnl_micro": 1000000
+        },
+        "by_month": {"months": [{"month": "2026-09", "realized_pnl_micro": 1000000}], "undated_pnl_micro": null, "unrealized_pnl_micro": null}
+      },
+      "persistence": {"months": [{"month": "2026-09", "realized_pnl_micro": 1000000, "n_events": 1}]},
+      "drawdown": {"realized": {"n_points": 1, "final_micro": 1000000}}
+    }
+  }
+}

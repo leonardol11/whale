@@ -1,0 +1,115 @@
+{
+  "name": "110_small_rates_and_largest_group",
+  "description": "Every rate carries its decided count and says when it is below the group minimum, as information; the largest event group by markets, cost and absolute P&L.",
+  "covers": [
+    "spec §5.5.1 rates",
+    "spec §5.5.4 largest",
+    "kills: an inclusive flag at exactly the minimum",
+    "kills: hiding a rate below the minimum",
+    "kills: counting breakevens in n_decided",
+    "kills: one ranking used for all three"
+  ],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "category_map": {"version": "test-110", "rules": [{"slug": "a", "category": "a"}, {"slug": "b", "category": "b"}]},
+    "analytics_params": {"min_event_groups": 2},
+    "markets": [
+      {"condition_id": "0xc01", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800, "tags_json": "[{\"id\": \"0\", \"label\": \"a\", \"slug\": \"a\"}]", "event_id": "A"},
+      {"condition_id": "0xc02", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800, "tags_json": "[{\"id\": \"0\", \"label\": \"a\", \"slug\": \"a\"}]", "event_id": "A"},
+      {"condition_id": "0xc03", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800, "tags_json": "[{\"id\": \"0\", \"label\": \"b\", \"slug\": \"b\"}]", "event_id": "B"},
+      {"condition_id": "0xc04", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800, "event_id": "C"},
+      {"condition_id": "0xc05", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800, "tags_json": "[{\"id\": \"0\", \"label\": \"b\", \"slug\": \"b\"}]", "event_id": "D"},
+      {"condition_id": "0xc06", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800, "tags_json": "[{\"id\": \"0\", \"label\": \"b\", \"slug\": \"b\"}]", "event_id": "A"}
+    ],
+    "outcome_tokens": [
+      {"token_id": "011", "condition_id": "0xc01", "outcome_index": 0},
+      {"token_id": "012", "condition_id": "0xc01", "outcome_index": 1},
+      {"token_id": "021", "condition_id": "0xc02", "outcome_index": 0},
+      {"token_id": "022", "condition_id": "0xc02", "outcome_index": 1},
+      {"token_id": "031", "condition_id": "0xc03", "outcome_index": 0},
+      {"token_id": "032", "condition_id": "0xc03", "outcome_index": 1},
+      {"token_id": "041", "condition_id": "0xc04", "outcome_index": 0},
+      {"token_id": "042", "condition_id": "0xc04", "outcome_index": 1},
+      {"token_id": "051", "condition_id": "0xc05", "outcome_index": 0},
+      {"token_id": "052", "condition_id": "0xc05", "outcome_index": 1},
+      {"token_id": "061", "condition_id": "0xc06", "outcome_index": 0},
+      {"token_id": "062", "condition_id": "0xc06", "outcome_index": 1}
+    ],
+    "settlements": [],
+    "activity": [
+      {"seq": 1, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 10000000, "price": 0.1},
+      {"seq": 2, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc02", "token_id": "021", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 20000000, "price": 0.2},
+      {"seq": 3, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc03", "token_id": "031", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 60000000, "price": 0.6},
+      {"seq": 4, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc05", "token_id": "051", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5},
+      {"seq": 5, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc06", "token_id": "061", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5},
+      {"seq": 6, "ts": 1788220801, "type": "TRADE", "side": "SELL", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 15000000, "price": 0.15},
+      {"seq": 7, "ts": 1788220801, "type": "TRADE", "side": "SELL", "condition_id": "0xc02", "token_id": "021", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 18000000, "price": 0.18},
+      {"seq": 8, "ts": 1788220801, "type": "TRADE", "side": "SELL", "condition_id": "0xc03", "token_id": "031", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 66000000, "price": 0.66},
+      {"seq": 9, "ts": 1788220801, "type": "TRADE", "side": "SELL", "condition_id": "0xc04", "token_id": "041", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5},
+      {"seq": 10, "ts": 1788220801, "type": "TRADE", "side": "SELL", "condition_id": "0xc05", "token_id": "051", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5},
+      {"seq": 11, "ts": 1788220801, "type": "TRADE", "side": "SELL", "condition_id": "0xc06", "token_id": "061", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5}
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "a: 01 +5, 02 -2: 2 decided = minimum. b: 03 +6, 05 and 06 at 0: 1 decided, below. Groups: A (01, 02, 06) +3, cost 35; B +6, cost 60; C excluded; D 0, cost 5. Largest by markets A 3 of 6; by cost B 60 of 100; by absolute P&L B 6 of 3 + 6 + 0 = 9."
+  ],
+  "expected": {
+    "analytics": {
+      "attribution": {
+        "by_category": {
+          "a": {
+            "n_markets": 2,
+            "n_excluded": 0,
+            "n_closed": 2,
+            "n_open": 0,
+            "n_unvalued": 0,
+            "wins": 1,
+            "losses": 1,
+            "breakeven": 0,
+            "rate": 0.5,
+            "n_decided": 2,
+            "rate_sample_below_min": false,
+            "closed_net_pnl_micro": 3000000,
+            "closed_gross_cost_micro": 30000000,
+            "roi_on_cost": 0.1,
+            "realized_pnl_micro": 3000000,
+            "unrealized_pnl_micro": null,
+            "trading_pnl_micro": 3000000
+          },
+          "b": {
+            "n_markets": 3,
+            "n_excluded": 0,
+            "n_closed": 3,
+            "n_open": 0,
+            "n_unvalued": 0,
+            "wins": 1,
+            "losses": 0,
+            "breakeven": 2,
+            "rate": 1.0,
+            "n_decided": 1,
+            "rate_sample_below_min": true,
+            "closed_net_pnl_micro": 6000000,
+            "closed_gross_cost_micro": 70000000,
+            "roi_on_cost": 0.08571428571428572,
+            "realized_pnl_micro": 6000000,
+            "unrealized_pnl_micro": null,
+            "trading_pnl_micro": 6000000
+          }
+        }
+      },
+      "event_groups": {
+        "n_decided": 2,
+        "rate": 1,
+        "rate_sample_below_min": false,
+        "largest": {
+          "by_markets": {"event_key": "event:A", "n_markets": 3, "share_of_markets": 0.5},
+          "by_cost": {"event_key": "event:B", "gross_cost_micro": 60000000, "share_of_cost": 0.6},
+          "by_abs_pnl": {"event_key": "event:B", "net_pnl_micro": 6000000, "share_of_abs_pnl": 0.6666666666666666}
+        }
+      }
+    }
+  }
+}

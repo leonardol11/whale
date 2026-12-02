@@ -1,0 +1,56 @@
+{
+  "name": "07_split_then_sell_one_leg",
+  "description": "Split $100 into 100 full sets, then sell the whole second leg at 30 cents. The first leg stays open. Cost is allocated equally across the legs (50 cents each); the market's net P&L does not depend on that allocation, its realized/unrealized division does.",
+  "covers": ["plan §14: split then sell one leg", "spec §3.3"],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "markets": [
+      { "condition_id": "0xc01", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": "[\"0.72\",\"0.28\"]", "fetched_at": 1796125800 }
+    ],
+    "outcome_tokens": [
+      { "token_id": "101", "condition_id": "0xc01", "outcome_index": 0 },
+      { "token_id": "102", "condition_id": "0xc01", "outcome_index": 1 }
+    ],
+    "settlements": [],
+    "activity": [
+      { "seq": 1, "ts": 1790942400, "type": "SPLIT", "side": null, "condition_id": "0xc01", "token_id": null, "outcome_index": 999, "size_micro": 100000000, "usdc_size_micro": 100000000, "price": 0.5 },
+      { "seq": 2, "ts": 1790946000, "type": "TRADE", "side": "SELL", "condition_id": "0xc01", "token_id": "102", "outcome_index": 1, "size_micro": 100000000, "usdc_size_micro": 30000000, "price": 0.3 }
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "seq 1 SPLIT Q = 100,000,000 sets for U = 100,000,000 over n = 2 tokens. base = floor(100,000,000 / 2) = 50,000,000; r = 0. Each token acquires 100,000,000 sh at cost 50,000,000. Both flagged basis_allocated. The row's price of 0.5 is not used.",
+    "seq 2 SELL 100 sh of 102 for $30: covered = S102, cost_out = C102 = 50,000,000. R102 = 30,000,000 - 50,000,000 = -20,000,000. S102 = 0; C102 = 0.",
+    "Token 101: S = 100,000,000; C = 50,000,000; R = 0.",
+    "Market open. Full sets F = min(100,000,000, 0) = 0. Price of 101 = 0.72 = 720,000, age 600 s: fresh.",
+    "open_value = val(100,000,000, 720,000) = 72,000,000. unrealized = 72,000,000 - 50,000,000 = 22,000,000.",
+    "net_pnl = -20,000,000 + 0 + 22,000,000 = 2,000,000. cash_net = -100,000,000 + 30,000,000 = -70,000,000.",
+    "(I1) -70,000,000 + 50,000,000 = -20,000,000 + 0. (I2) 2,000,000 = -70,000,000 + 72,000,000.",
+    "For comparison only (not an expected output): had the cost been allocated 72/28, the sale would realize 30 - 28 = +2 and the open leg would show 72 - 72 = 0 unrealized. Net is 2,000,000 either way."
+  ],
+  "expected": {
+    "tokens": {
+      "101": { "shares_micro": 100000000, "cost_micro": 50000000, "realized_pnl_micro": 0, "unexplained_shares_micro": 0, "unknown_basis_proceeds_micro": 0, "flags": ["basis_allocated"] },
+      "102": { "shares_micro": 0, "cost_micro": 0, "realized_pnl_micro": -20000000, "unexplained_shares_micro": 0, "unknown_basis_proceeds_micro": 0, "flags": ["basis_allocated"] }
+    },
+    "markets": {
+      "0xc01": {
+        "cash_net_micro": -70000000, "gross_cost_micro": 100000000, "cost_open_micro": 50000000,
+        "realized_pnl_micro": -20000000, "unknown_basis_proceeds_micro": 0,
+        "open_value_micro": 72000000, "open_value_source": "price", "open_value_reason": null, "stale": false,
+        "unredeemed_pnl_micro": 0, "unrealized_pnl_micro": 22000000, "net_pnl_micro": 2000000,
+        "status": "open", "outcome": null, "settlement_bucket": null, "eligible": true, "flags": ["basis_allocated"]
+      }
+    },
+    "wallet": {
+      "n_markets": 1, "n_eligible": 1, "n_excluded": 0,
+      "realized_cash_pnl_micro": -20000000, "unredeemed_pnl_micro": 0, "realized_pnl_micro": -20000000,
+      "unrealized_pnl_micro": 22000000, "unrealized_n": 1, "unrealized_n_null": 0,
+      "trading_pnl_micro": 2000000, "income_micro": null, "net_pnl_micro": 2000000, "net_pnl_complete": true,
+      "grade_cap": null
+    },
+    "identity": { "holds": true, "cash_total_micro": -70000000 }
+  }
+}

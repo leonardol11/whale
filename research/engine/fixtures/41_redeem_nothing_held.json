@@ -1,0 +1,66 @@
+{
+  "name": "41_redeem_nothing_held",
+  "description": "REDEEM rows without a token. 0xc01: a market-level row pays $50 while the ledger holds nothing in the market; there is no token to carry the cash, so it goes to the market's unallocated_cash. 0xc02: an index-only row pays $30 while nothing is held of the indexed token; the cash goes to that token's unknown-basis proceeds and its unexplained share count becomes null, because shares were redeemed and the row does not say how many. Both markets are excluded. 0xc03: an index-only row on an outcome that pays $0.50, a shape never seen in real data: all held shares are burned, the cash matches the payout, and the row is flagged redeem_shape_unverified without excluding the market.",
+  "covers": ["spec §2.3 rule 4: nothing held", "spec §2.3 rule 4: redeem_shape_unverified", "spec §6.1 (I1)", "Auditor defect 4"],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "markets": [
+      { "condition_id": "0xc01", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"0.5\",\"0.5\"]", "fetched_at": 1796125800 },
+      { "condition_id": "0xc02", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"0\",\"1\"]", "fetched_at": 1796125800 },
+      { "condition_id": "0xc03", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"0.5\",\"0.5\"]", "fetched_at": 1796125800 }
+    ],
+    "outcome_tokens": [
+      { "token_id": "101", "condition_id": "0xc01", "outcome_index": 0 },
+      { "token_id": "102", "condition_id": "0xc01", "outcome_index": 1 },
+      { "token_id": "201", "condition_id": "0xc02", "outcome_index": 0 },
+      { "token_id": "202", "condition_id": "0xc02", "outcome_index": 1 },
+      { "token_id": "301", "condition_id": "0xc03", "outcome_index": 0 },
+      { "token_id": "302", "condition_id": "0xc03", "outcome_index": 1 }
+    ],
+    "settlements": [
+      { "condition_id": "0xc01", "status": "agree", "kind": "split", "payouts_json": "[\"0.5\",\"0.5\"]", "tokens_payouts_json": "[500000,500000]", "closed_at": 1790940000 },
+      { "condition_id": "0xc02", "status": "agree", "kind": "binary", "payouts_json": "[\"0\",\"1\"]", "tokens_payouts_json": "[0,1000000]", "closed_at": 1790940000 },
+      { "condition_id": "0xc03", "status": "agree", "kind": "split", "payouts_json": "[\"0.5\",\"0.5\"]", "tokens_payouts_json": "[500000,500000]", "closed_at": 1790951400 }
+    ],
+    "activity": [
+      { "seq": 1, "ts": 1790942400, "type": "REDEEM", "side": null, "condition_id": "0xc01", "token_id": null, "outcome_index": 999, "size_micro": 50000000, "usdc_size_micro": 50000000, "price": 0 },
+      { "seq": 2, "ts": 1790946000, "type": "REDEEM", "side": null, "condition_id": "0xc02", "token_id": null, "outcome_index": 1, "size_micro": 30000000, "usdc_size_micro": 30000000, "price": 0 },
+      { "seq": 3, "ts": 1790949600, "type": "TRADE", "side": "BUY", "condition_id": "0xc03", "token_id": "301", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 45000000, "price": 0.45 },
+      { "seq": 4, "ts": 1790953200, "type": "REDEEM", "side": null, "condition_id": "0xc03", "token_id": null, "outcome_index": 0, "size_micro": 50000000, "usdc_size_micro": 50000000, "price": 0 }
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "0xc01 seq 1: market-level REDEEM (no token, outcome_index 999), U = 50,000,000. Held: 101 = 0, 102 = 0. Nothing held and U > 0: no disposal is run, no token gets a ledger entry. unallocated_cash = +50,000,000. Flag unexplained_inventory. size is not read.",
+    "0xc01: cash_net = 50,000,000. (I1) 50,000,000 + 0 = 0 + 0 + 50,000,000. Flat: closed. Ineligible: net_pnl null.",
+    "0xc02 seq 2: index-only REDEEM, outcome_index 1 -> token 202, U = 30,000,000. Held of 202: 0. Nothing held and U > 0: P of 202 = 30,000,000; its unexplained_shares becomes null (the number of shares redeemed is not known; size is not read as shares). Flag unexplained_inventory.",
+    "0xc02: cash_net = 30,000,000. (I1) 30,000,000 + 0 = 0 + 30,000,000 + 0. Ineligible.",
+    "0xc03 seq 3 BUY 100 sh of 301 for $45: S = 100,000,000; C = 45,000,000.",
+    "0xc03 seq 4: index-only REDEEM, outcome_index 0 -> token 301, U = 50,000,000. All held shares are burned: 100,000,000 (the row's size of 50,000,000 is not read; reading it as shares would leave 50 shares). Check: val(100,000,000, 500,000) = 50,000,000 = U: no redeem_inventory_mismatch. The outcome pays 0.5, not 1: flag redeem_shape_unverified.",
+    "0xc03: cost_out = floor(45,000,000 x 100,000,000 / 100,000,000) = 45,000,000. R = 5,000,000. Flat. cash_net = 5,000,000. Eligible, closed, win, payout_split (carried cost 45,000,000 = all of gross cost). (I1) 5,000,000 = 5,000,000. (I2) 5,000,000 = 5,000,000 + 0.",
+    "Wallet: n_markets 3, n_eligible 1, n_excluded 2. excluded_cash_known = 50,000,000 + 30,000,000 = 80,000,000. realized = 5,000,000. cash_total = 50,000,000 + 30,000,000 - 45,000,000 + 50,000,000 = 85,000,000. Grade capped at C."
+  ],
+  "expected": {
+    "tokens": {
+      "202": { "shares_micro": 0, "cost_micro": 0, "realized_pnl_micro": 0, "unexplained_shares_micro": null, "unknown_basis_proceeds_micro": 30000000, "flags": ["unexplained_inventory"] },
+      "301": { "shares_micro": 0, "cost_micro": 0, "realized_pnl_micro": 5000000, "unexplained_shares_micro": 0, "unknown_basis_proceeds_micro": 0, "flags": ["redeem_shape_unverified"] }
+    },
+    "markets": {
+      "0xc01": { "cash_net_micro": 50000000, "gross_cost_micro": 0, "cost_open_micro": 0, "realized_pnl_micro": 0, "unknown_basis_proceeds_micro": 0, "unallocated_cash_micro": 50000000, "open_value_micro": 0, "open_value_source": "none", "unredeemed_pnl_micro": 0, "unrealized_pnl_micro": 0, "net_pnl_micro": null, "status": "closed", "outcome": null, "settlement_bucket": null, "eligible": false, "flags": ["unexplained_inventory"] },
+      "0xc02": { "cash_net_micro": 30000000, "gross_cost_micro": 0, "cost_open_micro": 0, "realized_pnl_micro": 0, "unknown_basis_proceeds_micro": 30000000, "unallocated_cash_micro": 0, "open_value_micro": 0, "open_value_source": "none", "unredeemed_pnl_micro": 0, "unrealized_pnl_micro": 0, "net_pnl_micro": null, "status": "closed", "outcome": null, "settlement_bucket": null, "eligible": false, "flags": ["unexplained_inventory"] },
+      "0xc03": { "cash_net_micro": 5000000, "gross_cost_micro": 45000000, "cost_open_micro": 0, "realized_pnl_micro": 5000000, "unknown_basis_proceeds_micro": 0, "unallocated_cash_micro": 0, "open_value_micro": 0, "open_value_source": "none", "unredeemed_pnl_micro": 0, "unrealized_pnl_micro": 0, "net_pnl_micro": 5000000, "status": "closed", "outcome": "win", "settlement_bucket": "payout_split", "eligible": true, "flags": ["redeem_shape_unverified"] }
+    },
+    "wallet": {
+      "n_markets": 3, "n_eligible": 1, "n_excluded": 2,
+      "excluded_cash_known_micro": 80000000, "excluded_cash_n_null": 0,
+      "realized_cash_pnl_micro": 5000000, "unredeemed_pnl_micro": 0, "realized_pnl_micro": 5000000,
+      "unrealized_pnl_micro": null, "unrealized_n": 0, "unrealized_n_null": 0,
+      "trading_pnl_micro": 5000000, "income_micro": null, "net_pnl_micro": 5000000, "net_pnl_complete": false,
+      "win_rate": { "wins": 1, "losses": 0, "breakeven": 0, "n_excluded": 2 },
+      "grade_cap": "C"
+    },
+    "identity": { "holds": true, "cash_total_micro": 85000000, "n_rows": 4, "n_rows_applied": 4, "n_rows_unmapped": 0 }
+  }
+}

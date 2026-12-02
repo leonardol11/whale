@@ -1,0 +1,92 @@
+{
+  "name": "18_transfer_out_snapshot",
+  "description": "A transfer out leaves no activity row; it shows only when the ledger balance is compared with the positions snapshot. Three markets: 0xc01 holds 100 shares in the ledger but the snapshot has no such position (mismatch); 0xc02 differs from the snapshot by 46 micro-shares because the snapshot carries four decimals (match within tolerance); 0xc03 holds a settled loser that the snapshot does not list (worthless residual, not a mismatch).",
+  "covers": ["plan §14: transfer out", "spec §6.4", "spec §3.4 balance_mismatch"],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "markets": [
+      { "condition_id": "0xc01", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": "[\"0.5\",\"0.5\"]", "fetched_at": 1796125800 },
+      { "condition_id": "0xc02", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": "[\"0.5\",\"0.5\"]", "fetched_at": 1796125800 },
+      { "condition_id": "0xc03", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"0\",\"1\"]", "fetched_at": 1796125800 }
+    ],
+    "outcome_tokens": [
+      { "token_id": "101", "condition_id": "0xc01", "outcome_index": 0 },
+      { "token_id": "102", "condition_id": "0xc01", "outcome_index": 1 },
+      { "token_id": "201", "condition_id": "0xc02", "outcome_index": 0 },
+      { "token_id": "202", "condition_id": "0xc02", "outcome_index": 1 },
+      { "token_id": "301", "condition_id": "0xc03", "outcome_index": 0 },
+      { "token_id": "302", "condition_id": "0xc03", "outcome_index": 1 }
+    ],
+    "settlements": [
+      { "condition_id": "0xc03", "status": "agree", "kind": "binary", "payouts_json": "[\"0\",\"1\"]", "tokens_payouts_json": "[0,1000000]", "closed_at": 1790951400 }
+    ],
+    "activity": [
+      { "seq": 1, "ts": 1790942400, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "101", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 40000000, "price": 0.4 },
+      { "seq": 2, "ts": 1790946000, "type": "TRADE", "side": "BUY", "condition_id": "0xc02", "token_id": "201", "outcome_index": 0, "size_micro": 50004646, "usdc_size_micro": 25002323, "price": 0.5 },
+      { "seq": 3, "ts": 1790949600, "type": "TRADE", "side": "BUY", "condition_id": "0xc03", "token_id": "301", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 4000000, "price": 0.4 }
+    ],
+    "positions_snapshot": {
+      "rows": [
+        { "list": "current", "token_id": "201", "condition_id": "0xc02", "current_size_micro": 50004600, "realized_pnl_micro": 0 }
+      ]
+    },
+    "user_stats": null
+  },
+  "working": [
+    "Ledger: 101: S = 100,000,000, C = 40,000,000. 201: S = 50,004,646, C = 25,002,323. 301: S = 10,000,000, C = 4,000,000. No disposals, all R = 0.",
+    "Balance check, token 101: ledger 100,000,000, snapshot has no row -> 0. Difference 100,000,000 > 100. The market is not settled, so it is not a worthless residual. Mismatch, direction ledger_larger. 0xc01 is flagged balance_mismatch and is ineligible.",
+    "Balance check, token 201: ledger 50,004,646, snapshot 50,004,600. Ledger minus snapshot = 46, between 0 and 99: match (the snapshot truncates to four decimals).",
+    "Balance check, token 301: ledger 10,000,000, not in the snapshot, settlement agree with payout 0 for index 0: worthless_residual, not a mismatch.",
+    "balance_check: n_tokens = 3, n_match = 1, n_worthless_residual = 1, n_mismatch = 1, status fail.",
+    "0xc01 values are still computed from the ledger: open_value = val(100,000,000, 500,000) = 50,000,000; unrealized = 10,000,000; but net_pnl = null (ineligible). cash_net = -40,000,000. (I1) -40,000,000 + 40,000,000 = 0 + 0.",
+    "0xc02: open_value = val(50,004,646, 500,000): 50,004,646 x 500,000 = 25,002,323,000,000 = 1,000,000 x 25,002,323 + 0 -> 25,002,323. unrealized = 0. net_pnl = 0. cash_net = -25,002,323. (I1) -25,002,323 + 25,002,323 = 0. (I2) 0 = -25,002,323 + 25,002,323.",
+    "0xc03: settled, payout 0: open_value = 0, source settlement. unredeemed_pnl = -4,000,000. net_pnl = -4,000,000. Closed, loss, payout_0, flag unredeemed. cash_net = -4,000,000. (I1) -4,000,000 + 4,000,000 = 0. (I2) -4,000,000 = -4,000,000 + 0.",
+    "Wallet over the 2 eligible markets: realized_cash = 0; unredeemed = -4,000,000; realized = -4,000,000; unrealized = 0 over 1 open market (0xc02); trading = -4,000,000.",
+    "Excluded: 0xc01 with cash_known = -40,000,000. cash_total = -40,000,000 - 25,002,323 - 4,000,000 = -69,002,323."
+  ],
+  "expected": {
+    "tokens": {
+      "101": { "shares_micro": 100000000, "cost_micro": 40000000, "realized_pnl_micro": 0, "unexplained_shares_micro": 0, "unknown_basis_proceeds_micro": 0, "flags": [] },
+      "201": { "shares_micro": 50004646, "cost_micro": 25002323, "realized_pnl_micro": 0, "unexplained_shares_micro": 0, "unknown_basis_proceeds_micro": 0, "flags": [] },
+      "301": { "shares_micro": 10000000, "cost_micro": 4000000, "realized_pnl_micro": 0, "unexplained_shares_micro": 0, "unknown_basis_proceeds_micro": 0, "flags": [] }
+    },
+    "markets": {
+      "0xc01": {
+        "cash_net_micro": -40000000, "gross_cost_micro": 40000000, "cost_open_micro": 40000000,
+        "realized_pnl_micro": 0, "unknown_basis_proceeds_micro": 0,
+        "open_value_micro": 50000000, "open_value_source": "price", "open_value_reason": null, "stale": false,
+        "unredeemed_pnl_micro": 0, "unrealized_pnl_micro": 10000000, "net_pnl_micro": null,
+        "status": "open", "outcome": null, "settlement_bucket": null, "eligible": false, "flags": ["balance_mismatch"]
+      },
+      "0xc02": {
+        "cash_net_micro": -25002323, "gross_cost_micro": 25002323, "cost_open_micro": 25002323,
+        "realized_pnl_micro": 0, "unknown_basis_proceeds_micro": 0,
+        "open_value_micro": 25002323, "open_value_source": "price", "open_value_reason": null, "stale": false,
+        "unredeemed_pnl_micro": 0, "unrealized_pnl_micro": 0, "net_pnl_micro": 0,
+        "status": "open", "outcome": null, "settlement_bucket": null, "eligible": true, "flags": []
+      },
+      "0xc03": {
+        "cash_net_micro": -4000000, "gross_cost_micro": 4000000, "cost_open_micro": 4000000,
+        "realized_pnl_micro": 0, "unknown_basis_proceeds_micro": 0,
+        "open_value_micro": 0, "open_value_source": "settlement", "open_value_reason": null, "stale": false,
+        "unredeemed_pnl_micro": -4000000, "unrealized_pnl_micro": 0, "net_pnl_micro": -4000000,
+        "status": "closed", "outcome": "loss", "settlement_bucket": "payout_0", "eligible": true, "flags": ["unredeemed"]
+      }
+    },
+    "wallet": {
+      "n_markets": 3, "n_eligible": 2, "n_excluded": 1,
+      "excluded_cash_known_micro": -40000000, "excluded_cash_n_null": 0,
+      "realized_cash_pnl_micro": 0, "unredeemed_pnl_micro": -4000000, "realized_pnl_micro": -4000000,
+      "unrealized_pnl_micro": 0, "unrealized_n": 1, "unrealized_n_null": 0,
+      "trading_pnl_micro": -4000000, "income_micro": null, "net_pnl_micro": -4000000, "net_pnl_complete": false,
+      "win_rate": { "wins": 0, "losses": 1, "breakeven": 0, "n_excluded": 1, "n_open": 1 },
+      "balance_check": {
+        "status": "fail", "n_tokens": 3, "n_match": 1, "n_worthless_residual": 1, "n_not_comparable": 0, "n_snapshot_conflict": 0, "n_mismatch": 1,
+        "mismatches": [ { "token_id": "101", "ledger_micro": 100000000, "snapshot_micro": 0, "direction": "ledger_larger" } ]
+      },
+      "grade_cap": "C"
+    },
+    "identity": { "holds": true, "cash_total_micro": -69002323 }
+  }
+}

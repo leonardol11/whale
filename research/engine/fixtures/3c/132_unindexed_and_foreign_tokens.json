@@ -1,0 +1,50 @@
+{
+  "name": "132_unindexed_and_foreign_tokens",
+  "description": "A held token without an outcome index under a valid vector, and a buy whose token belongs to another condition: no payout, no price, and the position is open.",
+  "covers": [
+    "spec §5.5.6, §5.5.16",
+    "kills: an episode ended by a settlement that does not pay the held token",
+    "kills: filing the buy under the token's own condition",
+    "kills: an unknown result counted as a breakeven episode"
+  ],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "markets": [
+      {"condition_id": "0xc01", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"1\", \"0\"]", "fetched_at": 1796125800},
+      {"condition_id": "0xc02", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800},
+      {"condition_id": "0xc03", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": "[\"0.5\", \"0.5\"]", "fetched_at": 1796125800}
+    ],
+    "outcome_tokens": [
+      {"token_id": "011", "condition_id": "0xc01", "outcome_index": 0},
+      {"token_id": "012", "condition_id": "0xc01", "outcome_index": 1},
+      {"token_id": "021", "condition_id": "0xc02", "outcome_index": 0},
+      {"token_id": "022", "condition_id": "0xc02", "outcome_index": 1},
+      {"token_id": "031", "condition_id": "0xc03", "outcome_index": 0},
+      {"token_id": "032", "condition_id": "0xc03", "outcome_index": 1}
+    ],
+    "settlements": [
+      {"condition_id": "0xc01", "status": "agree", "kind": "binary", "payouts_json": "[\"1\", \"0\"]", "tokens_payouts_json": "[1000000, 0]", "closed_at": 1788307200}
+    ],
+    "activity": [
+      {"seq": 1, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "999", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5},
+      {"seq": 2, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc03", "token_id": "021", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 4000000, "price": 0.4}
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "01: token 999 is in no market: payout_unknown, open episode, not judged by sub-payout. 03: token 021 is outcome 0 of 0xc02 but the row says 0xc03: filed there, without price."
+  ],
+  "expected": {
+    "analytics": {
+      "markets": {
+        "0xc01": {"buy_payout_value_micro": null, "holding": [{"end_kind": "open", "end_ts": null, "hold_s": null}]},
+        "0xc03": {"buy_cash_micro": 4000000, "holding": [{"end_kind": "open"}]}
+      },
+      "attribution": {"total": {"n_markets": 2, "n_open": 2, "n_unvalued": 2}},
+      "holding": {"n_open": 2, "n": 0},
+      "units": {"episode": {"n": 0, "wins": 0, "losses": 0, "breakeven": 0, "rate": null, "n_decided": 0, "rate_sample_below_min": true}}
+    }
+  }
+}

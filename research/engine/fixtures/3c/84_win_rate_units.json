@@ -1,0 +1,64 @@
+{
+  "name": "84_win_rate_units",
+  "description": "The same wallet counted by market, episode, token and event group.",
+  "covers": [
+    "spec §5.5.4 units",
+    "kills: presenting token counts as market counts",
+    "kills: episodes of open markets dropped (0xc03's first episode) or an open episode counted",
+    "kills: a token's unredeemed result left out (0xc04)"
+  ],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "markets": [
+      {"condition_id": "0xc01", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"1\", \"0\"]", "fetched_at": 1796125800, "event_id": "A"},
+      {"condition_id": "0xc02", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800, "event_id": "A"},
+      {"condition_id": "0xc03", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": "[\"0.5\", \"0.5\"]", "fetched_at": 1796125800, "event_id": "B"},
+      {"condition_id": "0xc04", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"0\", \"1\"]", "fetched_at": 1796125800, "event_id": "C"}
+    ],
+    "outcome_tokens": [
+      {"token_id": "011", "condition_id": "0xc01", "outcome_index": 0},
+      {"token_id": "012", "condition_id": "0xc01", "outcome_index": 1},
+      {"token_id": "021", "condition_id": "0xc02", "outcome_index": 0},
+      {"token_id": "022", "condition_id": "0xc02", "outcome_index": 1},
+      {"token_id": "031", "condition_id": "0xc03", "outcome_index": 0},
+      {"token_id": "032", "condition_id": "0xc03", "outcome_index": 1},
+      {"token_id": "041", "condition_id": "0xc04", "outcome_index": 0},
+      {"token_id": "042", "condition_id": "0xc04", "outcome_index": 1}
+    ],
+    "settlements": [
+      {"condition_id": "0xc01", "status": "agree", "kind": "binary", "payouts_json": "[\"1\", \"0\"]", "tokens_payouts_json": "[1000000, 0]", "closed_at": 1788307200},
+      {"condition_id": "0xc04", "status": "agree", "kind": "binary", "payouts_json": "[\"0\", \"1\"]", "tokens_payouts_json": "[0, 1000000]", "closed_at": 1788307200}
+    ],
+    "activity": [
+      {"seq": 1, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 40000000, "price": 0.4},
+      {"seq": 2, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "012", "outcome_index": 1, "size_micro": 100000000, "usdc_size_micro": 50000000, "price": 0.5},
+      {"seq": 3, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc02", "token_id": "021", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5},
+      {"seq": 4, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc03", "token_id": "031", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5},
+      {"seq": 5, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc04", "token_id": "041", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 4000000, "price": 0.4},
+      {"seq": 6, "ts": 1788220810, "type": "TRADE", "side": "SELL", "condition_id": "0xc02", "token_id": "021", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 10000000, "price": 1.0},
+      {"seq": 7, "ts": 1788220810, "type": "TRADE", "side": "SELL", "condition_id": "0xc03", "token_id": "031", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 10000000, "price": 1.0},
+      {"seq": 8, "ts": 1788220820, "type": "TRADE", "side": "BUY", "condition_id": "0xc02", "token_id": "021", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5},
+      {"seq": 9, "ts": 1788220820, "type": "TRADE", "side": "BUY", "condition_id": "0xc03", "token_id": "031", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5},
+      {"seq": 10, "ts": 1788220830, "type": "TRADE", "side": "SELL", "condition_id": "0xc02", "token_id": "021", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 2000000, "price": 0.2},
+      {"seq": 11, "ts": 1788393600, "type": "REDEEM", "side": null, "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 100000000, "price": 0},
+      {"seq": 12, "ts": 1788393600, "type": "REDEEM", "side": null, "condition_id": "0xc01", "token_id": "012", "outcome_index": 1, "size_micro": 100000000, "usdc_size_micro": 0, "price": 0}
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "01: +100 - 90 = +10; tokens +60 and -50. 02: episodes +5 and -3; market and token +2. 03: first episode +5 (ended), second open: the market is open. 04: unredeemed loser -4.",
+    "Markets (K = 01, 02, 04): 2 wins, 1 loss. Episodes ended: 01 win, 02 win and loss, 03 win, 04 loss: 3 wins, 2 losses. Tokens of K: 01 win and loss, 02 win, 04 loss: 2 and 2. Event groups complete: A +12 win, C loss; B incomplete."
+  ],
+  "expected": {
+    "analytics": {
+      "units": {
+        "market": {"n": 3, "wins": 2, "losses": 1, "breakeven": 0, "rate": 0.6666666666666666, "n_decided": 3, "rate_sample_below_min": true},
+        "episode": {"n": 5, "wins": 3, "losses": 2, "breakeven": 0, "rate": 0.6, "n_decided": 5, "rate_sample_below_min": true},
+        "token": {"n": 4, "wins": 2, "losses": 2, "breakeven": 0, "rate": 0.5, "n_decided": 4, "rate_sample_below_min": true},
+        "event_group": {"n": 2, "wins": 1, "losses": 1, "breakeven": 0, "rate": 0.5, "n_decided": 2, "rate_sample_below_min": true}
+      }
+    }
+  }
+}

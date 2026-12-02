@@ -1,0 +1,52 @@
+{
+  "name": "90_category_exact_slug",
+  "description": "A slug matches only as a whole.",
+  "covers": [
+    "spec §5.5.3",
+    "kills: prefix or substring matching, in either direction"
+  ],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "category_map": {"version": "test-90", "rules": [{"slug": "tennis", "category": "tennis"}, {"slug": "politics-daily", "category": "politics"}]},
+    "markets": [
+      {"condition_id": "0xc01", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800, "tags_json": "[{\"id\": \"0\", \"label\": \"tennis-open\", \"slug\": \"tennis-open\"}]"},
+      {"condition_id": "0xc02", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800, "tags_json": "[{\"id\": \"0\", \"label\": \"politics\", \"slug\": \"politics\"}]"},
+      {"condition_id": "0xc03", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800, "tags_json": "[{\"id\": \"0\", \"label\": \"table-tennis\", \"slug\": \"table-tennis\"}]"},
+      {"condition_id": "0xc04", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800, "tags_json": "[{\"id\": \"0\", \"label\": \"tennis\", \"slug\": \"tennis\"}]"}
+    ],
+    "outcome_tokens": [
+      {"token_id": "011", "condition_id": "0xc01", "outcome_index": 0},
+      {"token_id": "012", "condition_id": "0xc01", "outcome_index": 1},
+      {"token_id": "021", "condition_id": "0xc02", "outcome_index": 0},
+      {"token_id": "022", "condition_id": "0xc02", "outcome_index": 1},
+      {"token_id": "031", "condition_id": "0xc03", "outcome_index": 0},
+      {"token_id": "032", "condition_id": "0xc03", "outcome_index": 1},
+      {"token_id": "041", "condition_id": "0xc04", "outcome_index": 0},
+      {"token_id": "042", "condition_id": "0xc04", "outcome_index": 1}
+    ],
+    "settlements": [],
+    "activity": [
+      {"seq": 1, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5},
+      {"seq": 2, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc02", "token_id": "021", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5},
+      {"seq": 3, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc03", "token_id": "031", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5},
+      {"seq": 4, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc04", "token_id": "041", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5}
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "Only 0xc04 carries a slug of the table. The other three are unmapped."
+  ],
+  "expected": {
+    "analytics": {
+      "markets": {
+        "0xc01": {"category": "uncategorized"},
+        "0xc02": {"category": "uncategorized"},
+        "0xc03": {"category": "uncategorized"},
+        "0xc04": {"category": "tennis"}
+      },
+      "attribution": {"by_category": {"uncategorized": {"n_markets": 3, "n_unmapped": 3, "n_no_tags": 0}}}
+    }
+  }
+}

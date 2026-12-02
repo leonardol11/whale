@@ -1,0 +1,52 @@
+{
+  "name": "121_presented_nothing_withheld",
+  "description": "Nothing is withheld: the display form is the output plus an empty list.",
+  "covers": [
+    "spec §5.5.15",
+    "kills: hiding fields of statements that are given",
+    "kills: a missing or null list",
+    "kills: changing the input"
+  ],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "analytics_params": {"min_event_groups": 3, "min_event_groups_per_half": 1, "min_event_groups_per_period": 1, "min_decided_event_groups": 3},
+    "markets": [
+      {"condition_id": "0xc01", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800, "event_id": "A"},
+      {"condition_id": "0xc02", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800, "event_id": "B"},
+      {"condition_id": "0xc03", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800, "event_id": "C"}
+    ],
+    "outcome_tokens": [
+      {"token_id": "011", "condition_id": "0xc01", "outcome_index": 0},
+      {"token_id": "012", "condition_id": "0xc01", "outcome_index": 1},
+      {"token_id": "021", "condition_id": "0xc02", "outcome_index": 0},
+      {"token_id": "022", "condition_id": "0xc02", "outcome_index": 1},
+      {"token_id": "031", "condition_id": "0xc03", "outcome_index": 0},
+      {"token_id": "032", "condition_id": "0xc03", "outcome_index": 1}
+    ],
+    "settlements": [],
+    "activity": [
+      {"seq": 1, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5},
+      {"seq": 2, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc02", "token_id": "021", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5},
+      {"seq": 3, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc03", "token_id": "031", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5},
+      {"seq": 4, "ts": 1788220801, "type": "TRADE", "side": "SELL", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 6000000, "price": 0.6},
+      {"seq": 5, "ts": 1790812800, "type": "TRADE", "side": "SELL", "condition_id": "0xc02", "token_id": "021", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 4000000, "price": 0.4},
+      {"seq": 6, "ts": 1793491200, "type": "TRADE", "side": "SELL", "condition_id": "0xc03", "token_id": "031", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 8000000, "price": 0.8}
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "Sep +1 (A), Oct -1 (B), Nov +3 (C), cost 5 each; 3 decided groups (2 wins, 1 loss), 3 months with trades, span 62.",
+    "Best month Nov 3 of 1 + 3 = 4: 0.75. Windows end on days 29 to 61 (33): day 29 holds day 0; day 30 to 59 hold day 30; day 60 is empty; day 61 holds day 61. Both halves have results."
+  ],
+  "expected": {
+    "analytics": {
+      "event_groups": {"wins": 2, "losses": 1, "interval_reason": null},
+      "persistence": {"best_month": {"status": "ok", "share": 0.75}, "rolling_30d": {"status": "ok", "n_windows": 33}, "split_half": {"status": "ok"}},
+      "statistics": {"suppressed": []}
+    },
+    "presented": {"withheld": [], "event_groups": {"wins": 2, "losses": 1}, "persistence": {"best_month": {"month": "2026-11"}}},
+    "presented_identical": true
+  }
+}

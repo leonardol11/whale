@@ -1,0 +1,66 @@
+{
+  "name": "82_observation_neg_risk_not_computed",
+  "description": "Neg-risk sets: nothing is computed, because the list of markets of an event is not stored and a converting wallet's events are excluded. Only the counts are reported.",
+  "covers": [
+    "spec §5.5.11 (b) observations.neg_risk_sets",
+    "kills: reporting an edge for 0xc03 and 0xc06 (Yes of both known markets of N2 for 0.80)",
+    "kills: counting the CONVERSION row's event id as a market",
+    "kills: counting excluded markets as absent"
+  ],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "markets": [
+      {"condition_id": "0xc01", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 1, "outcome_prices_json": null, "fetched_at": 1796125800, "neg_risk_market_id": "N1"},
+      {"condition_id": "0xc02", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 1, "outcome_prices_json": null, "fetched_at": 1796125800, "neg_risk_market_id": "N1"},
+      {"condition_id": "0xc03", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 1, "outcome_prices_json": null, "fetched_at": 1796125800, "neg_risk_market_id": "N2"},
+      {"condition_id": "0xc04", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 1, "outcome_prices_json": null, "fetched_at": 1796125800},
+      {"condition_id": "0xc05", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800},
+      {"condition_id": "0xc06", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 1, "outcome_prices_json": null, "fetched_at": 1796125800, "neg_risk_market_id": "N2"}
+    ],
+    "outcome_tokens": [
+      {"token_id": "011", "condition_id": "0xc01", "outcome_index": 0},
+      {"token_id": "012", "condition_id": "0xc01", "outcome_index": 1},
+      {"token_id": "021", "condition_id": "0xc02", "outcome_index": 0},
+      {"token_id": "022", "condition_id": "0xc02", "outcome_index": 1},
+      {"token_id": "031", "condition_id": "0xc03", "outcome_index": 0},
+      {"token_id": "032", "condition_id": "0xc03", "outcome_index": 1},
+      {"token_id": "041", "condition_id": "0xc04", "outcome_index": 0},
+      {"token_id": "042", "condition_id": "0xc04", "outcome_index": 1},
+      {"token_id": "051", "condition_id": "0xc05", "outcome_index": 0},
+      {"token_id": "052", "condition_id": "0xc05", "outcome_index": 1},
+      {"token_id": "061", "condition_id": "0xc06", "outcome_index": 0},
+      {"token_id": "062", "condition_id": "0xc06", "outcome_index": 1}
+    ],
+    "settlements": [],
+    "activity": [
+      {"seq": 1, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 4000000, "price": 0.4},
+      {"seq": 2, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc02", "token_id": "021", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 4000000, "price": 0.4},
+      {"seq": 3, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc03", "token_id": "031", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 4000000, "price": 0.4},
+      {"seq": 4, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc04", "token_id": "041", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 4000000, "price": 0.4},
+      {"seq": 5, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc05", "token_id": "051", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 4000000, "price": 0.4},
+      {"seq": 6, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc06", "token_id": "061", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 4000000, "price": 0.4},
+      {"seq": 7, "ts": 1788220805, "type": "CONVERSION", "side": null, "condition_id": "N1", "token_id": null, "outcome_index": 999, "size_micro": 10000000, "usdc_size_micro": 0, "price": 0}
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "The CONVERSION row names event N1: 0xc01 and 0xc02 are excluded; 0xc04 is neg-risk with no event id: excluded too (§10). 0xc03 and 0xc06 (N2) and 0xc05 stay. Neg-risk markets 5, excluded 3, events 2, without event id 1. N2's other markets are unknown, so $0.80 for two Yes tokens says nothing about a set."
+  ],
+  "expected": {
+    "analytics": {
+      "observations": {
+        "neg_risk_sets": {
+          "status": "not_computed",
+          "reason": "event_market_list_not_synced",
+          "n_neg_risk_markets": 5,
+          "n_neg_risk_markets_excluded": 3,
+          "n_excluded_by_conversion": 3,
+          "n_neg_risk_events": 2,
+          "n_without_neg_risk_market_id": 1
+        }
+      }
+    }
+  }
+}

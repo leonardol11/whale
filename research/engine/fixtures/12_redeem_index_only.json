@@ -1,0 +1,55 @@
+{
+  "name": "12_redeem_index_only",
+  "description": "The REDEEM shape found on 19 real rows: token_id NULL but a real outcome_index, on the winning outcome of a one-winner market, with size equal to usdc_size. The token is found through (condition_id, outcome_index) and all held shares of it are burned. The values are shaped exactly like the real rows (size = cash = shares held), so this fixture cannot by itself tell 'size is shares' from 'size is cash'; the spec chooses not to read size.",
+  "covers": ["spec §2.3 rule 2"],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "markets": [
+      { "condition_id": "0xc01", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"0\",\"1\"]", "fetched_at": 1796125800 }
+    ],
+    "outcome_tokens": [
+      { "token_id": "101", "condition_id": "0xc01", "outcome_index": 0 },
+      { "token_id": "102", "condition_id": "0xc01", "outcome_index": 1 }
+    ],
+    "settlements": [
+      { "condition_id": "0xc01", "status": "agree", "kind": "binary", "payouts_json": "[\"0\",\"1\"]", "tokens_payouts_json": "[0,1000000]", "closed_at": 1790944200 }
+    ],
+    "activity": [
+      { "seq": 1, "ts": 1790942400, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "102", "outcome_index": 1, "size_micro": 100000000, "usdc_size_micro": 90000000, "price": 0.9 },
+      { "seq": 2, "ts": 1790946000, "type": "REDEEM", "side": null, "condition_id": "0xc01", "token_id": null, "outcome_index": 1, "size_micro": 100000000, "usdc_size_micro": 100000000, "price": 0 }
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "seq 1 BUY 100 sh of 102 for $90: S102 = 100,000,000; C102 = 90,000,000.",
+    "seq 2 REDEEM with token_id NULL and outcome_index 1: index-only. The token is outcome_tokens(0xc01, 1) = 102. All held shares of 102 are burned: 100,000,000, for proceeds U = 100,000,000.",
+    "cost_out = 90,000,000. R102 = 100,000,000 - 90,000,000 = 10,000,000. S102 = 0.",
+    "Check: val(100,000,000, 1,000,000) = 100,000,000 = U: no redeem_inventory_mismatch. The outcome pays 1: no redeem_shape_unverified.",
+    "Market: cash_net = -90,000,000 + 100,000,000 = 10,000,000. Closed, win, payout_1.",
+    "(I1) 10,000,000 + 0 = 10,000,000 + 0. (I2) 10,000,000 = 10,000,000 + 0."
+  ],
+  "expected": {
+    "tokens": {
+      "102": { "shares_micro": 0, "cost_micro": 0, "realized_pnl_micro": 10000000, "unexplained_shares_micro": 0, "unknown_basis_proceeds_micro": 0, "flags": [] }
+    },
+    "markets": {
+      "0xc01": {
+        "cash_net_micro": 10000000, "gross_cost_micro": 90000000, "cost_open_micro": 0,
+        "realized_pnl_micro": 10000000, "unknown_basis_proceeds_micro": 0,
+        "open_value_micro": 0, "open_value_source": "none", "open_value_reason": null, "stale": false,
+        "unredeemed_pnl_micro": 0, "unrealized_pnl_micro": 0, "net_pnl_micro": 10000000,
+        "status": "closed", "outcome": "win", "settlement_bucket": "payout_1", "eligible": true, "flags": []
+      }
+    },
+    "wallet": {
+      "n_markets": 1, "n_eligible": 1, "n_excluded": 0,
+      "realized_cash_pnl_micro": 10000000, "unredeemed_pnl_micro": 0, "realized_pnl_micro": 10000000,
+      "trading_pnl_micro": 10000000, "net_pnl_micro": 10000000, "net_pnl_complete": true,
+      "win_rate": { "wins": 1, "losses": 0, "breakeven": 0 },
+      "grade_cap": null
+    },
+    "identity": { "holds": true, "cash_total_micro": 10000000 }
+  }
+}

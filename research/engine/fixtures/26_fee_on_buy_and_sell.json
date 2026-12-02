@@ -1,0 +1,57 @@
+{
+  "name": "26_fee_on_buy_and_sell",
+  "description": "A taker buy and a taker sell, each charged a fee of shares x 0.05 x p x (1 - p). usdc_size is the cash that moved, fee included: the buy cost $41.20 for a $40 notional and the sell brought $58.80 for a $60 notional. P&L is cash basis ($17.60). The fee estimate ($2.40) is shown separately and is not subtracted again.",
+  "covers": ["plan §14: fee on buy and on sell", "spec §3.1 fees are cash basis", "spec §5.3 fee estimate"],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "markets": [
+      { "condition_id": "0xc01", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": "[\"0.6\",\"0.4\"]", "fetched_at": 1796125800 }
+    ],
+    "outcome_tokens": [
+      { "token_id": "101", "condition_id": "0xc01", "outcome_index": 0 },
+      { "token_id": "102", "condition_id": "0xc01", "outcome_index": 1 }
+    ],
+    "settlements": [],
+    "activity": [
+      { "seq": 1, "ts": 1790942400, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "101", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 41200000, "price": 0.4 },
+      { "seq": 2, "ts": 1790946000, "type": "TRADE", "side": "SELL", "condition_id": "0xc01", "token_id": "101", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 58800000, "price": 0.6 }
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "How the inputs were built: buy fee = 100 x 0.05 x 0.4 x 0.6 = 1.2, so cash out = 40 + 1.2 = 41.2. Sell fee = 100 x 0.05 x 0.6 x 0.4 = 1.2, so cash in = 60 - 1.2 = 58.8.",
+    "seq 1 BUY 100 sh for 41,200,000: S = 100,000,000; C = 41,200,000 (the fee is inside the cost).",
+    "seq 2 SELL 100 sh for 58,800,000: cost_out = 41,200,000. R = 58,800,000 - 41,200,000 = 17,600,000. S = 0; C = 0.",
+    "Market: cash_net = -41,200,000 + 58,800,000 = 17,600,000. Closed, win, exited.",
+    "(I1) 17,600,000 + 0 = 17,600,000 + 0. (I2) 17,600,000 = 17,600,000 + 0.",
+    "Fee estimate seq 1 (BUY): notional = round_half_up(100,000,000 x 0.4) = 40,000,000. fee = U - notional = 41,200,000 - 40,000,000 = 1,200,000.",
+    "Fee estimate seq 2 (SELL): notional = round_half_up(100,000,000 x 0.6) = 60,000,000. fee = notional - U = 60,000,000 - 58,800,000 = 1,200,000.",
+    "fees_estimated = 2,400,000. Gross of fees the trade made 20,000,000; 20,000,000 - 2,400,000 = 17,600,000, which is the cash-basis P&L. Subtracting the estimate from the P&L would count the fee twice."
+  ],
+  "expected": {
+    "tokens": {
+      "101": { "shares_micro": 0, "cost_micro": 0, "realized_pnl_micro": 17600000, "unexplained_shares_micro": 0, "unknown_basis_proceeds_micro": 0, "flags": [] }
+    },
+    "markets": {
+      "0xc01": {
+        "cash_net_micro": 17600000, "gross_cost_micro": 41200000, "cost_open_micro": 0,
+        "realized_pnl_micro": 17600000, "unknown_basis_proceeds_micro": 0,
+        "open_value_micro": 0, "open_value_source": "none", "open_value_reason": null, "stale": false,
+        "unredeemed_pnl_micro": 0, "unrealized_pnl_micro": 0, "net_pnl_micro": 17600000,
+        "status": "closed", "outcome": "win", "settlement_bucket": "exited", "eligible": true, "flags": [],
+        "fees_estimated_micro": 2400000
+      }
+    },
+    "wallet": {
+      "n_markets": 1, "n_eligible": 1, "n_excluded": 0,
+      "realized_cash_pnl_micro": 17600000, "unredeemed_pnl_micro": 0, "realized_pnl_micro": 17600000,
+      "trading_pnl_micro": 17600000, "income_micro": null, "net_pnl_micro": 17600000, "net_pnl_complete": true,
+      "fees_estimated_micro": 2400000, "fees_n_null": 0,
+      "win_rate": { "wins": 1, "losses": 0, "breakeven": 0 },
+      "grade_cap": null
+    },
+    "identity": { "holds": true, "cash_total_micro": 17600000 }
+  }
+}

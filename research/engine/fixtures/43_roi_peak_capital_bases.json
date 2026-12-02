@@ -1,0 +1,70 @@
+{
+  "name": "43_roi_peak_capital_bases",
+  "description": "The two peak-capital ROI variants and what stays out of both. 0xc01: $1,000 split into full sets and parked (no price risk; it can be merged back for $1,000 at any time). 0xc02: a $40 bet that made $20 while the parking was open. 0xc03: a $30 position with no price (unvalued). ROI on peak capital divides by all cash tied up in valued markets ($1,040); ROI on peak risk capital leaves the full sets out ($40). The unvalued market is in neither the P&L nor the capital of either ratio, and is reported beside them. Dividing by $1,070 (unvalued cost in the denominator only) is the mixed-base error the first version of the spec made.",
+  "covers": ["spec §5.4 ROI on_peak_capital and on_peak_risk_capital", "Auditor defect 5"],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "markets": [
+      { "condition_id": "0xc01", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800 },
+      { "condition_id": "0xc02", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": "[\"0.6\",\"0.4\"]", "fetched_at": 1796125800 },
+      { "condition_id": "0xc03", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800 }
+    ],
+    "outcome_tokens": [
+      { "token_id": "101", "condition_id": "0xc01", "outcome_index": 0 },
+      { "token_id": "102", "condition_id": "0xc01", "outcome_index": 1 },
+      { "token_id": "201", "condition_id": "0xc02", "outcome_index": 0 },
+      { "token_id": "202", "condition_id": "0xc02", "outcome_index": 1 },
+      { "token_id": "301", "condition_id": "0xc03", "outcome_index": 0 },
+      { "token_id": "302", "condition_id": "0xc03", "outcome_index": 1 }
+    ],
+    "settlements": [],
+    "activity": [
+      { "seq": 1, "ts": 1790942400, "type": "SPLIT", "side": null, "condition_id": "0xc01", "token_id": null, "outcome_index": 999, "size_micro": 1000000000, "usdc_size_micro": 1000000000, "price": 0.5 },
+      { "seq": 2, "ts": 1790946000, "type": "TRADE", "side": "BUY", "condition_id": "0xc02", "token_id": "201", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 40000000, "price": 0.4 },
+      { "seq": 3, "ts": 1790949600, "type": "TRADE", "side": "BUY", "condition_id": "0xc03", "token_id": "301", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 30000000, "price": 0.3 },
+      { "seq": 4, "ts": 1790953200, "type": "TRADE", "side": "SELL", "condition_id": "0xc02", "token_id": "201", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 60000000, "price": 0.6 }
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "0xc01 seq 1 SPLIT 1000 sets for $1000: tokens 101 and 102 each S = 1,000,000,000, C = 500,000,000 (basis_allocated). Open. F = 1,000,000,000 full sets = 1,000,000,000 micro-USD, no price needed. open_value = 1,000,000,000 (full_set). unrealized = 0. net_pnl = 0. cash_net = -1,000,000,000. (I1) -1,000,000,000 + 1,000,000,000 = 0. (I2) 0 = -1,000,000,000 + 1,000,000,000.",
+    "0xc02: BUY 100 sh for $40 (seq 2), SELL 100 sh for $60 (seq 4): R = 20,000,000. Closed, win, exited. cash_net = 20,000,000.",
+    "0xc03: BUY 100 sh for $30 (seq 3). Open, no price: open_value null, unrealized null, net_pnl null. Eligible, unvalued. cash_net = -30,000,000. (I1) -30,000,000 + 30,000,000 = 0.",
+    "Totals: realized_cash = 0 + 20,000,000 + 0 = 20,000,000. Unrealized aggregate: 0xc01 (0) and 0xc03 (null): value 0, n 2, n_null 1. unvalued_cost = 30,000,000. trading_pnl = 20,000,000. net_pnl_complete = false.",
+    "ROI on cost: K = {0xc02}: 20,000,000 / 40,000,000 = 0.5.",
+    "V = eligible markets with a non-null net_pnl = {0xc01, 0xc02}. pnl = 0 + 20,000,000 = 20,000,000 for both peak variants. 0xc03 is not in V: n_unvalued = 1, unvalued_cost = 30,000,000.",
+    "on_peak_capital, walking the entries of V: seq 1: 0xc01 cost_open 1,000,000,000 -> 1,000,000,000. seq 2: + 0xc02 40,000,000 -> 1,040,000,000. (seq 3 belongs to 0xc03, not in V.) seq 4: 0xc02 flat -> 1,000,000,000. Peak = 1,040,000,000. value = 20,000,000 / 1,040,000,000 = 0.019230769230769.",
+    "on_peak_risk_capital: each market contributes max(0, cost_open - F). seq 1: 0xc01: max(0, 1,000,000,000 - 1,000,000,000) = 0. seq 2: 0xc01 0 + 0xc02 max(0, 40,000,000 - 0) = 40,000,000. seq 4: 0. Peak = 40,000,000. value = 20,000,000 / 40,000,000 = 0.5.",
+    "cash_total = -1,000,000,000 - 40,000,000 - 30,000,000 + 60,000,000 = -1,010,000,000. A missing price caps the grade at B."
+  ],
+  "expected": {
+    "tokens": {
+      "101": { "shares_micro": 1000000000, "cost_micro": 500000000, "realized_pnl_micro": 0, "unexplained_shares_micro": 0, "unknown_basis_proceeds_micro": 0, "flags": ["basis_allocated"] },
+      "102": { "shares_micro": 1000000000, "cost_micro": 500000000, "realized_pnl_micro": 0, "unexplained_shares_micro": 0, "unknown_basis_proceeds_micro": 0, "flags": ["basis_allocated"] },
+      "201": { "shares_micro": 0, "cost_micro": 0, "realized_pnl_micro": 20000000, "unexplained_shares_micro": 0, "unknown_basis_proceeds_micro": 0, "flags": [] },
+      "301": { "shares_micro": 100000000, "cost_micro": 30000000, "realized_pnl_micro": 0, "unexplained_shares_micro": 0, "unknown_basis_proceeds_micro": 0, "flags": [] }
+    },
+    "markets": {
+      "0xc01": { "cash_net_micro": -1000000000, "gross_cost_micro": 1000000000, "cost_open_micro": 1000000000, "realized_pnl_micro": 0, "unknown_basis_proceeds_micro": 0, "open_value_micro": 1000000000, "open_value_source": "full_set", "stale": false, "full_set_value_micro": 1000000000, "unredeemed_pnl_micro": 0, "unrealized_pnl_micro": 0, "net_pnl_micro": 0, "status": "open", "outcome": null, "settlement_bucket": null, "eligible": true, "flags": ["basis_allocated"] },
+      "0xc02": { "cash_net_micro": 20000000, "gross_cost_micro": 40000000, "cost_open_micro": 0, "realized_pnl_micro": 20000000, "unknown_basis_proceeds_micro": 0, "open_value_micro": 0, "open_value_source": "none", "unredeemed_pnl_micro": 0, "unrealized_pnl_micro": 0, "net_pnl_micro": 20000000, "status": "closed", "outcome": "win", "settlement_bucket": "exited", "eligible": true, "flags": [] },
+      "0xc03": { "cash_net_micro": -30000000, "gross_cost_micro": 30000000, "cost_open_micro": 30000000, "realized_pnl_micro": 0, "unknown_basis_proceeds_micro": 0, "open_value_micro": null, "open_value_reason": "no_price", "unredeemed_pnl_micro": 0, "unrealized_pnl_micro": null, "net_pnl_micro": null, "status": "open", "outcome": null, "settlement_bucket": null, "eligible": true, "flags": ["no_price"] }
+    },
+    "wallet": {
+      "n_markets": 3, "n_eligible": 3, "n_excluded": 0,
+      "realized_cash_pnl_micro": 20000000, "unredeemed_pnl_micro": 0, "realized_pnl_micro": 20000000,
+      "unrealized_pnl_micro": 0, "unrealized_n": 2, "unrealized_n_null": 1, "unvalued_cost_micro": 30000000,
+      "trading_pnl_micro": 20000000, "income_micro": null, "net_pnl_micro": 20000000, "net_pnl_complete": false,
+      "win_rate": { "wins": 1, "losses": 0, "breakeven": 0, "n_excluded": 0, "n_open": 2, "n_payout_unknown": 0 },
+      "roi": {
+        "on_cost": { "pnl_micro": 20000000, "cost_micro": 40000000, "value": 0.5 },
+        "on_peak_capital": { "pnl_micro": 20000000, "peak_micro": 1040000000, "value": 0.019230769230769 },
+        "on_peak_risk_capital": { "pnl_micro": 20000000, "peak_micro": 40000000, "value": 0.5 },
+        "n_unvalued": 1, "unvalued_cost_micro": 30000000
+      },
+      "grade_cap": "B"
+    },
+    "identity": { "holds": true, "cash_total_micro": -1010000000, "n_rows": 4, "n_rows_applied": 4, "n_rows_unmapped": 0 }
+  }
+}

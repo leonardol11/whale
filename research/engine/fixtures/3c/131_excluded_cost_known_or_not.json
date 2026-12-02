@@ -1,0 +1,49 @@
+{
+  "name": "131_excluded_cost_known_or_not",
+  "description": "The gross cost of an excluded market is known only when its purchases are: not for a market seen only in the snapshot, with unexplained shares, a balance mismatch, a conversion or an unknown input.",
+  "covers": [
+    "spec §5.5.7 coverage",
+    "kills: a snapshot-only market counted as cost 0",
+    "kills: the cost seen in a conversion's event or with unexplained shares counted as known"
+  ],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "markets": [
+      {"condition_id": "0xc01", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800},
+      {"condition_id": "0xc02", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800},
+      {"condition_id": "0xc03", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 1, "outcome_prices_json": null, "fetched_at": 1796125800, "neg_risk_market_id": "N1"},
+      {"condition_id": "0xc04", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800}
+    ],
+    "outcome_tokens": [
+      {"token_id": "011", "condition_id": "0xc01", "outcome_index": 0},
+      {"token_id": "012", "condition_id": "0xc01", "outcome_index": 1},
+      {"token_id": "021", "condition_id": "0xc02", "outcome_index": 0},
+      {"token_id": "022", "condition_id": "0xc02", "outcome_index": 1},
+      {"token_id": "031", "condition_id": "0xc03", "outcome_index": 0},
+      {"token_id": "032", "condition_id": "0xc03", "outcome_index": 1},
+      {"token_id": "041", "condition_id": "0xc04", "outcome_index": 0},
+      {"token_id": "042", "condition_id": "0xc04", "outcome_index": 1}
+    ],
+    "settlements": [],
+    "activity": [
+      {"seq": 1, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 20000000, "usdc_size_micro": 10000000, "price": 0.5},
+      {"seq": 2, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc03", "token_id": "031", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 4000000, "price": 0.4},
+      {"seq": 3, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc04", "token_id": "041", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5},
+      {"seq": 4, "ts": 1788220801, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 0, "usdc_size_micro": 1000000, "price": 0},
+      {"seq": 5, "ts": 1788220802, "type": "CONVERSION", "side": null, "condition_id": "N1", "token_id": null, "outcome_index": 999, "size_micro": 1000000, "usdc_size_micro": 0, "price": 0},
+      {"seq": 6, "ts": 1788220803, "type": "TRADE", "side": "SELL", "condition_id": "0xc04", "token_id": "041", "outcome_index": 0, "size_micro": 20000000, "usdc_size_micro": 12000000, "price": 0.6},
+      {"seq": 7, "ts": 1788220804, "type": "TRADE", "side": "SELL", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 20000000, "usdc_size_micro": 11000000, "price": 0.55}
+    ],
+    "positions_snapshot": {"rows": [{"list": "current", "token_id": "021", "condition_id": "0xc02", "current_size_micro": 10000000, "realized_pnl_micro": 0}, {"list": "current", "token_id": "031", "condition_id": "0xc03", "current_size_micro": 10000000, "realized_pnl_micro": 0}]},
+    "user_stats": null
+  },
+  "working": [
+    "01 zero_share_row only: its buys cost 10 and are all seen: known. 02 snapshot only: unknown. 03 conversion: unknown. 04 sold more than bought: unknown. Excluded 4: known 10, 3 unknown."
+  ],
+  "expected": {
+    "analytics": {
+      "capital": {"n_excluded": 4, "excluded_gross_cost_micro": 10000000, "excluded_gross_cost_n_null": 3, "partial": true}
+    }
+  }
+}

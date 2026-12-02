@@ -1,0 +1,49 @@
+{
+  "name": "42_null_usdc_uncovered",
+  "description": "A sell of 150 shares against a balance of 100 whose usdc_size is NULL. The shares are known: 100 covered, 50 uncovered. The proceeds are not, so the unknown-basis proceeds of the 50 uncovered shares are unknown too: null, not 0. (Fixture 30 is the same without uncovered shares, where unknown-basis proceeds stay a known 0.)",
+  "covers": ["spec §2.2 NULL rule: disposal with U NULL and uncovered shares", "Auditor defect 9"],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "markets": [
+      { "condition_id": "0xc01", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": "[\"0.5\",\"0.5\"]", "fetched_at": 1796125800 }
+    ],
+    "outcome_tokens": [
+      { "token_id": "101", "condition_id": "0xc01", "outcome_index": 0 },
+      { "token_id": "102", "condition_id": "0xc01", "outcome_index": 1 }
+    ],
+    "settlements": [],
+    "activity": [
+      { "seq": 1, "ts": 1790942400, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "101", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 40000000, "price": 0.4 },
+      { "seq": 2, "ts": 1790946000, "type": "TRADE", "side": "SELL", "condition_id": "0xc01", "token_id": "101", "outcome_index": 0, "size_micro": 150000000, "usdc_size_micro": null, "price": 0.5 }
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "seq 1 BUY 100 sh for $40: S = 100,000,000; C = 40,000,000.",
+    "seq 2 SELL 150 sh, usdc_size NULL. Shares are applied: covered = 100,000,000, uncovered = 50,000,000. S = 0. X = 50,000,000 (known). Flag unexplained_inventory.",
+    "The proceeds are unknown, so the uncovered part of them is unknown: P = null from this row on. cost_micro and realized_pnl_micro are null from this row on (U NULL). Flag null_input.",
+    "Market: null_input. cash_net = null; cash_known = -40,000,000; n_null_cash = 1. All P&L, cost and value fields null. Status unknown. Ineligible.",
+    "Wallet: the only market is excluded: P&L aggregates null. excluded_cash_known = -40,000,000 with excluded_cash_n_null = 1. Fee estimate: seq 1 is 0; seq 2 has no cash: fees_n_null = 1.",
+    "(I3) raw rows with known cash: -40,000,000. Outputs: cash_known -40,000,000. (I4) 2 = 2 + 0."
+  ],
+  "expected": {
+    "tokens": {
+      "101": { "shares_micro": 0, "cost_micro": null, "realized_pnl_micro": null, "unexplained_shares_micro": 50000000, "unknown_basis_proceeds_micro": null, "flags": ["null_input", "unexplained_inventory"] }
+    },
+    "markets": {
+      "0xc01": { "cash_net_micro": null, "cash_known_micro": -40000000, "n_null_cash": 1, "gross_cost_micro": null, "cost_open_micro": null, "realized_pnl_micro": null, "unknown_basis_proceeds_micro": null, "open_value_micro": null, "open_value_source": null, "unredeemed_pnl_micro": null, "unrealized_pnl_micro": null, "net_pnl_micro": null, "status": "unknown", "outcome": null, "settlement_bucket": null, "eligible": false, "flags": ["null_input", "unexplained_inventory"], "episodes": null }
+    },
+    "wallet": {
+      "n_markets": 1, "n_eligible": 0, "n_excluded": 1,
+      "excluded_cash_known_micro": -40000000, "excluded_cash_n_null": 1,
+      "realized_cash_pnl_micro": null, "unredeemed_pnl_micro": null, "realized_pnl_micro": null,
+      "unrealized_pnl_micro": null, "unrealized_n": 0, "unrealized_n_null": 0,
+      "trading_pnl_micro": null, "income_micro": null, "net_pnl_micro": null, "net_pnl_complete": false,
+      "fees_estimated_micro": 0, "fees_n_null": 1,
+      "grade_cap": "C"
+    },
+    "identity": { "holds": true, "cash_total_micro": -40000000, "n_rows": 2, "n_rows_applied": 2, "n_rows_unmapped": 0 }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "name": "67_holding_dust_and_zero_cost",
+  "description": "Dust left after selling out still ends the episode at settlement and is counted; an episode whose shares were free has weight 0.",
+  "covers": [
+    "spec §5.5.6 dust and zero weight",
+    "kills: dividing by a zero total weight",
+    "kills: not counting dust_carried episodes"
+  ],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "markets": [
+      {"condition_id": "0xc01", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"1\", \"0\"]", "fetched_at": 1796125800}
+    ],
+    "outcome_tokens": [
+      {"token_id": "011", "condition_id": "0xc01", "outcome_index": 0},
+      {"token_id": "012", "condition_id": "0xc01", "outcome_index": 1}
+    ],
+    "settlements": [
+      {"condition_id": "0xc01", "status": "agree", "kind": "binary", "payouts_json": "[\"1\", \"0\"]", "tokens_payouts_json": "[1000000, 0]", "closed_at": 1788652800}
+    ],
+    "activity": [
+      {"seq": 1, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 0, "price": 0.0},
+      {"seq": 2, "ts": 1788220900, "type": "TRADE", "side": "SELL", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 1000000, "price": 0.01},
+      {"seq": 3, "ts": 1788221000, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 50000000, "price": 0.5},
+      {"seq": 4, "ts": 1788221100, "type": "TRADE", "side": "SELL", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 99500000, "usdc_size_micro": 50000000, "price": 0.5025125628140703},
+      {"seq": 5, "ts": 1788998400, "type": "REDEEM", "side": null, "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 500000, "usdc_size_micro": 500000, "price": 0}
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "Episode 1: 100 free shares held 100 s, cost 0, exit. Episode 2: opened T0 + 200 at cost 50; 99.5 sh sold; cost_out = 50,000,000 x 99,500,000 / 100,000,000 = 49,750,000 exactly; 0.5 sh redeemed at cost 250,000. carried_cost 250,000 x 100 = 25,000,000 < gross_cost 50,000,000: dust_carried. The episode still ends at closed_at: 432,000 - 200 = 431,800 s.",
+    "n = 2: p25 = 1st = 100; median = ceil(4/4) = 1st = 100; p75 = ceil(6/4) = 2nd = 431,800. Weighted: W = 50; cumulative 0, 50: all three quantiles are 431,800."
+  ],
+  "expected": {
+    "analytics": {
+      "holding": {
+        "n_episodes": 2,
+        "n_open": 0,
+        "n_null_end": 0,
+        "n": 2,
+        "n_exit": 1,
+        "n_settlement": 1,
+        "n_dust_carried": 1,
+        "min_s": 100,
+        "p25_s": 100,
+        "median_s": 100,
+        "p75_s": 431800,
+        "max_s": 431800,
+        "cost_weighted": {"total_cost_micro": 50000000, "p25_s": 431800, "median_s": 431800, "p75_s": 431800}
+      }
+    }
+  }
+}

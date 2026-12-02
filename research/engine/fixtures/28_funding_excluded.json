@@ -1,0 +1,58 @@
+{
+  "name": "28_funding_excluded",
+  "description": "A deposit, a withdrawal and two tips around one round-trip trade. Funding moves cash but is not P&L: the wallet made $10, not $460. TIP rows arrive in their own stream (activity_tip) with side IN or OUT.",
+  "covers": ["deposits/withdrawals/tips excluded", "spec §5.3 funding", "spec §6.1 (I3)"],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "markets": [
+      { "condition_id": "0xc01", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": "[\"0.5\",\"0.5\"]", "fetched_at": 1796125800 }
+    ],
+    "outcome_tokens": [
+      { "token_id": "101", "condition_id": "0xc01", "outcome_index": 0 },
+      { "token_id": "102", "condition_id": "0xc01", "outcome_index": 1 }
+    ],
+    "settlements": [],
+    "activity": [
+      { "seq": 1, "ts": 1790940000, "stream": "activity", "type": "DEPOSIT", "side": null, "condition_id": null, "token_id": null, "outcome_index": 999, "size_micro": 1000000000, "usdc_size_micro": 1000000000, "price": 0 },
+      { "seq": 2, "ts": 1790942400, "stream": "activity", "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "101", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 40000000, "price": 0.4 },
+      { "seq": 3, "ts": 1790946000, "stream": "activity", "type": "TRADE", "side": "SELL", "condition_id": "0xc01", "token_id": "101", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 50000000, "price": 0.5 },
+      { "seq": 4, "ts": 1790949600, "stream": "activity", "type": "WITHDRAWAL", "side": null, "condition_id": null, "token_id": null, "outcome_index": 999, "size_micro": 400000000, "usdc_size_micro": 400000000, "price": 0 },
+      { "seq": 1, "ts": 1790943000, "stream": "activity_tip", "type": "TIP", "side": "IN", "condition_id": null, "token_id": null, "outcome_index": 999, "size_micro": 100000000, "usdc_size_micro": 100000000, "price": 0 },
+      { "seq": 2, "ts": 1790947000, "stream": "activity_tip", "type": "TIP", "side": "OUT", "condition_id": null, "token_id": null, "outcome_index": 999, "size_micro": 250000000, "usdc_size_micro": 250000000, "price": 0 }
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "Trade: BUY 100 sh for $40, SELL 100 sh for $50. R = 50,000,000 - 40,000,000 = 10,000,000. cash_net = 10,000,000. Closed, win, exited.",
+    "Funding: deposits = 1,000,000,000; withdrawals = 400,000,000; tips_in = 100,000,000; tips_out = 250,000,000.",
+    "funding net = 1,000,000,000 - 400,000,000 + 100,000,000 - 250,000,000 = 450,000,000.",
+    "net_pnl = 10,000,000. Funding is in no P&L figure.",
+    "(I3) cash_total = 10,000,000 (markets) + 0 (unattributed) + 0 (income) + 450,000,000 (funding) = 460,000,000.",
+    "Check by adding every row's cash: +1,000,000,000 - 40,000,000 + 50,000,000 - 400,000,000 + 100,000,000 - 250,000,000 = 460,000,000."
+  ],
+  "expected": {
+    "tokens": {
+      "101": { "shares_micro": 0, "cost_micro": 0, "realized_pnl_micro": 10000000, "unexplained_shares_micro": 0, "unknown_basis_proceeds_micro": 0, "flags": [] }
+    },
+    "markets": {
+      "0xc01": {
+        "cash_net_micro": 10000000, "gross_cost_micro": 40000000, "cost_open_micro": 0,
+        "realized_pnl_micro": 10000000, "unknown_basis_proceeds_micro": 0,
+        "open_value_micro": 0, "open_value_source": "none", "open_value_reason": null, "stale": false,
+        "unredeemed_pnl_micro": 0, "unrealized_pnl_micro": 0, "net_pnl_micro": 10000000,
+        "status": "closed", "outcome": "win", "settlement_bucket": "exited", "eligible": true, "flags": []
+      }
+    },
+    "wallet": {
+      "n_markets": 1, "n_eligible": 1, "n_excluded": 0,
+      "realized_cash_pnl_micro": 10000000, "unredeemed_pnl_micro": 0, "realized_pnl_micro": 10000000,
+      "trading_pnl_micro": 10000000, "income_micro": null, "net_pnl_micro": 10000000, "net_pnl_complete": true,
+      "funding": { "deposits_micro": 1000000000, "withdrawals_micro": 400000000, "tips_in_micro": 100000000, "tips_out_micro": 250000000, "net_micro": 450000000, "n_null": 0 },
+      "win_rate": { "wins": 1, "losses": 0, "breakeven": 0 },
+      "grade_cap": null
+    },
+    "identity": { "holds": true, "cash_total_micro": 460000000 }
+  }
+}

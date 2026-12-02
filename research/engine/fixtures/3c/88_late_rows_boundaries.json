@@ -1,0 +1,65 @@
+{
+  "name": "88_late_rows_boundaries",
+  "description": "A buy exactly at the close is not after the close; a one-winner market with an unknown close is judged (never a hit), an even split with an unknown close is not.",
+  "covers": [
+    "spec §5.5.11 (c)",
+    "kills: n_rows_after_close with >=",
+    "kills: counting a one-winner market with unknown close as not evaluable",
+    "kills: dropping rows sold later, or not counting their market in n_markets_with_sells"
+  ],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "markets": [
+      {"condition_id": "0xc01", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"0.5\", \"0.5\"]", "fetched_at": 1796125800},
+      {"condition_id": "0xc02", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"1\", \"0\"]", "fetched_at": 1796125800},
+      {"condition_id": "0xc03", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"0.5\", \"0.5\"]", "fetched_at": 1796125800}
+    ],
+    "outcome_tokens": [
+      {"token_id": "011", "condition_id": "0xc01", "outcome_index": 0},
+      {"token_id": "012", "condition_id": "0xc01", "outcome_index": 1},
+      {"token_id": "021", "condition_id": "0xc02", "outcome_index": 0},
+      {"token_id": "022", "condition_id": "0xc02", "outcome_index": 1},
+      {"token_id": "031", "condition_id": "0xc03", "outcome_index": 0},
+      {"token_id": "032", "condition_id": "0xc03", "outcome_index": 1}
+    ],
+    "settlements": [
+      {"condition_id": "0xc01", "status": "agree", "kind": "split", "payouts_json": "[\"0.5\", \"0.5\"]", "tokens_payouts_json": "[500000, 500000]", "closed_at": 1788307200},
+      {"condition_id": "0xc02", "status": "agree", "kind": "binary", "payouts_json": "[\"1\", \"0\"]", "tokens_payouts_json": "[1000000, 0]", "closed_at": null},
+      {"condition_id": "0xc03", "status": "agree", "kind": "split", "payouts_json": "[\"0.5\", \"0.5\"]", "tokens_payouts_json": "[500000, 500000]", "closed_at": null}
+    ],
+    "activity": [
+      {"seq": 1, "ts": 1788307170, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 4000000, "price": 0.4},
+      {"seq": 2, "ts": 1788307190, "type": "TRADE", "side": "SELL", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 5000000, "usdc_size_micro": 2100000, "price": 0.42},
+      {"seq": 3, "ts": 1788307200, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 4000000, "price": 0.4},
+      {"seq": 4, "ts": 1788307200, "type": "TRADE", "side": "BUY", "condition_id": "0xc02", "token_id": "021", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 4000000, "price": 0.4},
+      {"seq": 5, "ts": 1788307200, "type": "TRADE", "side": "BUY", "condition_id": "0xc03", "token_id": "031", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 4000000, "price": 0.4},
+      {"seq": 6, "ts": 1788307201, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 4000000, "price": 0.4}
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "0xc01: three rows of 4 < 5, at C - 30, C (not after) and C + 1 (after); 5 sh were sold for 2.1. 0xc02 one-winner, closed_at NULL: evaluable, no row. 0xc03 even split, closed_at NULL: not evaluable.",
+    "Cost 12, value 15, payout minus cost 3. P&L 0xc01: -12 + 2.1 + val(25 sh, 0.5) 12.5 = 2.6. BUY cash 12 + 4 + 4 = 20. Leads 30, 0, -1."
+  ],
+  "expected": {
+    "analytics": {
+      "observations": {
+        "late_sub_payout_buys": {
+          "n_rows": 3,
+          "n_rows_after_close": 1,
+          "n_markets": 1,
+          "n_markets_with_sells": 1,
+          "cost_micro": 12000000,
+          "payout_value_micro": 15000000,
+          "payout_minus_cost_micro": 3000000,
+          "buy_cash_micro": 20000000,
+          "share_of_buy_cash": 0.6,
+          "n_not_evaluable": 1,
+          "lead_time_s": {"n": 3, "min": -1, "p25": -1, "median": 0, "p75": 30, "max": 30}
+        }
+      }
+    }
+  }
+}

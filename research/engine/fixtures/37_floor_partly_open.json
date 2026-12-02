@@ -1,0 +1,71 @@
+{
+  "name": "37_floor_partly_open",
+  "description": "Three small positions that END PARTLY OPEN, so the rounding of the cost removed by a partial sell is visible in the token's realized P&L and remaining cost. Once a position is flat every rounding method gives the same total, which is why fixtures 09 and 31 cannot pin the rule; these can. 0xc01 and 0xc02 separate floor from round-half-up; 0xc02 separates total-cost tracking from a stored rounded average price; 0xc03 separates it from a stored truncated average price.",
+  "covers": ["spec §3.2 floor in cost_out", "Auditor defect 1: rounding mutants"],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "markets": [
+      { "condition_id": "0xc01", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": "[\"0.4\",\"0.6\"]", "fetched_at": 1796125800 },
+      { "condition_id": "0xc02", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": "[\"0.7\",\"0.3\"]", "fetched_at": 1796125800 },
+      { "condition_id": "0xc03", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": "[\"0.7\",\"0.3\"]", "fetched_at": 1796125800 }
+    ],
+    "outcome_tokens": [
+      { "token_id": "101", "condition_id": "0xc01", "outcome_index": 0 },
+      { "token_id": "102", "condition_id": "0xc01", "outcome_index": 1 },
+      { "token_id": "201", "condition_id": "0xc02", "outcome_index": 0 },
+      { "token_id": "202", "condition_id": "0xc02", "outcome_index": 1 },
+      { "token_id": "301", "condition_id": "0xc03", "outcome_index": 0 },
+      { "token_id": "302", "condition_id": "0xc03", "outcome_index": 1 }
+    ],
+    "settlements": [],
+    "activity": [
+      { "seq": 1, "ts": 1790942400, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "101", "outcome_index": 0, "size_micro": 3000000, "usdc_size_micro": 1000000, "price": 0.3333333333 },
+      { "seq": 2, "ts": 1790946000, "type": "TRADE", "side": "SELL", "condition_id": "0xc01", "token_id": "101", "outcome_index": 0, "size_micro": 2000000, "usdc_size_micro": 700000, "price": 0.35 },
+      { "seq": 3, "ts": 1790949600, "type": "TRADE", "side": "BUY", "condition_id": "0xc02", "token_id": "201", "outcome_index": 0, "size_micro": 3000000, "usdc_size_micro": 2000000, "price": 0.6666666667 },
+      { "seq": 4, "ts": 1790953200, "type": "TRADE", "side": "SELL", "condition_id": "0xc02", "token_id": "201", "outcome_index": 0, "size_micro": 1000000, "usdc_size_micro": 700000, "price": 0.7 },
+      { "seq": 5, "ts": 1790956800, "type": "TRADE", "side": "BUY", "condition_id": "0xc03", "token_id": "301", "outcome_index": 0, "size_micro": 3000000, "usdc_size_micro": 2000000, "price": 0.6666666667 },
+      { "seq": 6, "ts": 1790960400, "type": "TRADE", "side": "SELL", "condition_id": "0xc03", "token_id": "301", "outcome_index": 0, "size_micro": 2000000, "usdc_size_micro": 1400000, "price": 0.7 }
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "0xc01 seq 1 BUY 3 sh for 1,000,000: S = 3,000,000; C = 1,000,000.",
+    "0xc01 seq 2 SELL 2 sh for 700,000: cost_out = floor(1,000,000 x 2,000,000 / 3,000,000). 2,000,000,000,000 = 3,000,000 x 666,666 + 2,000,000 (remainder 2,000,000 >= S/2), so cost_out = 666,666. R = 700,000 - 666,666 = 33,334. C = 1,000,000 - 666,666 = 333,334. S = 1,000,000.",
+    "0xc01 mutants: round-half-up gives cost_out 666,667, R = 33,333, C = 333,333.",
+    "0xc01 open: 1 sh of 101 at 0.4: open_value = val(1,000,000, 400,000) = 400,000. unrealized = 400,000 - 333,334 = 66,666. net_pnl = 33,334 + 66,666 = 100,000. cash_net = -1,000,000 + 700,000 = -300,000. (I1) -300,000 + 333,334 = 33,334. (I2) 100,000 = -300,000 + 400,000.",
+    "0xc02 seq 3 BUY 3 sh for 2,000,000: S = 3,000,000; C = 2,000,000.",
+    "0xc02 seq 4 SELL 1 sh for 700,000: cost_out = floor(2,000,000 x 1,000,000 / 3,000,000). 2,000,000,000,000 = 3,000,000 x 666,666 + 2,000,000, so cost_out = 666,666. R = 700,000 - 666,666 = 33,334. C = 1,333,334. S = 2,000,000.",
+    "0xc02 mutants: round-half-up gives 666,667 and R = 33,333. A stored average price rounded to the micro-dollar is 666,667 per share: cost_out 666,667, R = 33,333.",
+    "0xc02 open: 2 sh at 0.7: open_value = val(2,000,000, 700,000) = 1,400,000. unrealized = 1,400,000 - 1,333,334 = 66,666. net_pnl = 100,000. cash_net = -2,000,000 + 700,000 = -1,300,000. (I1) -1,300,000 + 1,333,334 = 33,334. (I2) 100,000 = -1,300,000 + 1,400,000.",
+    "0xc03 seq 5 BUY 3 sh for 2,000,000: S = 3,000,000; C = 2,000,000.",
+    "0xc03 seq 6 SELL 2 sh for 1,400,000: cost_out = floor(2,000,000 x 2,000,000 / 3,000,000). 4,000,000,000,000 = 3,000,000 x 1,333,333 + 1,000,000, so cost_out = 1,333,333. R = 1,400,000 - 1,333,333 = 66,667. C = 666,667. S = 1,000,000.",
+    "0xc03 mutants: a stored average truncated to 666,666 per share gives cost_out 2 x 666,666 = 1,333,332 and R = 66,668; rounded to 666,667 it gives 1,333,334 and R = 66,666. (Round-half-up of the exact quotient agrees with floor here: the remainder is under S/2.)",
+    "0xc03 open: 1 sh at 0.7: open_value = 700,000. unrealized = 700,000 - 666,667 = 33,333. net_pnl = 100,000. cash_net = -2,000,000 + 1,400,000 = -600,000. (I1) -600,000 + 666,667 = 66,667. (I2) 100,000 = -600,000 + 700,000.",
+    "Wallet: realized_cash = 33,334 + 33,334 + 66,667 = 133,335. unrealized = 66,666 + 66,666 + 33,333 = 166,665 over 3 open markets. trading_pnl = 300,000. No income rows: income null. net_pnl = 300,000. cash_total = -300,000 - 1,300,000 - 600,000 = -2,200,000.",
+    "Fee estimates: 3,000,000 x 0.3333333333 = 999,999.9999 -> 1,000,000 = U. 2,000,000 x 0.35 = 700,000. 3,000,000 x 0.6666666667 = 2,000,000.0001 -> 2,000,000. 1,000,000 x 0.7 = 700,000. 2,000,000 x 0.7 = 1,400,000. All 0."
+  ],
+  "expected": {
+    "tokens": {
+      "101": { "shares_micro": 1000000, "cost_micro": 333334, "realized_pnl_micro": 33334, "unexplained_shares_micro": 0, "unknown_basis_proceeds_micro": 0, "flags": [] },
+      "201": { "shares_micro": 2000000, "cost_micro": 1333334, "realized_pnl_micro": 33334, "unexplained_shares_micro": 0, "unknown_basis_proceeds_micro": 0, "flags": [] },
+      "301": { "shares_micro": 1000000, "cost_micro": 666667, "realized_pnl_micro": 66667, "unexplained_shares_micro": 0, "unknown_basis_proceeds_micro": 0, "flags": [] }
+    },
+    "markets": {
+      "0xc01": { "cash_net_micro": -300000, "gross_cost_micro": 1000000, "cost_open_micro": 333334, "realized_pnl_micro": 33334, "unknown_basis_proceeds_micro": 0, "unallocated_cash_micro": 0, "open_value_micro": 400000, "open_value_source": "price", "stale": false, "unredeemed_pnl_micro": 0, "unrealized_pnl_micro": 66666, "net_pnl_micro": 100000, "status": "open", "outcome": null, "settlement_bucket": null, "eligible": true, "flags": [] },
+      "0xc02": { "cash_net_micro": -1300000, "gross_cost_micro": 2000000, "cost_open_micro": 1333334, "realized_pnl_micro": 33334, "unknown_basis_proceeds_micro": 0, "unallocated_cash_micro": 0, "open_value_micro": 1400000, "open_value_source": "price", "stale": false, "unredeemed_pnl_micro": 0, "unrealized_pnl_micro": 66666, "net_pnl_micro": 100000, "status": "open", "outcome": null, "settlement_bucket": null, "eligible": true, "flags": [] },
+      "0xc03": { "cash_net_micro": -600000, "gross_cost_micro": 2000000, "cost_open_micro": 666667, "realized_pnl_micro": 66667, "unknown_basis_proceeds_micro": 0, "unallocated_cash_micro": 0, "open_value_micro": 700000, "open_value_source": "price", "stale": false, "unredeemed_pnl_micro": 0, "unrealized_pnl_micro": 33333, "net_pnl_micro": 100000, "status": "open", "outcome": null, "settlement_bucket": null, "eligible": true, "flags": [] }
+    },
+    "wallet": {
+      "n_markets": 3, "n_eligible": 3, "n_excluded": 0,
+      "realized_cash_pnl_micro": 133335, "unredeemed_pnl_micro": 0, "realized_pnl_micro": 133335,
+      "unrealized_pnl_micro": 166665, "unrealized_n": 3, "unrealized_n_null": 0,
+      "trading_pnl_micro": 300000, "income_micro": null, "net_pnl_micro": 300000, "net_pnl_complete": true,
+      "fees_estimated_micro": 0, "fees_n_null": 0,
+      "win_rate": { "wins": 0, "losses": 0, "breakeven": 0, "n_open": 3, "rate": null },
+      "grade_cap": null
+    },
+    "identity": { "holds": true, "cash_total_micro": -2200000, "n_rows": 6, "n_rows_applied": 6, "n_rows_unmapped": 0 }
+  }
+}

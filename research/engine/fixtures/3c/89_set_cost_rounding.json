@@ -1,0 +1,40 @@
+{
+  "name": "89_set_cost_rounding",
+  "description": "The matched cost is rounded up per outcome and then added.",
+  "covers": [
+    "spec §5.5.10 locked margin",
+    "kills: rounding the sum once (86,666,667)",
+    "kills: rounding down (86,666,666)"
+  ],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "markets": [
+      {"condition_id": "0xc01", "metadata_status": "ok", "closed": 1, "final": 1, "neg_risk": 0, "outcome_prices_json": "[\"1\", \"0\", \"0\"]", "fetched_at": 1796125800}
+    ],
+    "outcome_tokens": [
+      {"token_id": "011", "condition_id": "0xc01", "outcome_index": 0},
+      {"token_id": "012", "condition_id": "0xc01", "outcome_index": 1},
+      {"token_id": "013", "condition_id": "0xc01", "outcome_index": 2}
+    ],
+    "settlements": [
+      {"condition_id": "0xc01", "status": "agree", "kind": "binary", "payouts_json": "[\"1\", \"0\", \"0\"]", "tokens_payouts_json": "[1000000, 0, 0]", "closed_at": 1788307200}
+    ],
+    "activity": [
+      {"seq": 1, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 300000000, "usdc_size_micro": 100000000, "price": 0.3333333333333333},
+      {"seq": 2, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "012", "outcome_index": 1, "size_micro": 300000000, "usdc_size_micro": 100000000, "price": 0.3333333333333333},
+      {"seq": 3, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "013", "outcome_index": 2, "size_micro": 100000000, "usdc_size_micro": 20000000, "price": 0.2}
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "Held to settlement, never redeemed: 100 sets. Outcomes 0 and 1: 100,000,000 x 100,000,000 = 300,000,000 x 33,333,333 + 100,000,000: up to 33,333,334 each. Outcome 2: 20,000,000. Sum 86,666,668; margin 100,000,000 - 86,666,668 = 13,333,332. P&L val(300 sh, 1) - 220 = 80."
+  ],
+  "expected": {
+    "analytics": {
+      "markets": {"0xc01": {"sets_counted_micro": 100000000, "sets_cost_dearest_lots_micro": 86666668, "set_margin_dearest_lots_micro": 13333332}},
+      "observations": {"set_purchases": {"set_margin_dearest_lots_micro": 13333332, "net_pnl_micro": 80000000, "n_pnl_null": 0}}
+    }
+  }
+}

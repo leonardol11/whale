@@ -1,0 +1,49 @@
+{
+  "name": "27_income_rebate_yield",
+  "description": "Wallet-level income rows shaped like the real ones (no market, no token, outcome_index 999, size equal to usdc_size). One YIELD row has NULL usdc_size while its size is present: the cash is unknown and size is not used in its place. REFERRAL_REWARD has not been seen in real data; its shape is assumed equal to the other income types.",
+  "covers": ["plan §14: rebate and yield income", "spec §5.3 income", "spec §2.2 NULL rule for income rows"],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "markets": [],
+    "outcome_tokens": [],
+    "settlements": [],
+    "activity": [
+      { "seq": 1, "ts": 1790942400, "type": "MAKER_REBATE", "side": null, "condition_id": null, "token_id": null, "outcome_index": 999, "size_micro": 7788800, "usdc_size_micro": 7788800, "price": 0 },
+      { "seq": 2, "ts": 1790946000, "type": "TAKER_REBATE", "side": null, "condition_id": null, "token_id": null, "outcome_index": 999, "size_micro": 10000000, "usdc_size_micro": 10000000, "price": 0 },
+      { "seq": 3, "ts": 1790949600, "type": "YIELD", "side": null, "condition_id": null, "token_id": null, "outcome_index": 999, "size_micro": 6622400, "usdc_size_micro": 6622400, "price": 0 },
+      { "seq": 4, "ts": 1790953200, "type": "YIELD", "side": null, "condition_id": null, "token_id": null, "outcome_index": 999, "size_micro": 5000000, "usdc_size_micro": null, "price": 0 },
+      { "seq": 5, "ts": 1790956800, "type": "REWARD", "side": null, "condition_id": null, "token_id": null, "outcome_index": 999, "size_micro": 7270000, "usdc_size_micro": 7270000, "price": 0 },
+      { "seq": 6, "ts": 1790960400, "type": "REFERRAL_REWARD", "side": null, "condition_id": null, "token_id": null, "outcome_index": 999, "size_micro": 1500000, "usdc_size_micro": 1500000, "price": 0 }
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "MAKER_REBATE: 7,788,800 (n = 1). TAKER_REBATE: 10,000,000 (n = 1). REWARD: 7,270,000 (n = 1). REFERRAL_REWARD: 1,500,000 (n = 1).",
+    "YIELD: two rows. seq 3 = 6,622,400. seq 4 has usdc_size NULL: cash unknown, counted in n_null; its size of 5,000,000 is not substituted. YIELD line = 6,622,400 with n = 2, n_null = 1.",
+    "income = 7,788,800 + 10,000,000 = 17,788,800; + 6,622,400 = 24,411,200; + 7,270,000 = 31,681,200; + 1,500,000 = 33,181,200.",
+    "No markets: realized, unrealized and trading P&L have no input and are null. net_pnl is the sum of its non-null components (trading null, income 33,181,200) = 33,181,200. net_pnl_complete = false because one income row has unknown cash.",
+    "(I3) cash_total = 0 (markets) + 0 (unattributed) + 33,181,200 (income) + 0 (funding) = 33,181,200.",
+    "An income row with unknown cash caps the grade at B."
+  ],
+  "expected": {
+    "tokens": {},
+    "markets": {},
+    "wallet": {
+      "n_markets": 0, "n_eligible": 0, "n_excluded": 0,
+      "realized_cash_pnl_micro": null, "unredeemed_pnl_micro": null, "realized_pnl_micro": null,
+      "unrealized_pnl_micro": null, "unrealized_n": 0, "unrealized_n_null": 0,
+      "trading_pnl_micro": null, "income_micro": 33181200, "net_pnl_micro": 33181200, "net_pnl_complete": false,
+      "income": {
+        "MAKER_REBATE": { "micro": 7788800, "n": 1, "n_null": 0 },
+        "TAKER_REBATE": { "micro": 10000000, "n": 1, "n_null": 0 },
+        "YIELD": { "micro": 6622400, "n": 2, "n_null": 1 },
+        "REWARD": { "micro": 7270000, "n": 1, "n_null": 0 },
+        "REFERRAL_REWARD": { "micro": 1500000, "n": 1, "n_null": 0 }
+      },
+      "grade_cap": "B"
+    },
+    "identity": { "holds": true, "cash_total_micro": 33181200 }
+  }
+}

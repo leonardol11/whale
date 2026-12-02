@@ -6,3 +6,18 @@ lib/*
 !lib/trader-stats.js
 *.test.js
 README.md
+
+# Local research platform: never deployed (D-2).
+research/
+data/
+docs/
+.claude/
+CLAUDE.md
+
+# Secrets and local state: never deployed.
+.env
+.env.*
+*.db
+*.db-wal
+*.db-shm
+.gstack/

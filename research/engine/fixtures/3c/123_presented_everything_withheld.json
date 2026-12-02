@@ -1,0 +1,135 @@
+{
+  "name": "123_presented_everything_withheld",
+  "description": "The same wallet under the default minimums: every statement is withheld and so is what it can be recomputed from in its own record; P&L by month, counts, dates and reasons stay.",
+  "covers": [
+    "spec §5.5.15",
+    "kills: leaving windows[], the halves' P&L, the best month's figures or a thin period's cost",
+    "kills: hiding months[].realized_pnl, n_windows, from_day, reasons or counts",
+    "kills: a list that does not name the statement's own null fields"
+  ],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "analytics_params": {},
+    "markets": [
+      {"condition_id": "0xc01", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800, "event_id": "A"},
+      {"condition_id": "0xc02", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800, "event_id": "B"},
+      {"condition_id": "0xc03", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800, "event_id": "C"}
+    ],
+    "outcome_tokens": [
+      {"token_id": "011", "condition_id": "0xc01", "outcome_index": 0},
+      {"token_id": "012", "condition_id": "0xc01", "outcome_index": 1},
+      {"token_id": "021", "condition_id": "0xc02", "outcome_index": 0},
+      {"token_id": "022", "condition_id": "0xc02", "outcome_index": 1},
+      {"token_id": "031", "condition_id": "0xc03", "outcome_index": 0},
+      {"token_id": "032", "condition_id": "0xc03", "outcome_index": 1}
+    ],
+    "settlements": [],
+    "activity": [
+      {"seq": 1, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5},
+      {"seq": 2, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc02", "token_id": "021", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5},
+      {"seq": 3, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc03", "token_id": "031", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5},
+      {"seq": 4, "ts": 1788220801, "type": "TRADE", "side": "SELL", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 6000000, "price": 0.6},
+      {"seq": 5, "ts": 1790812800, "type": "TRADE", "side": "SELL", "condition_id": "0xc02", "token_id": "021", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 4000000, "price": 0.4},
+      {"seq": 6, "ts": 1793491200, "type": "TRADE", "side": "SELL", "condition_id": "0xc03", "token_id": "031", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 8000000, "price": 0.8}
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "Sep +1 (A), Oct -1 (B), Nov +3 (C), cost 5 each; 3 decided groups (2 wins, 1 loss), 3 months with trades, span 62.",
+    "First half: 31 days, days 0 to 30: +1 - 1 = 0 (a real zero, withheld in the display form); second: +3. All records have fewer than 5 groups, so each period's ROI and cost go too."
+  ],
+  "expected": {
+    "analytics": {
+      "persistence": {
+        "best_month": {"month": "2026-11", "realized_pnl_micro": 3000000, "positive_months_pnl_micro": 4000000},
+        "rolling_30d": {"n_windows": 33},
+        "split_half": {"first": {"realized_pnl_micro": 0}}
+      },
+      "statistics": {"suppressed": ["best_month_share", "event_group_interval", "rolling_30d_summary", "split_half_comparison"]}
+    },
+    "presented": {
+      "withheld": [
+        "event_groups.groups[0].net_pnl_micro",
+        "event_groups.groups[0].outcome",
+        "event_groups.groups[1].net_pnl_micro",
+        "event_groups.groups[1].outcome",
+        "event_groups.groups[2].net_pnl_micro",
+        "event_groups.groups[2].outcome",
+        "event_groups.largest.by_abs_pnl",
+        "event_groups.losses",
+        "event_groups.rate",
+        "event_groups.wilson_high",
+        "event_groups.wilson_low",
+        "event_groups.wins",
+        "persistence.best_month.month",
+        "persistence.best_month.positive_months_pnl_micro",
+        "persistence.best_month.realized_pnl_micro",
+        "persistence.best_month.share",
+        "persistence.months[0].disposed_cost_micro",
+        "persistence.months[0].roi",
+        "persistence.months[1].disposed_cost_micro",
+        "persistence.months[1].roi",
+        "persistence.months[2].disposed_cost_micro",
+        "persistence.months[2].roi",
+        "persistence.rolling_30d.best",
+        "persistence.rolling_30d.n_empty",
+        "persistence.rolling_30d.n_negative",
+        "persistence.rolling_30d.n_negative_thin",
+        "persistence.rolling_30d.n_positive",
+        "persistence.rolling_30d.n_positive_thin",
+        "persistence.rolling_30d.n_zero",
+        "persistence.rolling_30d.n_zero_thin",
+        "persistence.rolling_30d.thin_share_negative",
+        "persistence.rolling_30d.thin_share_positive",
+        "persistence.rolling_30d.thin_share_zero",
+        "persistence.rolling_30d.windows",
+        "persistence.rolling_30d.worst",
+        "persistence.split_half.both_halves_pnl_above_zero",
+        "persistence.split_half.first.disposed_cost_micro",
+        "persistence.split_half.first.realized_pnl_micro",
+        "persistence.split_half.first.roi",
+        "persistence.split_half.second.disposed_cost_micro",
+        "persistence.split_half.second.realized_pnl_micro",
+        "persistence.split_half.second.roi",
+        "units.event_group.losses",
+        "units.event_group.rate",
+        "units.event_group.wins"
+      ],
+      "persistence": {
+        "best_month": {
+          "status": "insufficient_sample",
+          "reason": "too_few_decided_event_groups",
+          "month": null,
+          "realized_pnl_micro": null,
+          "positive_months_pnl_micro": null,
+          "n_months": 3,
+          "n_trading_months": 3
+        },
+        "months": [
+          {"month": "2026-09", "realized_pnl_micro": 1000000, "disposed_cost_micro": null, "roi": null, "roi_reason": "insufficient_sample", "n_events": 1},
+          {"month": "2026-10", "realized_pnl_micro": -1000000, "disposed_cost_micro": null, "roi": null, "roi_reason": "insufficient_sample", "n_events": 1},
+          {"month": "2026-11", "realized_pnl_micro": 3000000, "disposed_cost_micro": null, "roi": null, "roi_reason": "insufficient_sample", "n_events": 1}
+        ],
+        "rolling_30d": {"reason": "too_few_decided_event_groups", "span_days": 62, "n_windows": 33, "n_windows_thin": 32, "windows": null},
+        "split_half": {
+          "status": "insufficient_sample",
+          "n_shared_event_groups": 0,
+          "first": {"from_day": "2026-09-01", "realized_pnl_micro": null, "disposed_cost_micro": null, "n_events": 2},
+          "second": {"realized_pnl_micro": null, "n_events": 1}
+        }
+      },
+      "attribution": {
+        "by_month": {
+          "months": [
+            {"month": "2026-09", "realized_pnl_micro": 1000000},
+            {"month": "2026-10", "realized_pnl_micro": -1000000},
+            {"month": "2026-11", "realized_pnl_micro": 3000000}
+          ]
+        }
+      }
+    },
+    "presented_identical": false
+  }
+}

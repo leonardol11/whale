@@ -1,0 +1,67 @@
+{
+  "name": "53_net_pnl_complete_rows_outside",
+  "description": "One closed market and one row of the feed without a wallet: the headline is not complete.",
+  "covers": ["spec §5.2 net_pnl_complete (engine version 2)"],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "markets": [{"condition_id": "0xc01", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800}],
+    "outcome_tokens": [{"token_id": "011", "condition_id": "0xc01", "outcome_index": 0}, {"token_id": "012", "condition_id": "0xc01", "outcome_index": 1}],
+    "settlements": [],
+    "activity": [
+      {
+        "seq": 1,
+        "ts": 1788220800,
+        "type": "TRADE",
+        "side": "BUY",
+        "condition_id": "0xc01",
+        "token_id": "011",
+        "outcome_index": 0,
+        "size_micro": 10000000,
+        "usdc_size_micro": 5000000,
+        "price": 0.5
+      },
+      {
+        "seq": 2,
+        "ts": 1788220801,
+        "type": "TRADE",
+        "side": "SELL",
+        "condition_id": "0xc01",
+        "token_id": "011",
+        "outcome_index": 0,
+        "size_micro": 10000000,
+        "usdc_size_micro": 6000000,
+        "price": 0.6
+      },
+      {
+        "seq": 3,
+        "ts": 1788220802,
+        "type": "TRADE",
+        "side": "BUY",
+        "condition_id": "0xc01",
+        "token_id": "011",
+        "outcome_index": 0,
+        "size_micro": 1000000,
+        "usdc_size_micro": 1000000,
+        "price": 1.0,
+        "proxy_wallet": null
+      }
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": ["0xc01: -5 + 6 = +1, closed. The third row belongs to no wallet: not applied, counted, cap C, net_pnl_complete false although no market is excluded or unvalued."],
+  "expected": {
+    "markets": {"0xc01": {"net_pnl_micro": 1000000, "status": "closed"}},
+    "wallet": {
+      "n_excluded": 0,
+      "unrealized_n_null": 0,
+      "net_pnl_micro": 1000000,
+      "net_pnl_complete": false,
+      "n_rows_without_wallet": 1,
+      "grade_cap": "C",
+      "grade_reasons": ["rows_without_wallet"]
+    },
+    "identity": {"holds": true, "cash_total_micro": 1000000, "n_rows": 2, "n_rows_applied": 2, "n_rows_unmapped": 0}
+  }
+}

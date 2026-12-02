@@ -1,0 +1,61 @@
+{
+  "name": "04_partial_exits",
+  "description": "One buy, two partial sells, the rest still open and valued at a fresh Gamma price.",
+  "covers": ["plan §14: partial exits", "spec §3.2", "spec §3.5 rule 3"],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "markets": [
+      { "condition_id": "0xc01", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": "[\"0.55\",\"0.45\"]", "fetched_at": 1796125800 }
+    ],
+    "outcome_tokens": [
+      { "token_id": "101", "condition_id": "0xc01", "outcome_index": 0 },
+      { "token_id": "102", "condition_id": "0xc01", "outcome_index": 1 }
+    ],
+    "settlements": [],
+    "activity": [
+      { "seq": 1, "ts": 1790942400, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "101", "outcome_index": 0, "size_micro": 300000000, "usdc_size_micro": 120000000, "price": 0.4 },
+      { "seq": 2, "ts": 1790946000, "type": "TRADE", "side": "SELL", "condition_id": "0xc01", "token_id": "101", "outcome_index": 0, "size_micro": 100000000, "usdc_size_micro": 50000000, "price": 0.5 },
+      { "seq": 3, "ts": 1790949600, "type": "TRADE", "side": "SELL", "condition_id": "0xc01", "token_id": "101", "outcome_index": 0, "size_micro": 50000000, "usdc_size_micro": 30000000, "price": 0.6 }
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "seq 1 BUY 300 sh for $120: S = 300,000,000; C = 120,000,000.",
+    "seq 2 SELL 100 sh for $50: covered = 100,000,000 < S. cost_out = floor(120,000,000 x 100,000,000 / 300,000,000) = 40,000,000 (exact). R = 50,000,000 - 40,000,000 = 10,000,000. S = 200,000,000; C = 80,000,000.",
+    "seq 3 SELL 50 sh for $30: cost_out = floor(80,000,000 x 50,000,000 / 200,000,000) = 20,000,000 (exact). R = 10,000,000 + 30,000,000 - 20,000,000 = 20,000,000. S = 150,000,000; C = 60,000,000.",
+    "Market is open (no settlement, closed = 0). Token 102 is not held, so full sets F = 0.",
+    "Price of 101 = 0.55 = 550,000. Age = 1796126400 - 1796125800 = 600 s <= 3600: not stale.",
+    "open_value = val(150,000,000, 550,000) = 82,500,000. unrealized = 82,500,000 - 60,000,000 = 22,500,000.",
+    "net_pnl = 20,000,000 + 0 + 22,500,000 = 42,500,000. cash_net = -120,000,000 + 50,000,000 + 30,000,000 = -40,000,000.",
+    "(I1) -40,000,000 + 60,000,000 = 20,000,000 + 0. (I2) 42,500,000 = -40,000,000 + 82,500,000.",
+    "Status open: no outcome, no bucket, not in the win-rate sample."
+  ],
+  "expected": {
+    "tokens": {
+      "101": { "shares_micro": 150000000, "cost_micro": 60000000, "realized_pnl_micro": 20000000, "unexplained_shares_micro": 0, "unknown_basis_proceeds_micro": 0, "flags": [] }
+    },
+    "markets": {
+      "0xc01": {
+        "cash_net_micro": -40000000, "gross_cost_micro": 120000000, "cost_open_micro": 60000000,
+        "realized_pnl_micro": 20000000, "unknown_basis_proceeds_micro": 0,
+        "open_value_micro": 82500000, "open_value_source": "price", "open_value_reason": null, "stale": false,
+        "unredeemed_pnl_micro": 0, "unrealized_pnl_micro": 22500000, "net_pnl_micro": 42500000,
+        "status": "open", "outcome": null, "settlement_bucket": null, "eligible": true, "flags": [],
+        "episodes": [
+          { "opened_ts": 1790942400, "closed_ts": null, "ended_by": null, "gross_cost_micro": 120000000, "realized_pnl_micro": 20000000, "unredeemed_pnl_micro": 0 }
+        ]
+      }
+    },
+    "wallet": {
+      "n_markets": 1, "n_eligible": 1, "n_excluded": 0,
+      "realized_cash_pnl_micro": 20000000, "unredeemed_pnl_micro": 0, "realized_pnl_micro": 20000000,
+      "unrealized_pnl_micro": 22500000, "unrealized_n": 1, "unrealized_n_null": 0, "unrealized_n_stale": 0,
+      "trading_pnl_micro": 42500000, "income_micro": null, "net_pnl_micro": 42500000, "net_pnl_complete": true,
+      "win_rate": { "wins": 0, "losses": 0, "breakeven": 0, "n_open": 1, "rate": null, "wilson_low": null, "wilson_high": null },
+      "grade_cap": null
+    },
+    "identity": { "holds": true, "cash_total_micro": -40000000 }
+  }
+}

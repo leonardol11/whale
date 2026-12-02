@@ -1,0 +1,37 @@
+{
+  "name": "130_row_without_wallet",
+  "description": "A row that belongs to no market (without wallet) makes capital partial and the curve incomplete, although every market is closed and eligible.",
+  "covers": [
+    "spec §5.5.7 and §5.5.9 coverage",
+    "kills: complete or not partial while a row is outside every market"
+  ],
+  "input": {
+    "wallet": "0x00000000000000000000000000000000000000a1",
+    "as_of": 1796126400,
+    "markets": [
+      {"condition_id": "0xc01", "metadata_status": "ok", "closed": 0, "final": 0, "neg_risk": 0, "outcome_prices_json": null, "fetched_at": 1796125800}
+    ],
+    "outcome_tokens": [
+      {"token_id": "011", "condition_id": "0xc01", "outcome_index": 0},
+      {"token_id": "012", "condition_id": "0xc01", "outcome_index": 1}
+    ],
+    "settlements": [],
+    "activity": [
+      {"seq": 1, "ts": 1788220800, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 5000000, "price": 0.5},
+      {"seq": 2, "ts": 1788220801, "type": "TRADE", "side": "SELL", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 10000000, "usdc_size_micro": 6000000, "price": 0.6},
+      {"seq": 3, "ts": 1788220802, "type": "TRADE", "side": "BUY", "condition_id": "0xc01", "token_id": "011", "outcome_index": 0, "size_micro": 1000000, "usdc_size_micro": 1000000, "price": 1.0, "proxy_wallet": null}
+    ],
+    "positions_snapshot": null,
+    "user_stats": null
+  },
+  "working": [
+    "One closed market, +1, and one such row."
+  ],
+  "expected": {
+    "analytics": {
+      "drawdown": {"realized": {"n_excluded": 0, "n_open": 0, "n_unattributed_rows": 0, "n_unmapped_rows": 0, "n_rows_without_wallet": 1, "complete": false}},
+      "capital": {"n_excluded": 0, "n_unvalued": 0, "n_unattributed_rows": 0, "n_unmapped_rows": 0, "n_rows_without_wallet": 1, "partial": true},
+      "sizing": {"share_at_entry": {"n_unattributed_rows": 0, "n_unmapped_rows": 0, "n_rows_without_wallet": 1, "partial": true}}
+    }
+  }
+}
