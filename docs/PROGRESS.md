@@ -4,7 +4,7 @@ Newest first. Update at the end of every working session.
 
 ## WHERE WE LEFT OFF (paused by the user, 2026-12-01) — read this first
 
-**Half-done edit in progress. `bun test` has not been run since.**
+**Half-done edit in progress. After the code change `bun test` is green (562 pass, 1 todo, 0 fail); the doc updates below are still owed. Committed on branch `research-platform-phase3` and pushed (not merged; `lib/settlement.js` and `.DS_Store` left uncommitted).**
 - The Researcher's fourth 3c pass is finished (D-86 to D-89; 3c fixtures now 78, plus new 3b fixtures 52 and 53). Before the pause `bun test` passed 506, 1 todo, 0 fail.
 - After that, the coordinator started fixing one engine bug: an episode whose held token's payout can't be read was marked `ended_by: "settlement"` with a result of 0, while the market said `payout_unknown`. That breaks the "missing data is never zero" rule. Done so far:
   - test added in `research/test/engine-review-fixes.test.js` ("an episode ends by settlement only when…"), which failed on fixture 52 before the fix;
